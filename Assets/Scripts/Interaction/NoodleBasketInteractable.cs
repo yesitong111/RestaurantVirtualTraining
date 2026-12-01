@@ -1,8 +1,20 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
 namespace RestaurantVirtualTraining.Interaction
 {
+    /// <summary>
+    /// 可选的网篮交互代理接口（用于由 NoodleBasketCookingController 等上层流程接管单只网篮的交互提示与行为，
+    /// 避免同一 E 键同时触发多个 IInteractable 组件）。
+    /// </summary>
+    public interface IBasketInteractionHandler
+    {
+        string GetCustomPrompt();
+        bool CanCustomInteract();
+        void HandleCustomInteract();
+    }
+
     /// <summary>
     /// 单个米线网篮的独立升降交互组件。
     /// 仅平移网篮自身根节点（沿 Unity 世界 Y 轴等效本地方向升降 0.160m），不修改设备主体、Anchor 或轴向补偿旋转。
@@ -35,21 +47,32 @@ namespace RestaurantVirtualTraining.Interaction
         [SerializeField] private AnimationCurve easeCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
         [Header("Focus Highlight")]
-        [Tooltip("手柄交互点高亮提示物体（视线聚焦时显示）")]
-        [SerializeField] private GameObject focusIndicator;
+        [Tooltip("模型轮廓高光叠加 Renderer（使用 InteractionRimHighlight Shader）")]
+        [SerializeField] private Renderer highlightRenderer;
 
-        [Tooltip("高亮提示轻微呼吸脉冲幅度")]
-        [SerializeField] private float pulseAmplitude = 0.12f;
+        [Tooltip("高亮最大强度")]
+        [SerializeField] private float highlightMaxIntensity = 0.95f;
 
-        [Tooltip("高亮提示呼吸速度")]
-        [SerializeField] private float pulseSpeed = 4.0f;
+        [Tooltip("高亮呼吸脉冲幅度")]
+        [SerializeField] private float pulseAmplitude = 0.18f;
+
+        [Tooltip("高亮呼吸速度")]
+        [SerializeField] private float pulseSpeed = 3.2f;
+
+        [Tooltip("高亮平滑淡入淡出速度")]
+        [SerializeField] private float fadeSpeed = 10.0f;
+
+        private static readonly int HighlightIntensityId = Shader.PropertyToID("_HighlightIntensity");
 
         private BasketState _state = BasketState.Lowered;
         private Vector3 _initialLocalPosition;
         private Vector3 _raisedLocalPosition;
         private Coroutine _moveCoroutine;
+
         private bool _isFocused;
-        private Vector3 _indicatorBaseScale = Vector3.one;
+        private float _currentHighlight;
+        private MaterialPropertyBlock _mpb;
+        private IBasketInteractionHandler _customHandler;
 
         /// <summary>当前网篮状态。</summary>
         public BasketState CurrentState => _state;
@@ -60,58 +83,64 @@ namespace RestaurantVirtualTraining.Interaction
         /// <summary>记录的初始本地位置。</summary>
         public Vector3 InitialLocalPosition => _initialLocalPosition;
 
+        /// <summary>网篮状态变化事件（Lowered / MovingUp / Raised / MovingDown）。</summary>
+        public event Action<BasketState> OnStateChanged;
+
+        /// <summary>注册或清除自定义交互代理（仅对绑定了煮制流程的网篮启用，其余网篮保持默认行为）。</summary>
+        public void SetInteractionHandler(IBasketInteractionHandler handler)
+        {
+            _customHandler = handler;
+        }
+
         private void Awake()
         {
             CachePositions();
-            if (focusIndicator != null)
+            _mpb = new MaterialPropertyBlock();
+
+            if (highlightRenderer != null)
             {
-                _indicatorBaseScale = focusIndicator.transform.localScale;
-                focusIndicator.SetActive(false);
+                ApplyHighlightIntensity(0f);
+                highlightRenderer.enabled = false;
             }
         }
 
         private void Update()
         {
-            if (focusIndicator == null) return;
+            if (highlightRenderer == null) return;
 
-            bool shouldShow = _isFocused && CanInteract();
-            if (focusIndicator.activeSelf != shouldShow)
-            {
-                focusIndicator.SetActive(shouldShow);
-                if (!shouldShow)
-                {
-                    focusIndicator.transform.localScale = _indicatorBaseScale;
-                }
-            }
-
-            if (shouldShow)
+            bool shouldHighlight = _isFocused && CanInteract();
+            float target = 0f;
+            if (shouldHighlight)
             {
                 float pulse = 1f + Mathf.Sin(Time.time * pulseSpeed) * pulseAmplitude;
-                focusIndicator.transform.localScale = _indicatorBaseScale * pulse;
+                target = highlightMaxIntensity * pulse;
             }
-        }
 
-        public void OnFocusEnter()
-        {
-            _isFocused = true;
-        }
+            _currentHighlight = Mathf.MoveTowards(_currentHighlight, target, Time.deltaTime * fadeSpeed);
 
-        public void OnFocusExit()
-        {
-            _isFocused = false;
-            if (focusIndicator != null)
+            if (_currentHighlight > 0.001f)
             {
-                focusIndicator.SetActive(false);
-                focusIndicator.transform.localScale = _indicatorBaseScale;
+                if (!highlightRenderer.enabled) highlightRenderer.enabled = true;
+                ApplyHighlightIntensity(_currentHighlight);
             }
+            else if (highlightRenderer.enabled)
+            {
+                ApplyHighlightIntensity(0f);
+                highlightRenderer.enabled = false;
+            }
+        }
+
+        private void ApplyHighlightIntensity(float intensity)
+        {
+            highlightRenderer.GetPropertyBlock(_mpb);
+            _mpb.SetFloat(HighlightIntensityId, intensity);
+            highlightRenderer.SetPropertyBlock(_mpb);
         }
 
         private void CachePositions()
         {
             _initialLocalPosition = transform.localPosition;
 
-            // 将 Unity 世界向上方向 (0, 1, 0) 精确映射到当前父级（BasketAnchor）的本地方向，
-            // 确保网篮严格沿 Unity 世界 +Y 轴竖直升降，不受父级 FBX 轴向补偿旋转影响。
             Vector3 localUp = transform.parent != null
                 ? transform.parent.InverseTransformDirection(Vector3.up).normalized
                 : Vector3.up;
@@ -126,6 +155,11 @@ namespace RestaurantVirtualTraining.Interaction
 
         public string GetInteractionPrompt()
         {
+            if (_customHandler != null)
+            {
+                return _customHandler.GetCustomPrompt();
+            }
+
             switch (_state)
             {
                 case BasketState.Lowered:
@@ -139,12 +173,37 @@ namespace RestaurantVirtualTraining.Interaction
 
         public bool CanInteract()
         {
+            if (_customHandler != null)
+            {
+                return _customHandler.CanCustomInteract();
+            }
+
+            return IsStationary();
+        }
+
+        public bool IsStationary()
+        {
             return _state == BasketState.Lowered || _state == BasketState.Raised;
         }
 
         public void Interact()
         {
-            if (!CanInteract()) return;
+            if (_customHandler != null)
+            {
+                if (_customHandler.CanCustomInteract())
+                {
+                    _customHandler.HandleCustomInteract();
+                }
+                return;
+            }
+
+            RequestLiftOrLower();
+        }
+
+        /// <summary>执行一次标准网篮升降动画（供默认交互或上层煮制流程复用，确保单一 Transform 控制源）。</summary>
+        public void RequestLiftOrLower()
+        {
+            if (!IsStationary()) return;
 
             if (_state == BasketState.Lowered)
             {
@@ -154,6 +213,16 @@ namespace RestaurantVirtualTraining.Interaction
             {
                 StartMove(BasketState.MovingDown, BasketState.Lowered, _raisedLocalPosition, _initialLocalPosition);
             }
+        }
+
+        public void OnFocusEnter()
+        {
+            _isFocused = true;
+        }
+
+        public void OnFocusExit()
+        {
+            _isFocused = false;
         }
 
         private void StartMove(BasketState movingState, BasketState endState, Vector3 fromPos, Vector3 toPos)
@@ -168,7 +237,7 @@ namespace RestaurantVirtualTraining.Interaction
 
         private IEnumerator MoveRoutine(BasketState movingState, BasketState endState, Vector3 fromPos, Vector3 toPos)
         {
-            _state = movingState;
+            SetState(movingState);
             float elapsed = 0f;
             float duration = Mathf.Max(0.01f, moveDuration);
 
@@ -182,8 +251,15 @@ namespace RestaurantVirtualTraining.Interaction
             }
 
             transform.localPosition = toPos;
-            _state = endState;
             _moveCoroutine = null;
+            SetState(endState);
+        }
+
+        private void SetState(BasketState newState)
+        {
+            if (_state == newState) return;
+            _state = newState;
+            OnStateChanged?.Invoke(_state);
         }
     }
 }
