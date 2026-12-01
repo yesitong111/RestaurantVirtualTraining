@@ -85,6 +85,14 @@ PrefabInstance:
       value: NoodlePortion_Soaked
       objectReference: {fileID: 0}
     - target: {fileID: 3586250121929816983, guid: 981383ff1558ae941be1ef2c4f167926, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3586250121929816983, guid: 981383ff1558ae941be1ef2c4f167926, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3586250121929816983, guid: 981383ff1558ae941be1ef2c4f167926, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 2bd19c58c06cbd944aab22bd974aea44, type: 2}

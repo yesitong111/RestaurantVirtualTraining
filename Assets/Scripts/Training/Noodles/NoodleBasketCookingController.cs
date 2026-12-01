@@ -33,15 +33,48 @@ namespace RestaurantVirtualTraining.Training.Noodles
         private NoodleCookState _cookState = NoodleCookState.Empty;
         private float _cookElapsed;
         private bool _completedEventFired;
+        private bool _isServingLocked;
 
         public NoodleCookState CookState => _cookState;
         public float CookDuration => cookDuration;
         public float CookElapsed => _cookElapsed;
         public float CookRemaining => Mathf.Max(0f, cookDuration - _cookElapsed);
         public NoodleBasketInteractable Basket => basketInteractable;
+        public bool IsServingLocked => _isServingLocked;
+
+        /// <summary>判断是否满足出餐倾倒条件（已煮熟、网篮处于升起位、且未被锁定）。</summary>
+        public bool IsReadyToServe =>
+            !_isServingLocked &&
+            _cookState == NoodleCookState.Cooked &&
+            basketInteractable != null &&
+            basketInteractable.CurrentState == NoodleBasketInteractable.BasketState.Raised;
 
         public event Action<NoodleCookState> OnCookStateChanged;
         public event Action OnCookingCompleted;
+
+        /// <summary>在倾倒动画期间锁定/解锁网篮交互，防止玩家同时操作网篮升降。</summary>
+        public void SetServingLocked(bool locked)
+        {
+            _isServingLocked = locked;
+        }
+
+        /// <summary>在倾倒开始时显隐网篮内的熟米线视觉模型。</summary>
+        public void SetCookedVisualVisible(bool visible)
+        {
+            if (cookedNoodleVisual != null)
+            {
+                cookedNoodleVisual.SetActive(visible);
+            }
+        }
+
+        /// <summary>倾倒与复位完成后，重置网篮米线状态为 Empty，允许下一轮重新装入浸泡米线。</summary>
+        public void ResetAfterServing()
+        {
+            SetNoodleVisuals(showSoaked: false, showCooked: false);
+            _cookElapsed = 0f;
+            _completedEventFired = false;
+            SetCookState(NoodleCookState.Empty);
+        }
 
         private void Awake()
         {
@@ -193,7 +226,7 @@ namespace RestaurantVirtualTraining.Training.Noodles
 
         public bool CanCustomInteract()
         {
-            if (basketInteractable == null || !basketInteractable.IsStationary())
+            if (_isServingLocked || basketInteractable == null || !basketInteractable.IsStationary())
             {
                 return false;
             }
@@ -204,7 +237,7 @@ namespace RestaurantVirtualTraining.Training.Noodles
 
         public void HandleCustomInteract()
         {
-            if (basketInteractable == null || !basketInteractable.IsStationary()) return;
+            if (_isServingLocked || basketInteractable == null || !basketInteractable.IsStationary()) return;
 
             var bState = basketInteractable.CurrentState;
 

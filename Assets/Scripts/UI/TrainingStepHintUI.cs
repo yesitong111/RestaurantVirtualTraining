@@ -3,17 +3,19 @@ using TMPro;
 using RestaurantVirtualTraining.Environment.Water;
 using RestaurantVirtualTraining.Interaction;
 using RestaurantVirtualTraining.Training.Noodles;
+using RestaurantVirtualTraining.Training.Noodles.Serving;
 
 namespace RestaurantVirtualTraining.UI
 {
     /// <summary>
     /// 餐厅模拟/虚拟培训风格的右上角当前步骤轻引导提示：
-    /// 复用原有 StepGuidePanel，自动联动水系统与第一只网篮的完整煮制流程及倒计时进度。
+    /// 复用原有 StepGuidePanel，自动联动补水、装米线、煮制计时与出餐倾倒装碗全流程。
     /// </summary>
     public class TrainingStepHintUI : MonoBehaviour
     {
         [SerializeField] private WaterFillController waterFillController;
         [SerializeField] private NoodleBasketCookingController cookingController;
+        [SerializeField] private NoodleServingController servingController;
         [SerializeField] private TMP_Text stepHintText;
 
         private void Awake()
@@ -21,6 +23,10 @@ namespace RestaurantVirtualTraining.UI
             if (cookingController == null)
             {
                 cookingController = FindAnyObjectByType<NoodleBasketCookingController>();
+            }
+            if (servingController == null)
+            {
+                servingController = FindAnyObjectByType<NoodleServingController>();
             }
         }
 
@@ -32,6 +38,12 @@ namespace RestaurantVirtualTraining.UI
         private void RefreshHint()
         {
             if (stepHintText == null) return;
+
+            if (servingController != null && servingController.IsServing)
+            {
+                stepHintText.text = "Pouring cooked noodles into serving bowl...";
+                return;
+            }
 
             bool waterReady = waterFillController != null &&
                               waterFillController.CurrentState == WaterFillController.WaterState.Ready;
@@ -60,11 +72,15 @@ namespace RestaurantVirtualTraining.UI
                     else if (cookingController.Basket != null &&
                              cookingController.Basket.CurrentState == NoodleBasketInteractable.BasketState.Lowered)
                     {
-                        stepHintText.text = "Step 2: Aim at Basket 01 [E] to lift basket";
+                        stepHintText.text = servingController != null && servingController.HasServedInBowl
+                            ? "Served! Aim at Basket 01 [E] to lift for next portion"
+                            : "Step 2: Aim at Basket 01 [E] to lift basket";
                     }
                     else
                     {
-                        stepHintText.text = "Step 2: Aim at Basket 01 [E] to load soaked noodles";
+                        stepHintText.text = servingController != null && servingController.HasServedInBowl
+                            ? "Served! Aim at Basket 01 [E] to load next soaked noodles"
+                            : "Step 2: Aim at Basket 01 [E] to load soaked noodles";
                     }
                     break;
 
@@ -93,7 +109,9 @@ namespace RestaurantVirtualTraining.UI
                     }
                     else
                     {
-                        stepHintText.text = "Noodles Cooked & Lifted! Ready for next step";
+                        stepHintText.text = servingController != null
+                            ? "Step 4: Aim at Serving Bowl [E] to pour noodles"
+                            : "Noodles Cooked & Lifted! Ready for next step";
                     }
                     break;
             }
