@@ -5,7 +5,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
 {
     public class ChickenStockChickenInteractableV2 : MonoBehaviour, IInteractable
     {
-        [SerializeField] private string displayName = "Whole Chicken Load Zone";
+        [SerializeField] private string displayName = "整鸡投放区";
         [SerializeField] private ChickenStockPreparationControllerV2 controller;
 
         public void SetController(ChickenStockPreparationControllerV2 c) => controller = c;
@@ -15,7 +15,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         public string GetInteractionPrompt()
         {
             if (controller == null) return string.Empty;
-            return controller.State == ChickenStockStateV2.Empty ? "[E] Add Chicken" : "[E] Chicken Already Loaded";
+            return controller.State == ChickenStockStateV2.Empty ? "[E] 放入整鸡" : "[E] 整鸡已放入";
         }
 
         public bool CanInteract()

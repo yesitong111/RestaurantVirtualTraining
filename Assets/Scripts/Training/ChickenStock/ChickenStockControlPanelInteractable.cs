@@ -8,7 +8,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
     /// </summary>
     public class ChickenStockControlPanelInteractable : MonoBehaviour, IInteractable
     {
-        [SerializeField] private string displayName = "Stock Control Panel";
+        [SerializeField] private string displayName = "煮汤机控制面板";
         [SerializeField] private ChickenStockPreparationControllerV2 controller;
 
         public void SetController(ChickenStockPreparationControllerV2 c) => controller = c;
@@ -22,23 +22,23 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             switch (controller.State)
             {
                 case ChickenStockStateV2.WaterFilled:
-                    return "[E] Power On";
+                    return "[E] 开机";
                 case ChickenStockStateV2.PowerOn:
-                    return "[E] Select Simmer Mode";
+                    return "[E] 选择小火模式";
                 case ChickenStockStateV2.SimmerModeSelected:
                     return controller.IsLidClosed
-                        ? "[E] Start Chicken Stock"
-                        : "[E] Close Lid First";
+                        ? "[E] 开始熬制鸡汤"
+                        : "[E] 关盖并开始熬制";
                 case ChickenStockStateV2.Cooking:
-                    return $"Cooking: {Mathf.RoundToInt(controller.CookingProgress * 100f)}%";
+                    return $"熬煮中：{Mathf.RoundToInt(controller.CookingProgress * 100f)}%";
                 case ChickenStockStateV2.StockReady:
-                    return "Chicken Stock Ready";
+                    return "鸡汤已完成";
                 default:
-                    if (controller.State < ChickenStockStateV2.ChickenLoaded) return "[E] Add Chicken First";
-                    if (controller.State < ChickenStockStateV2.AromaticsPrepared) return "[E] Load Aromatics First";
-                    if (controller.State < ChickenStockStateV2.AromaticsPlaced) return "[E] Place Basket First";
-                    if (controller.State < ChickenStockStateV2.WaterFilled) return "[E] Fill Water First";
-                    return "[E] Power On";
+                    if (controller.State < ChickenStockStateV2.ChickenLoaded) return "[E] 请先放入整鸡";
+                    if (controller.State < ChickenStockStateV2.AromaticsPrepared) return "[E] 请先装入香料";
+                    if (controller.State < ChickenStockStateV2.AromaticsPlaced) return "[E] 请先放入香料篮";
+                    if (controller.State < ChickenStockStateV2.WaterFilled) return "[E] 请先加水";
+                    return "[E] 开机";
             }
         }
 
@@ -65,7 +65,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                     break;
                 case ChickenStockStateV2.Cooking:
                     // 防重入：熬制中再按 E 不重新启动
-                    controller.ShowError("Already Cooking");
+                    controller.ShowError("正在熬煮中");
                     break;
                 default:
                     controller.TryPowerOn();

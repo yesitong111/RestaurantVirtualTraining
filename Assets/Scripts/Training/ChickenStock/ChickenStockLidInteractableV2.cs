@@ -8,7 +8,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
     /// </summary>
     public class ChickenStockLidInteractableV2 : MonoBehaviour, IInteractable
     {
-        [SerializeField] private string displayName = "Stock Pot Lid";
+        [SerializeField] private string displayName = "煮汤机锅盖";
         [SerializeField] private ChickenStockPreparationControllerV2 controller;
 
         public void SetController(ChickenStockPreparationControllerV2 c) => controller = c;
@@ -18,14 +18,14 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         public string GetInteractionPrompt()
         {
             if (controller == null) return string.Empty;
-            if (controller.State < ChickenStockStateV2.WaterFilled) return "[E] Fill Water First";
-            if (controller.State == ChickenStockStateV2.Cooking) return "[E] Wait Until Cooking Is Complete";
+            if (controller.State < ChickenStockStateV2.WaterFilled) return "[E] 请先加水";
+            if (controller.State == ChickenStockStateV2.Cooking) return "[E] 请等待熬煮完成";
             if (controller.State == ChickenStockStateV2.StockReady)
             {
-                return controller.IsLidClosed ? "[E] Open Lid" : "[E] Close Lid";
+                return controller.IsLidClosed ? "[E] 打开锅盖" : "[E] 关闭锅盖";
             }
 
-            return controller.IsLidClosed ? "Lid Closed" : "[E] Close Lid";
+            return controller.IsLidClosed ? "锅盖已关闭" : "[E] 关闭锅盖";
         }
 
         public bool CanInteract()

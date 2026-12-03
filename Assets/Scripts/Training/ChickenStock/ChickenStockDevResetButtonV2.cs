@@ -14,7 +14,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         {
             if (!showInBuild && !Application.isEditor) return;
             if (controller == null) return;
-            if (GUI.Button(buttonRect, "Reset Chicken Stock Training V2"))
+            if (GUI.Button(buttonRect, "重置鸡汤训练 V2"))
             {
                 controller.ResetTraining();
             }

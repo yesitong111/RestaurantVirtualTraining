@@ -25,16 +25,29 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         [SerializeField] private GameObject aromaticsIngredientSet;
         [SerializeField] private float basketMoveDuration = 0.85f;
 
-        [Header("Water Level (height only)")]
+        [Header("Water Level")]
         [SerializeField] private Transform brothVolume;
         [SerializeField] private Transform brothSurface;
+        [Tooltip("槽底参考（世界坐标）。优先 WaterFlowTarget / FloorHole")]
+        [SerializeField] private Transform waterFloorAnchor;
+        [Tooltip("满水位参考（世界坐标）。优先 WaterSurfaceAnchor")]
+        [SerializeField] private Transform waterSurfaceAnchor;
         [SerializeField] private GameObject waterStreamVisual;
         [SerializeField] private ParticleSystem waterStreamParticles;
+        [SerializeField] private Material clearWaterVolumeMaterial;
+        [SerializeField] private Material clearWaterSurfaceMaterial;
         [SerializeField] private float waterFillDuration = 3.5f;
-        [SerializeField] private float emptyVolumeScaleY = 0.002f;
-        [SerializeField] private float filledVolumeScaleY = 0.07f;
+        [SerializeField] private float emptyVolumeScaleY = 0.008f;
+        [SerializeField] private float filledVolumeScaleY = 0.08f;
+        [Tooltip("满水位时水体 XZ 截面尺寸（本地/世界近似，米）")]
+        [SerializeField] private Vector2 filledVolumeScaleXZ = new Vector2(0.40f, 0.30f);
         [SerializeField] private float emptySurfaceLocalY = 0.70f;
         [SerializeField] private float filledSurfaceLocalY = 0.76f;
+        [SerializeField] private Vector2 filledSurfaceScaleXZ = new Vector2(0.40f, 0.30f);
+        [SerializeField] private float surfaceThickness = 0.003f;
+        [SerializeField] private Vector3 volumeFilledLocalPosition = new Vector3(2.89f, 0.73f, -0.12f);
+        [SerializeField] private Vector3 surfaceFilledLocalPosition = new Vector3(2.89f, 0.76f, -0.12f);
+        [SerializeField] private bool useWorldSpaceWaterAnchors = true;
 
         [Header("Lid (gate flag, not a workflow state)")]
         [SerializeField] private Transform lidPivot;
@@ -115,9 +128,263 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
 
         private void Awake()
         {
+            EnsureTankWaterVisuals();
             CacheTransforms();
             ApplyInitialVisuals();
             SetState(ChickenStockStateV2.Empty, force: true);
+        }
+
+        /// <summary>
+        /// 确保槽内有独立、可见的蓄水 Volume/Surface。
+        /// 不再依赖可能被压扁的灰盒缩放；优先按 Floor/Surface Anchor 的世界高度驱动。
+        /// </summary>
+        private void EnsureTankWaterVisuals()
+        {
+            if (waterSurfaceAnchor == null)
+            {
+                var go = GameObject.Find("WaterSurfaceAnchor");
+                if (go != null) waterSurfaceAnchor = go.transform;
+            }
+
+            if (waterFloorAnchor == null)
+            {
+                var flow = GameObject.Find("WaterFlowTarget");
+                if (flow != null) waterFloorAnchor = flow.transform;
+                else
+                {
+                    var floor = GameObject.Find("CookingTank_FloorHole_Patch");
+                    if (floor != null) waterFloorAnchor = floor.transform;
+                }
+            }
+
+            if (clearWaterVolumeMaterial == null)
+            {
+                clearWaterVolumeMaterial = Resources.Load<Material>("M_HotWater_Volume");
+            }
+
+            // Resources.Load may fail for Assets/Art path; try UnityEditor only in editor via FindAssets fallback later in scene wiring.
+            Transform waterRoot = transform.Find("StockTankWater");
+            if (waterRoot == null)
+            {
+                var rootGo = new GameObject("StockTankWater");
+                rootGo.transform.SetParent(transform, false);
+                waterRoot = rootGo.transform;
+            }
+
+            // World placement for tank cavity center — 用 Renderer/Collider Bounds，
+            // 因为灰盒 Floor patch 的 Transform 可能在设备原点，真正槽底在 bounds 上。
+            if (waterSurfaceAnchor != null)
+            {
+                ResolveWaterVerticalRange(out float botY, out float topY, out Vector3 center);
+                filledVolumeScaleY = Mathf.Max(0.05f, topY - botY);
+                volumeFilledLocalPosition = center;
+                surfaceFilledLocalPosition = new Vector3(center.x, topY, center.z);
+                filledSurfaceLocalY = topY;
+                emptySurfaceLocalY = botY + 0.01f;
+            }
+
+            if (brothVolume == null || brothVolume.localScale.y < 0.01f || brothVolume.parent != waterRoot)
+            {
+                Transform volT = waterRoot.Find("StockTankWaterVolume");
+                if (volT == null)
+                {
+                    var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    cube.name = "StockTankWaterVolume";
+                    var volCol = cube.GetComponent<Collider>();
+                    if (volCol != null)
+                    {
+                        if (Application.isPlaying) Destroy(volCol);
+                        else DestroyImmediate(volCol);
+                    }
+
+                    cube.transform.SetParent(waterRoot, true);
+                    volT = cube.transform;
+                }
+
+                volT.position = volumeFilledLocalPosition;
+                volT.rotation = Quaternion.identity;
+                volT.localScale = new Vector3(filledVolumeScaleXZ.x, filledVolumeScaleY, filledVolumeScaleXZ.y);
+                ApplyClearWaterMaterial(volT.GetComponent<Renderer>(), isSurface: false);
+                brothVolume = volT;
+                if (brothVisual != null)
+                {
+                    brothVisual.ConfigureRenderers(volT.GetComponent<Renderer>(), brothSurface != null ? brothSurface.GetComponent<Renderer>() : null);
+                }
+            }
+            else
+            {
+                // Repair existing blockout transform if flattened
+                brothVolume.localScale = new Vector3(
+                    Mathf.Max(0.05f, filledVolumeScaleXZ.x),
+                    Mathf.Max(0.05f, filledVolumeScaleY),
+                    Mathf.Max(0.05f, filledVolumeScaleXZ.y));
+                brothVolume.position = volumeFilledLocalPosition;
+            }
+
+            if (brothSurface == null || brothSurface.localScale.x < 0.01f || brothSurface.localScale.z < 0.01f || brothSurface.parent != waterRoot)
+            {
+                Transform surfT = waterRoot.Find("StockTankWaterSurface");
+                if (surfT == null)
+                {
+                    var cyl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    cyl.name = "StockTankWaterSurface";
+                    var surfCol = cyl.GetComponent<Collider>();
+                    if (surfCol != null)
+                    {
+                        if (Application.isPlaying) Destroy(surfCol);
+                        else DestroyImmediate(surfCol);
+                    }
+
+                    cyl.transform.SetParent(waterRoot, true);
+                    surfT = cyl.transform;
+                }
+
+                surfT.position = surfaceFilledLocalPosition;
+                surfT.rotation = Quaternion.identity;
+                surfT.localScale = new Vector3(filledSurfaceScaleXZ.x, surfaceThickness, filledSurfaceScaleXZ.y);
+                ApplyClearWaterMaterial(surfT.GetComponent<Renderer>(), isSurface: true);
+                brothSurface = surfT;
+                if (brothVisual != null)
+                {
+                    brothVisual.ConfigureRenderers(brothVolume != null ? brothVolume.GetComponent<Renderer>() : null, surfT.GetComponent<Renderer>());
+                }
+            }
+            else
+            {
+                brothSurface.localScale = new Vector3(
+                    Mathf.Max(0.05f, filledSurfaceScaleXZ.x),
+                    Mathf.Max(0.002f, surfaceThickness),
+                    Mathf.Max(0.05f, filledSurfaceScaleXZ.y));
+                brothSurface.position = surfaceFilledLocalPosition;
+            }
+
+            // Hide old flattened blockouts so they don't confuse diagnostics
+            var oldVol = GameObject.Find("ChickenBrothVolume_Blockout");
+            var oldSurf = GameObject.Find("ChickenBrothSurface_Blockout");
+            if (oldVol != null && brothVolume != null && oldVol.transform != brothVolume) oldVol.SetActive(false);
+            if (oldSurf != null && brothSurface != null && oldSurf.transform != brothSurface) oldSurf.SetActive(false);
+        }
+
+        private void ApplyClearWaterMaterial(Renderer rend, bool isSurface)
+        {
+            if (rend == null) return;
+            Material src = isSurface ? clearWaterSurfaceMaterial : clearWaterVolumeMaterial;
+            if (src != null)
+            {
+                rend.sharedMaterial = src;
+                return;
+            }
+
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) return;
+            var mat = new Material(shader);
+            Color c = new Color(0.72f, 0.86f, 0.94f, isSurface ? 0.55f : 0.40f);
+            mat.SetColor("_BaseColor", c);
+            mat.SetFloat("_Surface", 1f);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.renderQueue = 3000;
+            rend.material = mat;
+        }
+
+        /// <summary>
+        /// 用机身左右前后钣金内壁估算真实槽腔，避免只跟过小的 CookingTank_Collider 对不齐。
+        /// </summary>
+        private bool TryResolveVisualTankCavity(out Bounds cavity)
+        {
+            cavity = default;
+            var machine = GameObject.Find("ChickenBrothMachine");
+            if (machine == null) return false;
+
+            Renderer left = null, right = null, front = null, back = null;
+            var rends = machine.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < rends.Length; i++)
+            {
+                switch (rends[i].name)
+                {
+                    case "part_13": left = rends[i]; break;
+                    case "part_19": right = rends[i]; break;
+                    case "part_16": front = rends[i]; break;
+                    case "part_17": back = rends[i]; break;
+                }
+            }
+
+            if (left == null || right == null || front == null || back == null) return false;
+
+            // 轻微内缩：贴合槽壁；提篮镂空框浸在水里属于正常，不再为躲框而缩小水面
+            const float inset = 0.008f;
+            float minX = left.bounds.max.x + inset;
+            float maxX = right.bounds.min.x - inset;
+            float minZ = front.bounds.max.z + inset;
+            float maxZ = back.bounds.min.z - inset;
+            if (maxX <= minX + 0.05f || maxZ <= minZ + 0.05f) return false;
+
+            var tankGo = GameObject.Find("CookingTank_Collider");
+            var tankCol = tankGo != null ? tankGo.GetComponent<Collider>() : null;
+            float minY = tankCol != null ? tankCol.bounds.min.y + 0.005f : 0.54f;
+
+            // 尽量顶到槽口内侧（顶盖 rim / WaterSurfaceAnchor），看起来像蓄满
+            float maxY = minY + 0.22f;
+            Renderer rim = null;
+            for (int i = 0; i < rends.Length; i++)
+            {
+                if (rends[i].name == "part_2") { rim = rends[i]; break; }
+            }
+
+            if (rim != null) maxY = Mathf.Max(maxY, rim.bounds.min.y - 0.015f);
+            if (waterSurfaceAnchor != null) maxY = Mathf.Max(maxY, waterSurfaceAnchor.position.y + 0.04f);
+            if (tankCol != null) maxY = Mathf.Min(maxY, tankCol.bounds.max.y + 0.02f);
+            if (maxY < minY + 0.22f) maxY = minY + 0.22f;
+
+            Vector3 center = new Vector3((minX + maxX) * 0.5f, (minY + maxY) * 0.5f, (minZ + maxZ) * 0.5f);
+            Vector3 size = new Vector3(maxX - minX, maxY - minY, maxZ - minZ);
+            cavity = new Bounds(center, size);
+            return true;
+        }
+
+        private void ResolveWaterVerticalRange(out float bottomY, out float topY, out Vector3 center)
+        {
+            if (TryResolveVisualTankCavity(out Bounds cavity))
+            {
+                bottomY = cavity.min.y;
+                topY = cavity.max.y;
+                center = cavity.center;
+                return;
+            }
+
+            topY = waterSurfaceAnchor != null ? waterSurfaceAnchor.position.y : surfaceFilledLocalPosition.y;
+            bottomY = topY - Mathf.Max(0.05f, filledVolumeScaleY);
+            if (waterFloorAnchor != null)
+            {
+                float floorY = waterFloorAnchor.position.y;
+                var floorRend = waterFloorAnchor.GetComponentInChildren<Renderer>();
+                if (floorRend != null) floorY = floorRend.bounds.max.y;
+                var floorCol = waterFloorAnchor.GetComponentInChildren<Collider>();
+                if (floorCol != null) floorY = Mathf.Max(floorY, floorCol.bounds.max.y);
+                if (floorY > 0.2f) bottomY = Mathf.Min(floorY + 0.005f, topY - 0.05f);
+            }
+
+            var tankGo = GameObject.Find("CookingTank_Collider");
+            Collider tankCol = tankGo != null ? tankGo.GetComponent<Collider>() : null;
+            float cx = waterSurfaceAnchor != null ? waterSurfaceAnchor.position.x : volumeFilledLocalPosition.x;
+            float cz = waterSurfaceAnchor != null ? waterSurfaceAnchor.position.z : volumeFilledLocalPosition.z;
+            if (tankCol != null)
+            {
+                cx = tankCol.bounds.center.x;
+                cz = tankCol.bounds.center.z;
+                bottomY = Mathf.Max(bottomY, tankCol.bounds.min.y + 0.02f);
+                float desiredTop = tankCol.bounds.max.y - 0.03f;
+                if (waterSurfaceAnchor != null)
+                {
+                    desiredTop = Mathf.Max(desiredTop, waterSurfaceAnchor.position.y);
+                    desiredTop = Mathf.Min(desiredTop, tankCol.bounds.max.y - 0.02f);
+                }
+
+                topY = desiredTop;
+                if (topY < bottomY + 0.16f) topY = bottomY + 0.16f;
+            }
+
+            float h = Mathf.Max(0.16f, topY - bottomY);
+            center = new Vector3(cx, bottomY + h * 0.5f, cz);
         }
 
         private void Update()
@@ -165,25 +432,23 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             switch (_state)
             {
                 case ChickenStockStateV2.Empty:
-                    return "Add Whole Chicken";
+                    return "放入整鸡";
                 case ChickenStockStateV2.ChickenLoaded:
-                    return "Load Aromatics";
+                    return "装入香料";
                 case ChickenStockStateV2.AromaticsPrepared:
-                    return "Place Aromatics Basket into Stock";
+                    return "将香料篮放入汤槽";
                 case ChickenStockStateV2.AromaticsPlaced:
-                    return "Fill with Water";
+                    return "加水";
                 case ChickenStockStateV2.WaterFilled:
-                    return "Power On";
+                    return "开机";
                 case ChickenStockStateV2.PowerOn:
-                    return "Select Simmer Mode";
+                    return "选择小火模式";
                 case ChickenStockStateV2.SimmerModeSelected:
-                    return _lidClosed
-                        ? "Start Chicken Stock Preparation"
-                        : "Close Lid, then Start Chicken Stock Preparation";
+                    return "按控制面板开始熬制";
                 case ChickenStockStateV2.Cooking:
-                    return $"Cooking Chicken Stock: {Mathf.RoundToInt(_cookingProgress * 100f)}%";
+                    return $"正在熬制鸡汤：{Mathf.RoundToInt(_cookingProgress * 100f)}%";
                 case ChickenStockStateV2.StockReady:
-                    return "Chicken Stock Ready\n鸡汤预制完成，可供后续汤底制作使用。";
+                    return "鸡汤已完成";
                 default:
                     return string.Empty;
             }
@@ -200,7 +465,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             if (_isBusy) return false;
             if (_state != ChickenStockStateV2.Empty)
             {
-                ShowError(_state >= ChickenStockStateV2.ChickenLoaded ? "Chicken Already Loaded" : "Add Chicken First");
+                ShowError(_state >= ChickenStockStateV2.ChickenLoaded ? "整鸡已放入" : "请先放入整鸡");
                 return false;
             }
 
@@ -213,13 +478,13 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             if (_isBusy) return false;
             if (_state < ChickenStockStateV2.ChickenLoaded)
             {
-                ShowError("Add Chicken First");
+                ShowError("请先放入整鸡");
                 return false;
             }
 
             if (_state != ChickenStockStateV2.ChickenLoaded)
             {
-                ShowError(_state >= ChickenStockStateV2.AromaticsPrepared ? "Aromatics Already Loaded" : "Load Aromatics First");
+                ShowError(_state >= ChickenStockStateV2.AromaticsPrepared ? "香料已装入" : "请先装入香料");
                 return false;
             }
 
@@ -233,13 +498,13 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             if (_isBusy) return false;
             if (_state < ChickenStockStateV2.AromaticsPrepared)
             {
-                ShowError(_state < ChickenStockStateV2.ChickenLoaded ? "Add Chicken First" : "Load Aromatics First");
+                ShowError(_state < ChickenStockStateV2.ChickenLoaded ? "请先放入整鸡" : "请先装入香料");
                 return false;
             }
 
             if (_state != ChickenStockStateV2.AromaticsPrepared)
             {
-                ShowError("Aromatics Basket Already Placed");
+                ShowError("香料篮已放入");
                 return false;
             }
 
@@ -250,7 +515,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         /// <summary>V2 流程禁止提起香料篮。</summary>
         public bool TryLiftBasket()
         {
-            ShowError("Keep Aromatics Basket in Stock");
+            ShowError("请保持香料篮在汤槽中");
             return false;
         }
 
@@ -260,9 +525,9 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
 
             if (_state < ChickenStockStateV2.AromaticsPlaced)
             {
-                if (_state < ChickenStockStateV2.ChickenLoaded) ShowError("Add Chicken First");
-                else if (_state < ChickenStockStateV2.AromaticsPrepared) ShowError("Load Aromatics First");
-                else ShowError("Place Aromatics Basket First");
+                if (_state < ChickenStockStateV2.ChickenLoaded) ShowError("请先放入整鸡");
+                else if (_state < ChickenStockStateV2.AromaticsPrepared) ShowError("请先装入香料");
+                else ShowError("请先放入香料篮");
                 return false;
             }
 
@@ -302,13 +567,13 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
 
             if (_state == ChickenStockStateV2.Cooking)
             {
-                ShowError("Wait Until Cooking Is Complete");
+                ShowError("请等待熬煮完成");
                 return false;
             }
 
             if (_state < ChickenStockStateV2.WaterFilled)
             {
-                ShowError("Fill Water First");
+                ShowError("请先加水");
                 return false;
             }
 
@@ -326,7 +591,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                         return true;
                     }
 
-                    ShowError("Lid Already Closed");
+                    ShowError("锅盖已关闭");
                     return false;
                 }
             }
@@ -340,22 +605,22 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             if (_isBusy) return false;
             if (_state < ChickenStockStateV2.WaterFilled)
             {
-                if (_state < ChickenStockStateV2.ChickenLoaded) ShowError("Add Chicken First");
-                else if (_state < ChickenStockStateV2.AromaticsPrepared) ShowError("Load Aromatics First");
-                else if (_state < ChickenStockStateV2.AromaticsPlaced) ShowError("Place Aromatics Basket First");
-                else ShowError("Fill Water First");
+                if (_state < ChickenStockStateV2.ChickenLoaded) ShowError("请先放入整鸡");
+                else if (_state < ChickenStockStateV2.AromaticsPrepared) ShowError("请先装入香料");
+                else if (_state < ChickenStockStateV2.AromaticsPlaced) ShowError("请先放入香料篮");
+                else ShowError("请先加水");
                 return false;
             }
 
             if (_state != ChickenStockStateV2.WaterFilled)
             {
-                ShowError(_state > ChickenStockStateV2.WaterFilled ? "Already Powered On" : "Fill Water First");
+                ShowError(_state > ChickenStockStateV2.WaterFilled ? "已经开机" : "请先加水");
                 return false;
             }
 
             SetPowerIndicator(true);
             SetHeatIndicator(false);
-            SetPanelText($"ON  {targetTemperatureCelsius:0}C");
+            SetPanelText($"开机  {targetTemperatureCelsius:0}C");
             TryAdvanceTo(ChickenStockStateV2.PowerOn);
             return true;
         }
@@ -365,17 +630,17 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             if (_isBusy) return false;
             if (_state < ChickenStockStateV2.PowerOn)
             {
-                ShowError(_state < ChickenStockStateV2.WaterFilled ? "Fill Water First" : "Power On First");
+                ShowError(_state < ChickenStockStateV2.WaterFilled ? "请先加水" : "请先开机");
                 return false;
             }
 
             if (_state != ChickenStockStateV2.PowerOn)
             {
-                ShowError(_state > ChickenStockStateV2.PowerOn ? "Simmer Mode Already Selected" : "Power On First");
+                ShowError(_state > ChickenStockStateV2.PowerOn ? "已选择小火模式" : "请先开机");
                 return false;
             }
 
-            SetPanelText($"SIMMER  {targetTemperatureCelsius:0}C");
+            SetPanelText($"小火  {targetTemperatureCelsius:0}C");
             TryAdvanceTo(ChickenStockStateV2.SimmerModeSelected);
             return true;
         }
@@ -386,32 +651,68 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
 
             if (_state == ChickenStockStateV2.Cooking)
             {
-                ShowError("Already Cooking");
+                ShowError("正在熬煮中");
                 return false;
             }
 
             if (_state >= ChickenStockStateV2.StockReady)
             {
-                ShowError("Chicken Stock Already Prepared");
+                ShowError("鸡汤已经完成");
                 return false;
             }
 
-            if (_state < ChickenStockStateV2.ChickenLoaded) { ShowError("Add Chicken First"); return false; }
-            if (_state < ChickenStockStateV2.AromaticsPrepared) { ShowError("Load Aromatics First"); return false; }
-            if (_state < ChickenStockStateV2.AromaticsPlaced) { ShowError("Place Aromatics Basket First"); return false; }
-            if (_state < ChickenStockStateV2.WaterFilled) { ShowError("Fill Water First"); return false; }
-            if (_state < ChickenStockStateV2.PowerOn) { ShowError("Power On First"); return false; }
-            if (_state < ChickenStockStateV2.SimmerModeSelected) { ShowError("Select Simmer Mode First"); return false; }
-            if (!_lidClosed) { ShowError("Close Lid First"); return false; }
+            if (_state < ChickenStockStateV2.ChickenLoaded) { ShowError("请先放入整鸡"); return false; }
+            if (_state < ChickenStockStateV2.AromaticsPrepared) { ShowError("请先装入香料"); return false; }
+            if (_state < ChickenStockStateV2.AromaticsPlaced) { ShowError("请先放入香料篮"); return false; }
+            if (_state < ChickenStockStateV2.WaterFilled) { ShowError("请先加水"); return false; }
+            if (_state < ChickenStockStateV2.PowerOn) { ShowError("请先开机"); return false; }
+            if (_state < ChickenStockStateV2.SimmerModeSelected) { ShowError("请先选择小火模式"); return false; }
 
+            // 面板一键开始：若盖未关，先自动关盖再进入熬煮（避免卡在 Close Lid First）
+            if (!_lidClosed)
+            {
+                StartTrackedRoutine(CloseLidThenStartCookingRoutine());
+                return true;
+            }
+
+            BeginCookingNow();
+            return true;
+        }
+
+        private void BeginCookingNow()
+        {
             _cookElapsed = 0f;
             _completionFired = false;
             _isCooking = true;
             SetCookingProgress(0f);
             SetHeatIndicator(true);
-            SetPanelText($"HEATING  {targetTemperatureCelsius:0}C");
+            SetPanelText($"加热中  {targetTemperatureCelsius:0}C");
             TryAdvanceTo(ChickenStockStateV2.Cooking);
-            return true;
+        }
+
+        private IEnumerator CloseLidThenStartCookingRoutine()
+        {
+            _isBusy = true;
+            if (lidPivot != null)
+            {
+                Quaternion start = lidPivot.localRotation;
+                Quaternion end = Quaternion.Euler(lidClosedLocalEuler);
+                float t = 0f;
+                while (t < 1f)
+                {
+                    t += Time.deltaTime / Mathf.Max(0.05f, lidMoveDuration);
+                    float e = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));
+                    lidPivot.localRotation = Quaternion.Slerp(start, end, e);
+                    yield return null;
+                }
+
+                lidPivot.localRotation = end;
+            }
+
+            _lidClosed = true;
+            _isBusy = false;
+            _activeRoutine = null;
+            BeginCookingNow();
         }
 
         public void ResetTraining()
@@ -480,7 +781,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             brothVisual?.ApplyStockReady();
             SetHeatIndicator(false);
             SetPowerIndicator(true);
-            SetPanelText("READY");
+            SetPanelText("完成");
             SetState(ChickenStockStateV2.StockReady);
             OnStockReady?.Invoke();
             onStockReadyUnity?.Invoke();
@@ -616,18 +917,62 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
 
             if (brothVolume != null)
             {
-                _brothVolumeBaseLocalPos = brothVolume.localPosition;
-                _brothVolumeBaseLocalScale = brothVolume.localScale;
+                Vector3 scale = brothVolume.localScale;
+                Vector3 pos = brothVolume.localPosition;
+
+                // 若上次错误缓存把 XZ 写成 0，回退到 Inspector 中的满水位尺寸
+                if (Mathf.Abs(scale.x) < 0.01f || Mathf.Abs(scale.z) < 0.01f)
+                {
+                    scale = new Vector3(filledVolumeScaleXZ.x, Mathf.Max(scale.y, filledVolumeScaleY), filledVolumeScaleXZ.y);
+                    pos = volumeFilledLocalPosition;
+                    brothVolume.localScale = scale;
+                    brothVolume.localPosition = pos;
+                }
+                else
+                {
+                    filledVolumeScaleXZ = new Vector2(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+                    if (Mathf.Abs(pos.x) > 0.01f || Mathf.Abs(pos.z) > 0.01f)
+                    {
+                        volumeFilledLocalPosition = new Vector3(pos.x, pos.y, pos.z);
+                    }
+                }
+
+                _brothVolumeBaseLocalPos = volumeFilledLocalPosition;
+                _brothVolumeBaseLocalScale = new Vector3(filledVolumeScaleXZ.x, Mathf.Max(filledVolumeScaleY, 0.01f), filledVolumeScaleXZ.y);
                 if (filledVolumeScaleY <= 0.001f)
                 {
-                    filledVolumeScaleY = Mathf.Max(0.01f, _brothVolumeBaseLocalScale.y);
+                    filledVolumeScaleY = Mathf.Max(0.01f, Mathf.Abs(scale.y));
+                    _brothVolumeBaseLocalScale.y = filledVolumeScaleY;
                 }
             }
 
             if (brothSurface != null)
             {
-                _brothSurfaceBaseLocalPos = brothSurface.localPosition;
-                _brothSurfaceBaseLocalScale = brothSurface.localScale;
+                Vector3 scale = brothSurface.localScale;
+                Vector3 pos = brothSurface.localPosition;
+
+                if (Mathf.Abs(scale.x) < 0.01f || Mathf.Abs(scale.z) < 0.01f)
+                {
+                    scale = new Vector3(filledSurfaceScaleXZ.x, Mathf.Max(surfaceThickness, 0.001f), filledSurfaceScaleXZ.y);
+                    pos = surfaceFilledLocalPosition;
+                    brothSurface.localScale = scale;
+                    brothSurface.localPosition = pos;
+                }
+                else
+                {
+                    filledSurfaceScaleXZ = new Vector2(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+                    if (Mathf.Abs(pos.x) > 0.01f || Mathf.Abs(pos.z) > 0.01f)
+                    {
+                        surfaceFilledLocalPosition = new Vector3(pos.x, filledSurfaceLocalY > 0.01f ? filledSurfaceLocalY : pos.y, pos.z);
+                    }
+                }
+
+                _brothSurfaceBaseLocalPos = surfaceFilledLocalPosition;
+                _brothSurfaceBaseLocalScale = new Vector3(
+                    filledSurfaceScaleXZ.x,
+                    Mathf.Max(surfaceThickness, 0.001f),
+                    filledSurfaceScaleXZ.y);
+
                 if (Mathf.Abs(filledSurfaceLocalY - emptySurfaceLocalY) < 0.0001f)
                 {
                     filledSurfaceLocalY = _brothSurfaceBaseLocalPos.y;
@@ -665,32 +1010,79 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         private void ApplyWaterLevel(float progress01)
         {
             progress01 = Mathf.Clamp01(progress01);
-            bool visible = progress01 > 0.01f;
+            // 水龙头开着时即使水位极低也保持可见，避免“有水流却看起来完全没水”
+            bool visible = progress01 > 0.001f || _faucetOpen;
+
+            float xzX = Mathf.Max(0.05f, filledVolumeScaleXZ.x);
+            float xzZ = Mathf.Max(0.05f, filledVolumeScaleXZ.y);
+            float fullH = Mathf.Max(0.05f, filledVolumeScaleY);
+            float emptyH = Mathf.Clamp(emptyVolumeScaleY, 0.02f, fullH * 0.35f);
+
+            Vector3 fullCenter = volumeFilledLocalPosition;
+            float bottomY = fullCenter.y - fullH * 0.5f;
+            float topY = fullCenter.y + fullH * 0.5f;
+            if (useWorldSpaceWaterAnchors)
+            {
+                if (TryResolveVisualTankCavity(out Bounds cavity))
+                {
+                    bottomY = cavity.min.y;
+                    topY = cavity.max.y;
+                    fullCenter = cavity.center;
+                    fullH = Mathf.Max(0.16f, cavity.size.y);
+                    xzX = Mathf.Max(0.2f, cavity.size.x);
+                    xzZ = Mathf.Max(0.2f, cavity.size.z);
+                }
+                else
+                {
+                    ResolveWaterVerticalRange(out bottomY, out topY, out fullCenter);
+                    fullH = Mathf.Max(0.16f, topY - bottomY);
+                    var tankGo = GameObject.Find("CookingTank_Collider");
+                    var col = tankGo != null ? tankGo.GetComponent<Collider>() : null;
+                    if (col != null)
+                    {
+                        xzX = Mathf.Max(0.2f, col.bounds.size.x * 0.96f);
+                        xzZ = Mathf.Max(0.2f, col.bounds.size.z * 0.96f);
+                        fullCenter.x = col.bounds.center.x;
+                        fullCenter.z = col.bounds.center.z;
+                        bottomY = col.bounds.min.y + 0.012f;
+                        topY = Mathf.Max(bottomY + 0.16f, col.bounds.max.y - 0.025f);
+                        fullH = Mathf.Max(0.16f, topY - bottomY);
+                    }
+                }
+            }
 
             if (brothVolume != null)
             {
                 if (brothVolume.gameObject.activeSelf != visible) brothVolume.gameObject.SetActive(visible);
-                float yScale = Mathf.Lerp(emptyVolumeScaleY, filledVolumeScaleY, progress01);
-                float yPos = _brothVolumeBaseLocalPos.y - (filledVolumeScaleY - yScale) * 0.5f;
-                brothVolume.localScale = new Vector3(_brothVolumeBaseLocalScale.x, yScale, _brothVolumeBaseLocalScale.z);
-                brothVolume.localPosition = new Vector3(_brothVolumeBaseLocalPos.x, yPos, _brothVolumeBaseLocalPos.z);
+                float yScale = Mathf.Lerp(emptyH, fullH, progress01);
+                float yCenter = bottomY + yScale * 0.5f;
+                brothVolume.position = new Vector3(fullCenter.x, yCenter, fullCenter.z);
+                brothVolume.rotation = Quaternion.identity;
+                brothVolume.localScale = new Vector3(xzX, yScale, xzZ);
             }
 
             if (brothSurface != null)
             {
                 if (brothSurface.gameObject.activeSelf != visible) brothSurface.gameObject.SetActive(visible);
-                float y = Mathf.Lerp(emptySurfaceLocalY, filledSurfaceLocalY, progress01);
-                brothSurface.localPosition = new Vector3(_brothSurfaceBaseLocalPos.x, y, _brothSurfaceBaseLocalPos.z);
+                float y = bottomY + Mathf.Lerp(emptyH, fullH, progress01);
+                float thickness = Mathf.Max(0.008f, surfaceThickness);
+                brothSurface.position = new Vector3(fullCenter.x, y, fullCenter.z);
+                brothSurface.rotation = Quaternion.identity;
                 brothSurface.localScale = new Vector3(
-                    _brothSurfaceBaseLocalScale.x,
-                    Mathf.Max(0.0001f, _brothSurfaceBaseLocalScale.y),
-                    _brothSurfaceBaseLocalScale.z);
+                    Mathf.Max(0.05f, xzX * 1.01f),
+                    thickness,
+                    Mathf.Max(0.05f, xzZ * 1.01f));
             }
 
-            if (visible && brothVisual != null && _state <= ChickenStockStateV2.SimmerModeSelected)
+            if (visible && brothVisual != null)
             {
                 brothVisual.SetWaterVisible(true);
-                brothVisual.ApplyFreshWater();
+                if (_state <= ChickenStockStateV2.SimmerModeSelected && !_isCooking)
+                {
+                    brothVisual.ApplyFreshWater();
+                }
+
+                brothVisual.SnapEffectsToSurface(brothSurface != null ? brothSurface.position : fullCenter);
             }
             else if (!visible)
             {

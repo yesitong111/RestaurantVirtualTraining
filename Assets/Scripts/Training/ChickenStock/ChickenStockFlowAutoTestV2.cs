@@ -88,16 +88,13 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             Check("SelectSimmer", controller.TrySelectSimmerMode());
             Check("StateSimmerSelected", controller.State == ChickenStockStateV2.SimmerModeSelected);
 
-            // 未关盖不能启动
-            if (!controller.IsLidClosed)
-            {
-                Check("RejectStartWithoutLid", !controller.TryStartCooking() && controller.HasActiveError);
-                Check("CloseLid", controller.TryToggleLid());
-                while (controller.IsBusy) yield return null;
-                Check("LidClosed", controller.IsLidClosed);
-            }
-
-            Check("StartCooking", controller.TryStartCooking());
+            // 面板一键开始：未关盖时会自动关盖再进入熬煮
+            bool started = controller.TryStartCooking();
+            Check("StartCooking", started);
+            while (controller.IsBusy) yield return null;
+            float waitCook = Time.time + 3f;
+            while (controller.State != ChickenStockStateV2.Cooking && Time.time < waitCook) yield return null;
+            Check("LidClosedAfterStart", controller.IsLidClosed);
             Check("StateCooking", controller.State == ChickenStockStateV2.Cooking && controller.IsCooking);
 
             // 重复启动应失败

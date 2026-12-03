@@ -23,12 +23,12 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         [SerializeField] private Renderer brothSurfaceRenderer;
 
         [Header("Colors (Inspector Tunable)")]
-        [SerializeField] private Color freshWaterColor = new Color(0.78f, 0.86f, 0.90f, 1f);
-        [SerializeField] private Color developingBrothColor = new Color(0.92f, 0.82f, 0.48f, 1f);
-        [SerializeField] private Color readyBrothColor = new Color(0.86f, 0.72f, 0.35f, 1f);
+        [SerializeField] private Color freshWaterColor = new Color(0.62f, 0.82f, 0.94f, 1f);
+        [SerializeField] private Color developingBrothColor = new Color(0.95f, 0.78f, 0.32f, 1f);
+        [SerializeField] private Color readyBrothColor = new Color(0.90f, 0.68f, 0.22f, 1f);
 
-        [SerializeField, Range(0.05f, 0.85f)] private float freshWaterAlpha = 0.28f;
-        [SerializeField, Range(0.1f, 0.95f)] private float readyBrothAlpha = 0.55f;
+        [SerializeField, Range(0.05f, 0.95f)] private float freshWaterAlpha = 0.78f;
+        [SerializeField, Range(0.1f, 0.98f)] private float readyBrothAlpha = 0.88f;
 
         [Header("Oil Droplets")]
         [SerializeField] private Transform oilDropletRoot;
@@ -43,12 +43,14 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         [SerializeField] private float rippleSpeed = 4.2f;
         [SerializeField] private ParticleSystem bubbleParticles;
         [SerializeField] private ParticleSystem steamParticles;
-        [SerializeField] private float bubbleRate = 14f;
-        [SerializeField] private float steamRate = 6f;
+        [SerializeField] private Material particleMaterial;
+        [SerializeField] private Material oilDropletMaterial;
+        [SerializeField] private float bubbleRate = 28f;
+        [SerializeField] private float steamRate = 18f;
 
         [Header("Progress Thresholds")]
-        [SerializeField, Range(0f, 1f)] private float heatingEndProgress = 0.35f;
-        [SerializeField, Range(0f, 1f)] private float developingEndProgress = 0.85f;
+        [SerializeField, Range(0f, 1f)] private float heatingEndProgress = 0.22f;
+        [SerializeField, Range(0f, 1f)] private float developingEndProgress = 0.7f;
 
         private MaterialPropertyBlock _mpb;
         private Transform[] _oilDroplets;
@@ -76,9 +78,80 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                 _hasSurfaceBase = true;
             }
 
+            EnsureParticleMaterial(bubbleParticles, new Color(1f, 0.95f, 0.75f, 0.55f), 0.03f, 0.4f);
+            EnsureParticleMaterial(steamParticles, new Color(0.95f, 0.97f, 1f, 0.35f), 0.14f, 1.4f);
             EnsureOilDroplets();
             SetOilVisibleCount(0);
             ApplyPhase(BrothVisualPhase.Hidden, 0f);
+        }
+
+        private void EnsureParticleMaterial(ParticleSystem ps, Color startColor, float startSize, float startLifetime)
+        {
+            if (ps == null) return;
+
+            var renderer = ps.GetComponent<ParticleSystemRenderer>();
+            if (renderer != null)
+            {
+                if (renderer.sharedMaterial == null)
+                {
+                    if (particleMaterial != null)
+                    {
+                        renderer.sharedMaterial = particleMaterial;
+                    }
+                    else
+                    {
+                        var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+                        if (shader == null) shader = Shader.Find("Particles/Standard Unlit");
+                        if (shader != null)
+                        {
+                            var mat = new Material(shader);
+                            mat.SetColor("_BaseColor", Color.white);
+                            renderer.material = mat;
+                        }
+                    }
+                }
+            }
+
+            var main = ps.main;
+            main.startColor = startColor;
+            main.startSize = startSize;
+            main.startSize3D = false;
+            main.startLifetime = startLifetime;
+            main.startSpeed = startSize > 0.05f ? 0.22f : 0.08f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.playOnAwake = false;
+            main.loop = true;
+            main.maxParticles = 256;
+            main.gravityModifier = startSize > 0.05f ? -0.08f : -0.03f;
+
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            emission.enabled = true;
+
+            var shape = ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Hemisphere;
+            shape.radius = startSize > 0.05f ? 0.16f : 0.14f;
+            shape.radiusThickness = 1f;
+
+            // 强制刷新材质，避免缺材质变紫或完全看不见
+            if (renderer != null && particleMaterial != null)
+            {
+                renderer.sharedMaterial = particleMaterial;
+            }
+        }
+
+        /// <summary>把气泡/蒸汽锚到当前液面，避免粒子在槽外或原点空转。</summary>
+        public void SnapEffectsToSurface(Vector3 surfaceWorldPos)
+        {
+            Vector3 bubblePos = surfaceWorldPos + Vector3.up * 0.01f;
+            Vector3 steamPos = surfaceWorldPos + Vector3.up * 0.04f;
+            if (bubbleParticles != null) bubbleParticles.transform.position = bubblePos;
+            if (steamParticles != null) steamParticles.transform.position = steamPos;
+            if (oilDropletRoot != null)
+            {
+                oilDropletRoot.position = surfaceWorldPos + Vector3.up * 0.002f;
+            }
         }
 
         public void ConfigureRenderers(Renderer volume, Renderer surface)
@@ -211,8 +284,8 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                     color = Color.Lerp(freshWaterColor, developingBrothColor, t);
                     alpha = Mathf.Lerp(freshWaterAlpha, Mathf.Lerp(freshWaterAlpha, readyBrothAlpha, 0.45f), t);
                     oilT = t * 0.25f;
-                    bubbleT = 0.25f + t * 0.35f;
-                    steamT = 0.15f + t * 0.35f;
+                    bubbleT = 0.45f + t * 0.4f;
+                    steamT = 0.45f + t * 0.4f;
                     break;
                 }
                 case BrothVisualPhase.StockDeveloping:
@@ -221,16 +294,16 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                     color = Color.Lerp(developingBrothColor, readyBrothColor, t);
                     alpha = Mathf.Lerp(Mathf.Lerp(freshWaterAlpha, readyBrothAlpha, 0.45f), readyBrothAlpha, t);
                     oilT = 0.25f + t * 0.55f;
-                    bubbleT = 0.6f + t * 0.3f;
-                    steamT = 0.5f + t * 0.35f;
+                    bubbleT = 0.75f + t * 0.25f;
+                    steamT = 0.75f + t * 0.25f;
                     break;
                 }
                 case BrothVisualPhase.StockReady:
                     color = readyBrothColor;
                     alpha = readyBrothAlpha;
                     oilT = 1f;
-                    bubbleT = 0.35f;
-                    steamT = 0.4f;
+                    bubbleT = 0.55f;
+                    steamT = 0.7f;
                     break;
                 default:
                     color = freshWaterColor;
@@ -287,18 +360,36 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
 
             _oilDroplets = new Transform[oilDropletCount];
             _oilLocalOffsets = new Vector3[oilDropletCount];
-            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            Material oilMat = oilDropletMaterial;
+            if (oilMat == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader != null)
+                {
+                    oilMat = new Material(shader);
+                    oilMat.SetColor(BaseColorId, oilColor);
+                    oilMat.SetFloat("_Surface", 1f);
+                    oilMat.SetFloat("_ZWrite", 0f);
+                    oilMat.renderQueue = 3000;
+                }
+            }
+
             for (int i = 0; i < oilDropletCount; i++)
             {
                 var droplet = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 droplet.name = $"OilDroplet_{i:00}";
-                Object.DestroyImmediate(droplet.GetComponent<Collider>());
+                var col = droplet.GetComponent<Collider>();
+                if (col != null)
+                {
+                    if (Application.isPlaying) Destroy(col);
+                    else DestroyImmediate(col);
+                }
+
                 droplet.transform.SetParent(oilDropletRoot, false);
 
                 float ang = (i / (float)Mathf.Max(1, oilDropletCount)) * Mathf.PI * 2f;
                 float rad = oilSpawnRadius * (0.35f + (i % 5) * 0.12f);
                 Vector3 offset = new Vector3(Mathf.Cos(ang) * rad, 0f, Mathf.Sin(ang) * rad * 0.75f);
-                // 轻微抖动避免规则圆环
                 offset += new Vector3(((i * 37) % 10) * 0.002f, 0f, ((i * 53) % 10) * 0.002f);
                 _oilLocalOffsets[i] = offset;
                 droplet.transform.localPosition = offset;
@@ -306,12 +397,9 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                 droplet.transform.localScale = new Vector3(s, 0.0012f, s);
 
                 var rend = droplet.GetComponent<Renderer>();
-                if (rend != null && shader != null)
+                if (rend != null && oilMat != null)
                 {
-                    var mat = new Material(shader);
-                    mat.SetColor(BaseColorId, oilColor);
-                    mat.SetFloat("_Surface", 1f);
-                    rend.sharedMaterial = mat;
+                    rend.sharedMaterial = oilMat;
                 }
 
                 droplet.SetActive(false);
