@@ -90,6 +90,7 @@ Build Finished, Result: Success.
 |----|-----|
 | 冒烟源分支 | `cursor/tomato-dicing-db8b` |
 | 文档分支（仅报告） | `cursor/windows-smoke-build-3622` → `feature/full-workflow-development` |
+| PR | https://github.com/yesitong111/RestaurantVirtualTraining/pull/4 |
 | 工程报告 | `ProjectManagement/Reports/Windows_Standalone_Smoke_Build_Report.md` |
 | Project Store 副本 | `docs/Windows_Standalone_Smoke_Build_Report.md` |
 
