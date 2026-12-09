@@ -1,0 +1,9 @@
+Grab3D — Tomato (Cozy Fruit & Vegetables Kit)
+URL: https://grab3d.com/models/food/tomato/
+License: CC0 1.0 Universal (public domain dedication)
+https://grab3d.com/license/
+
+Commercial use, modification, redistribution allowed. Attribution not required.
+Source files retained outside Unity Git at:
+G:\RestaurantVirtualTraining_Art\Source_Downloads\VisualRemaster_2026-12-09\Grab3D_Tomato\
+Downloaded 2026-12-09 (yesitong Windows Worker).

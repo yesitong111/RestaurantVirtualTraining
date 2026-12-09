@@ -1,0 +1,13 @@
+Poly Haven textures / HDRI (CC0) — Visual Remaster batch 2026-12-09
+License: CC0 (https://polyhaven.com/license)
+Assets themselves require no attribution once downloaded.
+API User-Agent used: RestaurantVirtualTraining-ArtPipeline/1.0
+
+| Slug | Page | Local (Art, not in Git) |
+|------|------|-------------------------|
+| metal_plate | https://polyhaven.com/a/metal_plate | Source_Downloads/VisualRemaster_2026-12-09/PolyHaven/metal_plate/ |
+| floor_tiles_06 | https://polyhaven.com/a/floor_tiles_06 | .../floor_tiles_06/ |
+| floor_tiles_08 | https://polyhaven.com/a/floor_tiles_08 | .../floor_tiles_08/ |
+| kiara_interior | https://polyhaven.com/a/kiara_interior | .../kiara_interior/kiara_interior_2k.hdr |
+
+MD5 verified via Poly Haven API file metadata. Staged for VISUAL-004; not yet applied to scene materials in this commit.

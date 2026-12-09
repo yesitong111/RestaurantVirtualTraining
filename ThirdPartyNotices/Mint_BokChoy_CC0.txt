@@ -1,0 +1,8 @@
+Mint — Bok Choy
+URL: https://mint.gg/free-3d-models/bok-choy
+License: CC0 1.0 Universal
+Commercial use, modification, redistribution allowed. Attribution not required.
+Source GLB retained outside Unity Git at:
+G:\RestaurantVirtualTraining_Art\Source_Downloads\VisualRemaster_2026-12-09\Mint_BokChoy\bok-choy.glb
+(size 1,257,372 bytes; glTF magic verified)
+Downloaded 2026-12-09 (yesitong Windows Worker).

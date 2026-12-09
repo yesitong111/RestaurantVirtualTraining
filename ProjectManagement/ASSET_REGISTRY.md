@@ -57,6 +57,9 @@
 | SeasoningPack×3 料包 | 项目 | 自制简化袋 | 2026-12-09 | FBX/Prefab | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Food/Ingredients/SeasoningPack_*.fbx` | `.../SeasoningPack_*.prefab` | Art Export 同名 | 待验收 |
 | Poly Haven Wooden Spoon | Ronnie Barter / Poly Haven | polyhaven.com/a/wooden_spoon | 2026-12-09 | glTF 1k | CC0 | 是 | 是 | 是 | 非必须 | Art 仅本地：`Source_Downloads/.../PolyHaven_WoodenSpoon/` | — | 未作汤勺；不入库 Unity | 暂不入库 |
 | Kenney cabbage 归档 | Kenney | Food Kit | 2026-12-09 | FBX | CC0 | 是 | 是 | 是 | 非必须 | Art：`Export_FBX/Food/Ingredients/_archive/Cabbage_Kenney.fbx` | — | Greens 主用 Lettuce | 暂不入库 |
+| TomatoWhole_Grab3D | Grab3D | grab3d.com/models/food/tomato | 2026-12-09 | FBX/Prefab/PNG | CC0 | 是 | 是 | 是 | 非必须 | `Assets/Art/Models/Food/Ingredients/TomatoWhole_Grab3D.fbx` | `.../TomatoWhole_Grab3D.prefab` | Art：`Source_Downloads/VisualRemaster_2026-12-09/Grab3D_Tomato/` | 待验收（已接线整合场景） |
+| Greens_BokChoy_Mint | Mint | mint.gg/free-3d-models/bok-choy | 2026-12-09 | FBX/Prefab/PNG | CC0 | 是 | 是 | 是 | 非必须 | `Assets/Art/Models/Food/Ingredients/Greens_BokChoy_Mint.fbx` | `.../Greens_BokChoy_Mint.prefab` | Art：`.../Mint_BokChoy/bok-choy.glb` | 待验收（已接线整合场景） |
+| Poly Haven metal_plate / floor_tiles / kiara_interior | Poly Haven | API+CDN | 2026-12-09 | JPG/HDR | CC0 | 是 | 是 | 是 | 非必须 | Art 仅本地 `VisualRemaster_2026-12-09/PolyHaven/` | — | MD5 已核；待 VISUAL-004 | 暂不入库 Unity |
 
 > 新资产追加行；验收通过后将「状态」改为「已验收」并补全许可证列。  
 > 第三方许可证全文归档至 `ThirdPartyNotices/`。  
