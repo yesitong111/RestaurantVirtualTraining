@@ -1,9 +1,9 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-09（T-11 米线审计 PASS；T-12 整合场景骨架落地）
+- **更新时间**：2026-12-09（T-13 整合工位接线 B1–B3 解除；B4 UGUI 仍待）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
-- **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
+- **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）；工位接线 PR 分支 `cursor/integration-station-wiring-4f39`
 
 ---
 
@@ -11,11 +11,11 @@
 
 | 状态 | 数量 | 任务编号 |
 |------|------|----------|
-| Blocked | 1 | PM-006（骨架已提交；全链路交互物未齐） |
+| Blocked | 0 | — |
 | In Progress | 0 | — |
 | Ready | 1 | PM-008 |
 | Backlog | 1 | PM-007 |
-| Testing | 1 | PM-004 |
+| Testing | 2 | PM-004、PM-006（B1–B3 接线完成；B4 UGUI 仍待） |
 | Done | 7 | PM-000、PM-001、PM-002、PM-003、PM-005、PM-009、PM-010 |
 
 ---
@@ -39,18 +39,7 @@
 
 ## Blocked
 
-### PM-006 — 全流程整合场景（阶段 8）— 骨架已入库，全链路未齐
-
-| 字段 | 内容 |
-|------|------|
-| **目标** | 独立整合场景串联米线 / 鸡汤 / 汤底；培训+考核 UGUI |
-| **依赖** | PM-004、PM-005、米线模块验收（T-11 审计已完成） |
-| **已完成骨架** | `Assets/Scenes/Integration/KitchenFullWorkflow_IntegrationPrototype.unity`；单 Player/HUD/EventSystem；米线煮/装碗可测；Broth 订单 SO + Stock V2 门控组件已挂 |
-| **BLOCKED** | 鸡汤 V2 未绑灰盒机锚点；汤底缺交互物；未启用强制 BrothReady 门控；培训/考核 UGUI 未做 |
-| **验收** | 骨架 AutoTest（米线）PASS；全流程可玩闭环仍待解除 BLOCKED |
-| **测试状态** | 米线 `NoodleFlowAutoTest` PASS；Broth/OpenTop 本场景未跑 |
-| **状态** | **Blocked** |
-| **报告** | `Reports/Integration_Scene_Bootstrap_Report.md` |
+（当前无）
 
 ---
 
@@ -69,6 +58,19 @@
 ---
 
 ## Testing
+
+### PM-006 — 全流程整合场景（阶段 8）— B1–B3 接线完成，B4 仍待
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 独立整合场景串联米线 / 鸡汤 / 汤底；培训+考核 UGUI |
+| **依赖** | PM-004、PM-005、米线模块验收（T-11 审计已完成） |
+| **已完成** | 整合场景骨架；鸡汤 V2 绑灰盒 Lid/Basket/Water；汤底 Pot/Ladle/料包/肉/电磁炉；`requireBrothReady=true` |
+| **仍待** | B4 培训/考核 UGUI；建议人工第一人称整链点触 |
+| **验收** | recompile 0 error；StockV2 / BrothFlow / Noodle 18/18 AutoTest PASS（整合场景） |
+| **测试状态** | **PASS（B1–B3）**（2026-12-09）；OpenTop AutoTest 本场景 NO_TEST（走 V2 带盖） |
+| **状态** | **Testing**（UGUI 未做，未标 Done） |
+| **报告** | `Reports/Integration_Scene_Bootstrap_Report.md`；`Reports/Integration_Station_Wiring_Report.md` |
 
 ### PM-004 — 汤底制作模块验收与入库策略（阶段 7）
 
