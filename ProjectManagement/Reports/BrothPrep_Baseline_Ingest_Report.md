@@ -71,8 +71,8 @@
 | 排除 | 两字体 asset；`.cursor/rules/`；`Automation/`；`ThirdPartyNotices/`（非本任务清单） |
 | Commit Summary | 纳入汤底调制模块原型，自动测试通过，待人工验收 |
 | Description 要点 | 必须句 + 文件范围 + 测试结果 + 遗留（字体未提交、待人工验收、Art 仓外） |
-| Commit SHA | （执行后填入） |
-| `git push origin feature/full-workflow-development` | （执行后填入） |
+| Commit SHA | `5852bed0046c8629b6dff9b68f555180eb42faf4` |
+| `git push origin feature/full-workflow-development` | **成功**（`3af645c..5852bed`）；**未推 master** |
 
 ---
 
