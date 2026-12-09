@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-10（UI-003 HUD 闭环 → 下一 UI-004）
+- **更新时间**：2026-12-10（UI-004 暂停/成绩卡闭环 → 下一 QA-001）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -14,7 +14,7 @@
 | Blocked | 0 | — |
 | In Progress | 0 | — |
 | Ready | 1 | PM-008 |
-| Backlog | 3 | PM-007、UI-004、QA-001 |
+| Backlog | 2 | PM-007、QA-001 |
 | Testing | 1 | PM-004 |
 | Done | 19 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～006、UI-001～**003** |
 
@@ -32,7 +32,7 @@
 
 ## In Progress
 
-（当前无；下一建议 **UI-004** 暂停与成绩卡）
+（当前无；下一建议 **QA-001** 视觉与流程总验收）
 
 ---
 
@@ -72,14 +72,6 @@
 
 ## Backlog
 
-### UI-004 — 暂停与考核成绩卡（T-33）
-
-| 字段 | 内容 |
-|------|------|
-| **目标** | 暂停菜单与成绩卡动效适度、全中文 |
-| **依赖** | UI-001 |
-| **状态** | Backlog |
-
 ### QA-001 — 视觉与流程总验收（T-34）
 
 | 字段 | 内容 |
@@ -101,6 +93,16 @@
 ---
 
 ## Done
+
+### UI-004 — 暂停与考核成绩卡（T-33）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 暂停菜单与成绩卡动效适度、全中文；数据来自真实训练记录 |
+| **依赖** | UI-001 |
+| **状态** | Done |
+| **报告** | `Reports/UI_Pause_Result_Card_Report.md` |
+| **截图** | `Reports/ui-004/` |
 
 ### UI-003 — FPS HUD + 任务面板（T-32）
 

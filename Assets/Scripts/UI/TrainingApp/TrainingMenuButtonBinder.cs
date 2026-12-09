@@ -38,6 +38,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         [SerializeField] private TMP_Text resultSummaryText;
         [SerializeField] private Button resultRetryButton;
         [SerializeField] private Button resultMenuButton;
+        [SerializeField] private TrainingResultCardController resultCard;
 
         [Header("Info Panels")]
         [SerializeField] private Button knowledgeCloseButton;
@@ -181,10 +182,17 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void RefreshResult()
         {
-            if (resultSummaryText == null || flow == null) return;
-            resultSummaryText.text = string.IsNullOrEmpty(flow.LastResultSummary)
-                ? "本次训练已结束。"
-                : flow.LastResultSummary;
+            if (flow == null) return;
+            if (resultSummaryText != null)
+            {
+                resultSummaryText.text = string.IsNullOrEmpty(flow.LastResultSummary)
+                    ? "本次训练已结束。"
+                    : flow.LastResultSummary;
+            }
+
+            if (resultCard == null)
+                resultCard = GetComponentInChildren<TrainingResultCardController>(true);
+            resultCard?.Refresh();
         }
     }
 }
