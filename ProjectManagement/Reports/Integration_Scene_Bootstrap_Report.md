@@ -63,6 +63,8 @@
 
 | 项 | 值 |
 |----|-----|
-| 暂存 | 精准路径（场景副本、骨架、米线脚本/AutoTest、报告、TASK_BOARD、截图） |
-| 排除 | 两字体；无关未跟踪 PM 脚手架；Automation 临时脚本可选不入库或仅入库 Noodle/Integration 辅助 |
-| 推送 | 仅 `origin/feature/full-workflow-development` |
+| Commit | `5761aa8`（整合场景副本 + 骨架报告 + 截图） |
+| 前置 | `5bb442a`（米线审计与 NoodleReady） |
+| 暂存 | 精准路径（场景副本、骨架、报告、截图）；米线脚本在前一提交 |
+| 排除 | 两字体；无关未跟踪 PM 脚手架；`Automation/` 临时脚本未入库 |
+| 推送 | 仅 `origin/feature/full-workflow-development`（`c842428..5761aa8`） |

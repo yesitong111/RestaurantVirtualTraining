@@ -107,4 +107,6 @@ Cooking 原型止于煮熟；Serving / Blockout 在同一场景内完成煮→�
 | 项 | 值 |
 |----|-----|
 | 分支 | `feature/full-workflow-development` |
+| Commit | `5bb442a`（审计 + NoodleReady 接线 + AutoTest） |
+| 推送 | `origin/feature/full-workflow-development`（`c842428..5761aa8`，含后续整合提交） |
 | 排除 | 两字体 asset；禁止 `git add .` / force / reset / clean / 推 master |
