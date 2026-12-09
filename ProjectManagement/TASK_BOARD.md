@@ -14,7 +14,7 @@
 | Blocked | 0 | — |
 | In Progress | 1 | UI-003 |
 | Ready | 1 | PM-008 |
-| Backlog | 4 | PM-007、UI-004、QA-001、（UI-002→Done） |
+| Backlog | 3 | PM-007、UI-004、QA-001 |
 | Testing | 1 | PM-004 |
 | Done | 18 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～006、UI-001～**002** |
 
