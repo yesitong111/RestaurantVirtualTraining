@@ -2,6 +2,8 @@
 
 **日期**：2026-12-09  
 **分支**：`cursor/broth-ingredient-assets-27a8`（自 `feature/full-workflow-development`）  
+**Commit**：`3495588`  
+**PR**：https://github.com/yesitong111/RestaurantVirtualTraining/pull/2 → `feature/full-workflow-development`  
 **Worker**：本机 yesitong；Unity `G:\unity_project\RestaurantVirtualTraining`；Art `G:\RestaurantVirtualTraining_Art`  
 **Blender**：`G:\Blender\blender5.2\blender.exe`（5.2.5 LTS）
 
