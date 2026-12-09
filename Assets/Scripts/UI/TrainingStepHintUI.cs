@@ -8,8 +8,7 @@ using RestaurantVirtualTraining.Training.Noodles.Serving;
 namespace RestaurantVirtualTraining.UI
 {
     /// <summary>
-    /// 餐厅模拟/虚拟培训风格的右上角当前步骤轻引导提示：
-    /// 复用原有 StepGuidePanel，自动联动补水、装米线、煮制计时与出餐倾倒装碗全流程。
+    /// 右上角当前步骤轻引导提示（中文）：联动补水、装米线、煮制计时与装碗。
     /// </summary>
     public class TrainingStepHintUI : MonoBehaviour
     {
@@ -21,13 +20,9 @@ namespace RestaurantVirtualTraining.UI
         private void Awake()
         {
             if (cookingController == null)
-            {
                 cookingController = FindAnyObjectByType<NoodleBasketCookingController>();
-            }
             if (servingController == null)
-            {
                 servingController = FindAnyObjectByType<NoodleServingController>();
-            }
         }
 
         private void Update()
@@ -41,7 +36,7 @@ namespace RestaurantVirtualTraining.UI
 
             if (servingController != null && servingController.IsServing)
             {
-                stepHintText.text = "Pouring cooked noodles into serving bowl...";
+                stepHintText.text = "正在将熟米线倒入装碗区…";
                 return;
             }
 
@@ -52,9 +47,9 @@ namespace RestaurantVirtualTraining.UI
 
             if (cookingController == null)
             {
-                if (waterFilling) stepHintText.text = "Filling hot water tank...";
-                else if (!waterReady) stepHintText.text = "Guide: Aim at the Faucet [E] to fill hot water";
-                else stepHintText.text = "Hot Water Ready  |  Aim at basket handles [E] to lift / lower";
+                if (waterFilling) stepHintText.text = "热水箱注水中…";
+                else if (!waterReady) stepHintText.text = "引导：对准水龙头按 [E] 注入热水";
+                else stepHintText.text = "热水已就绪 ｜ 对准提篮把手按 [E] 提起/放下";
                 return;
             }
 
@@ -62,57 +57,44 @@ namespace RestaurantVirtualTraining.UI
             {
                 case NoodleBasketCookingController.NoodleCookState.Empty:
                     if (waterFilling)
-                    {
-                        stepHintText.text = "Filling hot water tank...";
-                    }
+                        stepHintText.text = "热水箱注水中…";
                     else if (!waterReady)
-                    {
-                        stepHintText.text = "Step 1: Aim at Faucet [E] to fill hot water";
-                    }
+                        stepHintText.text = "步骤 1：对准水龙头按 [E] 注满热水";
                     else if (cookingController.Basket != null &&
                              cookingController.Basket.CurrentState == NoodleBasketInteractable.BasketState.Lowered)
                     {
                         stepHintText.text = servingController != null && servingController.HasServedInBowl
-                            ? "Served! Aim at Basket 01 [E] to lift for next portion"
-                            : "Step 2: Aim at Basket 01 [E] to lift basket";
+                            ? "已装碗！对准 1 号提篮按 [E] 提起，准备下一份"
+                            : "步骤 2：对准 1 号提篮按 [E] 提起";
                     }
                     else
                     {
                         stepHintText.text = servingController != null && servingController.HasServedInBowl
-                            ? "Served! Aim at Basket 01 [E] to load next soaked noodles"
-                            : "Step 2: Aim at Basket 01 [E] to load soaked noodles";
+                            ? "已装碗！对准 1 号提篮按 [E] 装入下一份浸泡米线"
+                            : "步骤 2：对准 1 号提篮按 [E] 装入浸泡米线";
                     }
                     break;
 
                 case NoodleBasketCookingController.NoodleCookState.Soaked:
-                    if (!waterReady)
-                    {
-                        stepHintText.text = "Please fill hot water at Faucet [E] first";
-                    }
-                    else
-                    {
-                        stepHintText.text = "Step 3: Aim at Basket 01 [E] to lower into hot water";
-                    }
+                    stepHintText.text = !waterReady
+                        ? "请先在水龙头按 [E] 注满热水"
+                        : "步骤 3：对准 1 号提篮按 [E] 放入热水煮制";
                     break;
 
                 case NoodleBasketCookingController.NoodleCookState.Cooking:
                     int sec = Mathf.FloorToInt(cookingController.CookElapsed);
                     int total = Mathf.RoundToInt(cookingController.CookDuration);
-                    stepHintText.text = $"Cooking Noodles: {sec} / {total}s";
+                    stepHintText.text = $"米线煮制中：{sec} / {total} 秒";
                     break;
 
                 case NoodleBasketCookingController.NoodleCookState.Cooked:
                     if (cookingController.Basket != null &&
                         cookingController.Basket.CurrentState == NoodleBasketInteractable.BasketState.Lowered)
-                    {
-                        stepHintText.text = "Noodles Cooked! Aim at Basket 01 [E] to lift";
-                    }
+                        stepHintText.text = "米线已熟！对准 1 号提篮按 [E] 提起";
                     else
-                    {
                         stepHintText.text = servingController != null
-                            ? "Step 4: Aim at Serving Bowl [E] to pour noodles"
-                            : "Noodles Cooked & Lifted! Ready for next step";
-                    }
+                            ? "步骤 4：对准装碗区按 [E] 倒入米线"
+                            : "米线已熟并提起，可进行下一步";
                     break;
             }
         }

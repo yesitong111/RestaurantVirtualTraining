@@ -112,20 +112,20 @@ namespace RestaurantVirtualTraining.Environment.Water
         {
             if (waterFillController == null)
             {
-                return _isFaucetOpen ? "[E] Close Faucet" : "[E] Open Faucet";
+                return _isFaucetOpen ? "[E] 关闭水龙头" : "[E] 打开水龙头";
             }
 
             if (_isFaucetOpen || waterFillController.CurrentState == WaterFillController.WaterState.Filling)
             {
-                return "[E] Close Faucet";
+                return "[E] 关闭水龙头";
             }
 
             if (waterFillController.CurrentState == WaterFillController.WaterState.Ready)
             {
-                return "[E] Drain Water";
+                return "[E] 排空热水";
             }
 
-            return "[E] Open Faucet (Fill Water)";
+            return "[E] 打开水龙头（注水）";
         }
 
         public bool CanInteract()

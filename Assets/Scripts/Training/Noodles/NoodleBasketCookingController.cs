@@ -231,27 +231,27 @@ namespace RestaurantVirtualTraining.Training.Noodles
             {
                 case NoodleCookState.Empty:
                     return bState == NoodleBasketInteractable.BasketState.Lowered
-                        ? "[E] Lift Basket"
-                        : "[E] Load Soaked Noodles";
+                        ? "[E] 提起提篮"
+                        : "[E] 装入浸泡米线";
 
                 case NoodleCookState.Soaked:
                     if (bState == NoodleBasketInteractable.BasketState.Raised)
                     {
                         return IsWaterReady()
-                            ? "[E] Lower Basket to Cook"
-                            : "Fill Hot Water First (Use Faucet)";
+                            ? "[E] 放下提篮开始煮制"
+                            : "请先用水龙头注满热水";
                     }
-                    return IsWaterReady() ? "Starting Cook..." : "Fill Hot Water First (Use Faucet)";
+                    return IsWaterReady() ? "开始煮制…" : "请先用水龙头注满热水";
 
                 case NoodleCookState.Cooking:
                     int sec = Mathf.FloorToInt(_cookElapsed);
                     int total = Mathf.RoundToInt(cookDuration);
-                    return $"Cooking Noodles  {sec} / {total}s";
+                    return $"米线煮制中  {sec} / {total} 秒";
 
                 case NoodleCookState.Cooked:
                     return bState == NoodleBasketInteractable.BasketState.Lowered
-                        ? "[E] Lift Basket (Cooked!)"
-                        : "Noodles Cooked (Ready)";
+                        ? "[E] 提起提篮（已熟）"
+                        : "米线已熟（可装碗）";
 
                 default:
                     return string.Empty;

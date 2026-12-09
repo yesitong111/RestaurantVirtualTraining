@@ -446,13 +446,13 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public string GetCurrentTaskText()
         {
             if (_module == TrainingModuleId.ChickenStock && stockController != null)
-                return $"鸡汤状态：{stockController.State}";
+                return $"鸡汤状态：{ToChineseStockState(stockController.State)}";
             if ((_module == TrainingModuleId.BrothPrep || _module == TrainingModuleId.FullWorkflow ||
                  _module == TrainingModuleId.StationAssessment) && brothController != null)
                 return brothController.GetStepHintText();
             if ((_module == TrainingModuleId.NoodleServing || _module == TrainingModuleId.FullWorkflow ||
                  _module == TrainingModuleId.StationAssessment) && cookingController != null)
-                return $"米线状态：{cookingController.CookState}";
+                return $"米线状态：{ToChineseNoodleState(cookingController.CookState)}";
             return "按提示完成当前岗位操作";
         }
 
@@ -464,7 +464,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 !stockController.IsStockReady)
             {
                 if (stockController.HasActiveError) return stockController.LastErrorMessage;
-                return $"鸡汤：{stockController.State}（按 E 交互）";
+                return $"鸡汤：{ToChineseStockState(stockController.State)}（按 E 交互）";
             }
 
             if (brothController != null &&
@@ -709,6 +709,29 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 _ => 0f
             };
         }
+
+        private static string ToChineseStockState(ChickenStockStateV2 state) => state switch
+        {
+            ChickenStockStateV2.Empty => "空槽待装鸡",
+            ChickenStockStateV2.ChickenLoaded => "已装整鸡",
+            ChickenStockStateV2.AromaticsPrepared => "香料已备",
+            ChickenStockStateV2.AromaticsPlaced => "香料已入槽",
+            ChickenStockStateV2.WaterFilled => "已注水",
+            ChickenStockStateV2.PowerOn => "已开机",
+            ChickenStockStateV2.SimmerModeSelected => "已选小火",
+            ChickenStockStateV2.Cooking => "熬制中",
+            ChickenStockStateV2.StockReady => "鸡汤完成",
+            _ => "进行中"
+        };
+
+        private static string ToChineseNoodleState(NoodleBasketCookingController.NoodleCookState state) => state switch
+        {
+            NoodleBasketCookingController.NoodleCookState.Empty => "空篮",
+            NoodleBasketCookingController.NoodleCookState.Soaked => "已装浸泡米线",
+            NoodleBasketCookingController.NoodleCookState.Cooking => "煮制中",
+            NoodleBasketCookingController.NoodleCookState.Cooked => "已熟可装碗",
+            _ => "进行中"
+        };
 
         private void SubscribeControllers()
         {
