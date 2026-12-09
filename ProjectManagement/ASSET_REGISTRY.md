@@ -60,6 +60,9 @@
 | TomatoWhole_Grab3D | Grab3D | grab3d.com/models/food/tomato | 2026-12-09 | FBX/Prefab/PNG | CC0 | 是 | 是 | 是 | 非必须 | `Assets/Art/Models/Food/Ingredients/TomatoWhole_Grab3D.fbx` | `.../TomatoWhole_Grab3D.prefab` | Art：`Source_Downloads/VisualRemaster_2026-12-09/Grab3D_Tomato/` | 待验收（已接线整合场景） |
 | Greens_BokChoy_Mint | Mint | mint.gg/free-3d-models/bok-choy | 2026-12-09 | FBX/Prefab/PNG | CC0 | 是 | 是 | 是 | 非必须 | `Assets/Art/Models/Food/Ingredients/Greens_BokChoy_Mint.fbx` | `.../Greens_BokChoy_Mint.prefab` | Art：`.../Mint_BokChoy/bok-choy.glb` | 待验收（已接线整合场景） |
 | Poly Haven metal_plate / floor_tiles / kiara_interior | Poly Haven | API+CDN | 2026-12-09 | JPG/HDR | CC0 | 是 | 是 | 是 | 非必须 | Art 仅本地 `VisualRemaster_2026-12-09/PolyHaven/` | — | MD5 已核；待 VISUAL-004 | 暂不入库 Unity |
+| CuttingBoard_PolyHaven | Poly Haven | wooden_cutting_board | 2026-12-10 | FBX/Prefab/JPG | CC0 | 是 | 是 | 是 | 非必须 | `Assets/Art/Models/Food/Props/CuttingBoard_PolyHaven.fbx` | `.../CuttingBoard_PolyHaven.prefab` | Art：`VisualRemaster_Props_2026-12-10/PolyHaven_CuttingBoard/` | 待验收（已接线） |
+| GarnishContainer_Plastic | Poly Haven | plastic_container | 2026-12-10 | FBX/Prefab/JPG | CC0 | 是 | 是 | 是 | 非必须 | `Assets/Art/Models/Food/Props/GarnishContainer_Plastic.fbx` | `.../GarnishContainer_Plastic.prefab` | Art：`.../PolyHaven_PlasticContainer/` | 待验收（已接线） |
+| BrothLadle_Grab3D | Grab3D | grab3d.com/models/food/ladle | 2026-12-10 | FBX/Prefab/PNG | CC0 | 是 | 是 | 是 | 非必须 | `Assets/Art/Models/Food/Props/BrothLadle_Grab3D.fbx` | `.../BrothLadle_Grab3D.prefab` | Art：`.../Grab3D_Ladle/` | 待验收（已接线） |
 
 > 新资产追加行；验收通过后将「状态」改为「已验收」并补全许可证列。  
 > 第三方许可证全文归档至 `ThirdPartyNotices/`。  

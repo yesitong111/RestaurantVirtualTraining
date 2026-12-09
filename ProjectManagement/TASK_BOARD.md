@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-09（VISUAL-002 番茄/小白菜闭环 → 推进 VISUAL-003）
+- **更新时间**：2026-12-10（VISUAL-003 砧板/容器/汤勺闭环 → 推进 VISUAL-004）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -12,11 +12,11 @@
 | 状态 | 数量 | 任务编号 |
 |------|------|----------|
 | Blocked | 0 | — |
-| In Progress | 1 | VISUAL-003 |
+| In Progress | 1 | VISUAL-004 |
 | Ready | 1 | PM-008 |
-| Backlog | 8 | PM-007、VISUAL-004～006、UI-001～004、QA-001 |
+| Backlog | 7 | PM-007、VISUAL-005～006、UI-001～004、QA-001 |
 | Testing | 1 | PM-004 |
-| Done | 12 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001、**VISUAL-002** |
+| Done | 13 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～**003** |
 
 ---
 
@@ -32,13 +32,13 @@
 
 ## In Progress
 
-### VISUAL-003 — 厨具与容器（T-26）
+### VISUAL-004 — 后厨半写实材质灯光（T-27）
 
 | 字段 | 内容 |
 |------|------|
-| **目标** | 汤勺、料包、容器、砧板等真实资产替换（砧板现为 Cube；勺液 Sphere） |
-| **依赖** | VISUAL-002 |
-| **验收** | 非图元占位；许可清单；Play 截图 |
+| **目标** | 不锈钢/瓷砖/地面/HDRI；合理厨房细节；非卡通堆砌 |
+| **依赖** | VISUAL-002；Art 已预下 Poly Haven metal_plate / floor_tiles / kiara_interior |
+| **验收** | 半写实观感；非卡通堆砌；对比截图 |
 | **测试状态** | 未开始 |
 | **状态** | **In Progress** |
 
@@ -79,14 +79,6 @@
 ---
 
 ## Backlog
-
-### VISUAL-004 — 后厨半写实材质灯光（T-27）
-
-| 字段 | 内容 |
-|------|------|
-| **目标** | 不锈钢/瓷砖/地面/HDRI；合理厨房细节；非卡通堆砌 |
-| **依赖** | VISUAL-002 |
-| **状态** | Backlog |
 
 ### VISUAL-005 — 汤底锅摆放与把手朝向（T-28）
 
@@ -157,6 +149,18 @@
 ---
 
 ## Done
+
+### VISUAL-003 — 厨具与容器（T-26）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | Poly Haven 砧板/塑料盒 + Grab3D 汤勺替换 Cube/Cylinder/自制勺 |
+| **依赖** | VISUAL-002 |
+| **验收** | 非图元；许可清单；Play 截图；脚本未改 |
+| **测试状态** | 视觉替换 |
+| **状态** | **Done** |
+| **报告** | `Reports/Visual_Props_Utensils_Report.md` |
+| **截图** | `Reports/screenshots/visual-003/` |
 
 ### VISUAL-002 — 真实食材替换（T-25）
 
