@@ -1,0 +1,10 @@
+Wooden Spoon — Poly Haven
+Author: Ronnie Barter (per Poly Haven asset page)
+Official page: https://polyhaven.com/a/wooden_spoon
+License: Creative Commons Zero (CC0)
+
+Project note (2026-12-09):
+- Downloaded 1k glTF + textures for archival / reference only.
+- NOT used as the broth ladle (长柄汤勺). BrothLadle is a project-authored model.
+- Original files remain Art-local only (not redistributed as Unity gameplay assets):
+  G:\RestaurantVirtualTraining_Art\Source_Downloads\BrothIngredients_2026-12-09\PolyHaven_WoodenSpoon\

@@ -1,0 +1,13 @@
+Quaternius Ultimate Food Pack (October 2019)
+Author: Quaternius (https://quaternius.com/)
+Official pack page: https://quaternius.com/packs/ultimatefood.html
+OpenGameArt listing: https://opengameart.org/content/low-poly-food-pack
+
+License: Creative Commons Zero (CC0) / public domain dedication
+Free for personal and commercial projects. Attribution not required but appreciated.
+
+Project usage (2026-12-09):
+- Greens derived from Lettuce.fbx (cleaned/normalized in Blender 5.2.5)
+
+Full original ZIP archived outside Unity Git at:
+  G:\RestaurantVirtualTraining_Art\Source_Downloads\BrothIngredients_2026-12-09\Quaternius_UltimateFood\
