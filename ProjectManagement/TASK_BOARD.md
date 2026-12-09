@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-09（PM-005 OpenTop 回归 PASS；下一：鸡汤汤底真实联动）
+- **更新时间**：2026-12-09（PM-009 StockReady 联动 PASS）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -12,11 +12,11 @@
 | 状态 | 数量 | 任务编号 |
 |------|------|----------|
 | Blocked | 0 | — |
-| In Progress | 1 | PM-009 |
+| In Progress | 0 | — |
 | Ready | 1 | PM-008 |
 | Backlog | 2 | PM-006、PM-007 |
 | Testing | 1 | PM-004 |
-| Done | 5 | PM-000、PM-001、PM-002、PM-003、PM-005 |
+| Done | 6 | PM-000、PM-001、PM-002、PM-003、PM-005、PM-009 |
 
 ---
 
@@ -33,16 +33,7 @@
 
 ## In Progress
 
-### PM-009 — 鸡汤汤底真实联动（StockReady）
-
-| 字段 | 内容 |
-|------|------|
-| **目标** | 取消生产对 `debugStartWithStockReady=true` 的依赖；接入真实 `IsStockReady`；保留 debug 开关 |
-| **依赖** | PM-005 Done；PM-004 已入库 |
-| **验收** | `BrothFlowAutoTest` + 相关鸡汤测试通过；报告 `Reports/StockReady_Broth_Link_Report.md` |
-| **测试状态** | 进行中 |
-| **状态** | **In Progress** |
-| **风险** | 若需改已验收 Broth/OpenTop 原型场景语义或联动范围过大 → 写方案并 Blocked 询问 |
+（当前无）
 
 ---
 
@@ -100,6 +91,17 @@
 ---
 
 ## Done
+
+### PM-009 — 鸡汤汤底真实联动（StockReady）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 取消生产对 `debugStartWithStockReady=true` 的依赖；接入真实 `IsStockReady`；保留 debug 开关 |
+| **依赖** | PM-005 Done；PM-004 已入库 |
+| **验收** | `BrothFlowAutoTest` + OpenTop 回归通过；报告已归档 |
+| **测试状态** | **PASS**（2026-12-09）：recompile 0 errors；BrothFlowAutoTest 全 [PASS]（含 RealPath* / DebugBypass*）；OpenTop 回归 PASS |
+| **状态** | **Done** |
+| **报告** | `Reports/StockReady_Broth_Link_Report.md` |
 
 ### PM-005 — 鸡汤 OpenTop / 厨房灰盒基线处置（阶段 6）
 

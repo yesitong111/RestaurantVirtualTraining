@@ -335,7 +335,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 30cd0629fc9214644b5a35e74faa3617, type: 2}
   startingOrderIndex: 0
   cycleOrderOnReset: 1
-  debugStartWithStockReady: 1
+  debugStartWithStockReady: 0
   stockController: {fileID: 0}
   heatDurationSeconds: 7
   errorMessageDuration: 2.4

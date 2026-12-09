@@ -1,11 +1,12 @@
 using System.Collections;
 using System.Text;
 using UnityEngine;
+using RestaurantVirtualTraining.Training.ChickenStock;
 
 namespace RestaurantVirtualTraining.Training.BrothPreparation
 {
     /// <summary>
-    /// 汤底调制 V1 自动化验收：三订单正确流程 + 错误选料/缺鸡汤/漏料/提前加热。
+    /// 汤底调制 V1 自动化验收：以真实 StockReady 为主路径；保留 debug 开关旁路断言。
     /// </summary>
     public class BrothFlowAutoTest : MonoBehaviour
     {
@@ -16,6 +17,8 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
 
         public string LastReport { get; private set; } = string.Empty;
         public bool LastPassed { get; private set; }
+
+        private GameObject _tempStockHost;
 
         private void Start()
         {
@@ -42,14 +45,23 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 yield break;
             }
 
-            // Ensure debug stock ready for happy-path unless testing missing stock
-            var soType = typeof(BrothPreparationController);
-            var debugField = soType.GetField("debugStartWithStockReady",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var stock = EnsureStockController(controller);
+            Check("StockControllerBound", stock != null);
+
+            // 生产主路径：debug 关闭，读真实 IsStockReady
+            controller.SetDebugStartWithStockReady(false);
+            stock.ResetTraining();
+            yield return null;
+            Check("RealPathNotReady", !controller.IsStockReady && !controller.DebugStartWithStockReady);
+
+            stock.DebugForceStockReady();
+            yield return null;
+            Check("RealPathStockReady", controller.IsStockReady && stock.IsStockReady && !controller.DebugStartWithStockReady);
 
             for (int orderIndex = 0; orderIndex < 3; orderIndex++)
             {
-                debugField?.SetValue(controller, true);
+                controller.SetDebugStartWithStockReady(false);
+                stock.DebugForceStockReady();
                 Check($"SelectOrder_{orderIndex}", controller.TrySelectOrderIndex(orderIndex));
                 yield return null;
                 var order = controller.ActiveOrder;
@@ -75,7 +87,8 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             }
 
             // Wrong seasoning blocked
-            debugField?.SetValue(controller, true);
+            controller.SetDebugStartWithStockReady(false);
+            stock.DebugForceStockReady();
             controller.TrySelectOrderIndex(0); // original beef
             yield return null;
             controller.TryPickupLadle();
@@ -97,20 +110,25 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             bool earlyHeat = controller.TryStartHeating();
             Check("RejectEarlyHeat", !earlyHeat && controller.State == BrothPreparationState.AwaitLadlePickup);
 
-            // Missing stock blocked
-            debugField?.SetValue(controller, false);
-            // Clear stock controller reference so IsStockReady is false
-            var stockField = soType.GetField("stockController",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-            var prevStock = stockField?.GetValue(controller);
-            stockField?.SetValue(controller, null);
+            // Missing stock blocked（真实路径：debug 关 + 鸡汤未就绪）
+            controller.SetDebugStartWithStockReady(false);
+            stock.ResetTraining();
+            yield return null;
+            Check("StockClearedNotReady", !controller.IsStockReady);
             controller.TrySelectOrderIndex(2);
             yield return null;
             controller.TryPickupLadle();
             bool scoopWithoutStock = controller.TryScoopStock();
             Check("RejectScoopWithoutStock", !scoopWithoutStock && controller.State == BrothPreparationState.AwaitStockScoop);
-            stockField?.SetValue(controller, prevStock);
-            debugField?.SetValue(controller, true);
+
+            // debug 开关旁路仍可用（单模块演示）
+            controller.SetDebugStartWithStockReady(true);
+            yield return null;
+            Check("DebugBypassReady", controller.IsStockReady && controller.DebugStartWithStockReady);
+            bool scoopWithDebug = controller.TryScoopStock();
+            Check("DebugBypassScoop", scoopWithDebug);
+            controller.SetDebugStartWithStockReady(false);
+            stock.DebugForceStockReady();
 
             // Skip toppings then heat should fail after meat path incomplete
             controller.TrySelectOrderIndex(0);
@@ -123,6 +141,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             bool meatTooEarly = controller.TrySelectMeat(BrothMeatType.Beef);
             Check("RejectMeatBeforeToppings", !meatTooEarly && controller.State == BrothPreparationState.AwaitSharedToppings);
 
+            CleanupTempStock();
             Finish(sb, passed);
             if (stopPlayModeWhenDone && Application.isEditor)
             {
@@ -130,6 +149,35 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 UnityEditor.EditorApplication.isPlaying = false;
 #endif
             }
+        }
+
+        private ChickenStockPreparationControllerV2 EnsureStockController(BrothPreparationController broth)
+        {
+            var stock = broth.StockController;
+            if (stock == null)
+                stock = FindAnyObjectByType<ChickenStockPreparationControllerV2>();
+
+            if (stock == null)
+            {
+                _tempStockHost = new GameObject("TempStockController_AutoTest");
+                stock = _tempStockHost.AddComponent<ChickenStockPreparationControllerV2>();
+            }
+
+            broth.SetStockController(stock);
+            return stock;
+        }
+
+        private void CleanupTempStock()
+        {
+            if (_tempStockHost == null) return;
+            if (controller != null && controller.StockController != null &&
+                controller.StockController.gameObject == _tempStockHost)
+            {
+                controller.SetStockController(null);
+            }
+
+            Destroy(_tempStockHost);
+            _tempStockHost = null;
         }
 
         private void Finish(StringBuilder sb, bool passed)

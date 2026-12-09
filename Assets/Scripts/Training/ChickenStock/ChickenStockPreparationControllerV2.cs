@@ -787,6 +787,24 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             onStockReadyUnity?.Invoke();
         }
 
+        /// <summary>
+        /// 联调/自动化：跳过熬煮，直接标记 StockReady，供汤底工位读取真实 IsStockReady。
+        /// 正式培训流程请走完整烹饪；本方法不替代门店工艺。
+        /// </summary>
+        public void DebugForceStockReady()
+        {
+            if (_activeRoutine != null)
+            {
+                StopCoroutine(_activeRoutine);
+                _activeRoutine = null;
+            }
+
+            _isBusy = false;
+            _isCooking = false;
+            _completionFired = false;
+            CompleteCooking();
+        }
+
         private void SetCookingProgress(float progress01)
         {
             progress01 = Mathf.Clamp01(progress01);

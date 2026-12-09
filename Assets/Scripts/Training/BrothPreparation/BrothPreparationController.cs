@@ -16,8 +16,8 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         [SerializeField] private bool cycleOrderOnReset = true;
 
         [Header("Stock Gate")]
-        [Tooltip("开发测试：跳过真实鸡汤 V2，假定鸡汤已就绪。正式联调请关闭。")]
-        [SerializeField] private bool debugStartWithStockReady = true;
+        [Tooltip("开发/单模块演示：跳过真实鸡汤 V2，假定鸡汤已就绪。生产与联调请关闭，改读 stockController.IsStockReady。")]
+        [SerializeField] private bool debugStartWithStockReady = false;
         [SerializeField] private ChickenStock.ChickenStockPreparationControllerV2 stockController;
 
         [Header("Timing")]
@@ -53,6 +53,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         public bool LadleHasStock => _ladleHasStock;
         public bool IsStockReady => debugStartWithStockReady || (stockController != null && stockController.IsStockReady);
         public bool DebugStartWithStockReady => debugStartWithStockReady;
+        public ChickenStock.ChickenStockPreparationControllerV2 StockController => stockController;
         public float HeatProgress => _heatProgress;
         public float HeatDurationSeconds => heatDurationSeconds;
         public string LastErrorMessage => _lastError;
@@ -98,6 +99,16 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             potVisual = visual;
             stockController = stock;
             debugStartWithStockReady = debugStockReady;
+        }
+
+        public void SetDebugStartWithStockReady(bool enabled)
+        {
+            debugStartWithStockReady = enabled;
+        }
+
+        public void SetStockController(ChickenStock.ChickenStockPreparationControllerV2 stock)
+        {
+            stockController = stock;
         }
 
         public void SetAvailableOrders(BrothOrderDefinition[] orders)
