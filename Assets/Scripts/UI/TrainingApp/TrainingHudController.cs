@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using RestaurantVirtualTraining.Training.Orders;
 
 namespace RestaurantVirtualTraining.UI.TrainingApp
 {
@@ -113,6 +114,24 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
 
             float p = Mathf.Clamp01(app.GetProgress01());
+            var session = app.SharedOrderSession;
+            if (session != null && app.OrderTracker != null && app.OrderTracker.IsTracking)
+            {
+                // 全流程进度以订单三阶段为准
+                int bits = 0;
+                var stages = session.CompletedStages;
+                if ((stages & RestaurantVirtualTraining.Training.Orders.OrderStage.BrothReady) != 0) bits++;
+                if ((stages & RestaurantVirtualTraining.Training.Orders.OrderStage.NoodleReady) != 0) bits++;
+                if ((stages & RestaurantVirtualTraining.Training.Orders.OrderStage.Served) != 0) bits++;
+                p = bits / 3f;
+                if (promptText != null)
+                {
+                    promptText.text = session.IsOrderCompleted
+                        ? "订单已完成 OrderCompleted"
+                        : $"订单进度：{session.CompletedStages.ToChineseFlags()}  [E]/交互  [Esc]暂停";
+                }
+            }
+
             if (progressSlider != null) progressSlider.value = p;
             if (progressLabel != null) progressLabel.text = $"{Mathf.RoundToInt(p * 100f)}%";
         }

@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-09（T-14 培训考核 UGUI 落地；PM-006 B1–B4 齐套待审）
+- **更新时间**：2026-12-09（订单完成 OrderCompleted + 考核评分规则落地；PM-006 待人工验收）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）；工位接线 PR 分支 `cursor/integration-station-wiring-4f39`
@@ -15,7 +15,7 @@
 | In Progress | 0 | — |
 | Ready | 1 | PM-008 |
 | Backlog | 1 | PM-007 |
-| Testing | 2 | PM-004、PM-006（B1–B4 完成，待人工验收） |
+| Testing | 2 | PM-004、PM-006（B1–B4 + OrderCompleted/考核评分，待人工验收） |
 | Done | 7 | PM-000、PM-001、PM-002、PM-003、PM-005、PM-009、PM-010 |
 
 ---
@@ -59,18 +59,18 @@
 
 ## Testing
 
-### PM-006 — 全流程整合场景（阶段 8）— B1–B4 齐套，待人工验收
+### PM-006 — 全流程整合场景（阶段 8）— B1–B4 + 订单考核，待人工验收
 
 | 字段 | 内容 |
 |------|------|
 | **目标** | 独立整合场景串联米线 / 鸡汤 / 汤底；培训+考核 UGUI |
 | **依赖** | PM-004、PM-005、米线模块验收（T-11 审计已完成） |
-| **已完成** | 骨架；鸡汤 V2 锚点；汤底交互物；`requireBrothReady`；培训考核主界面 UGUI（主界面/模块/订单/HUD/暂停/结果） |
-| **仍待** | 人工整链点触与答辩演示润色；考核评分细则可加深 |
-| **验收** | recompile 0 error；StockV2 / BrothFlow / Noodle 18/18 PASS；UGUI 烟测 PASS |
-| **测试状态** | **PASS（B1–B4 自动项）**（2026-12-09） |
+| **已完成** | 骨架；鸡汤/汤底接线；`requireBrothReady`；培训 UGUI；`OrderCompleted`（汤底+米线+装碗）；可配置考核评分 SO |
+| **仍待** | 人工整链点触与答辩演示润色 |
+| **验收** | recompile 0；StockV2 / Broth / Noodle 18/18 / OrderCompletion AutoTest PASS |
+| **测试状态** | **PASS（自动项）**（2026-12-09） |
 | **状态** | **Testing / 待人工验收** |
-| **报告** | `Reports/Integration_Scene_Bootstrap_Report.md`；`Reports/Integration_Station_Wiring_Report.md`；`Reports/Integration_Training_UGUI_Report.md` |
+| **报告** | `Reports/Integration_Scene_Bootstrap_Report.md`；`Reports/Integration_Station_Wiring_Report.md`；`Reports/Integration_Training_UGUI_Report.md`；`Reports/OrderCompleted_Assessment_Report.md` |
 
 ### PM-004 — 汤底制作模块验收与入库策略（阶段 7）
 

@@ -6,6 +6,7 @@ using RestaurantVirtualTraining.Training.BrothPreparation;
 using RestaurantVirtualTraining.Training.ChickenStock;
 using RestaurantVirtualTraining.Training.Noodles;
 using RestaurantVirtualTraining.Training.Noodles.Serving;
+using RestaurantVirtualTraining.Training.Orders;
 
 namespace RestaurantVirtualTraining.UI.TrainingApp
 {
@@ -39,6 +40,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         [Header("Orders")]
         [SerializeField] private BrothOrderDefinition[] availableOrders;
+        [SerializeField] private SharedOrderSessionData sharedOrderSession;
+        [SerializeField] private AssessmentScoringRules assessmentRules;
+        [SerializeField] private OrderCompletionTracker orderTracker;
 
         [Header("Boot")]
         [Tooltip("Play 进入时显示主界面；AutoTest 手动触发时不冻结时间")]
@@ -70,10 +74,13 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public string LastResultSummary => _lastResultSummary;
         public bool LastPassed => _lastPassed;
         public BrothOrderDefinition[] AvailableOrders => availableOrders;
+        public SharedOrderSessionData SharedOrderSession => sharedOrderSession;
+        public OrderCompletionTracker OrderTracker => orderTracker;
 
         public event Action<TrainingUiScreen> OnScreenChanged;
         public event Action OnSessionStarted;
         public event Action OnSessionEnded;
+        public event Action OnOrderCompleted;
 
         private void Awake()
         {
@@ -83,13 +90,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (cookingController == null) cookingController = FindAnyObjectByType<NoodleBasketCookingController>();
             if (servingController == null) servingController = FindAnyObjectByType<NoodleServingController>();
             if (hud == null) hud = GetComponentInChildren<TrainingHudController>(true);
-
-            if ((availableOrders == null || availableOrders.Length == 0) && brothController != null)
-            {
-                // Broth controller holds orders privately; keep inspector assignment preferred.
-            }
+            if (orderTracker == null) orderTracker = GetComponent<OrderCompletionTracker>();
+            if (orderTracker == null) orderTracker = gameObject.AddComponent<OrderCompletionTracker>();
 
             SubscribeControllers();
+            WireOrderTracker();
         }
 
         private void Start()
@@ -114,8 +119,20 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (kb != null && kb.escapeKey.wasPressedThisFrame)
                 HandleEscape();
 
-            if (_sessionActive && !_paused && hud != null)
-                hud.RefreshFromFlow(this);
+            if (_sessionActive && !_paused)
+            {
+                orderTracker?.SetElapsedFromFlow(SessionElapsedSeconds);
+                if (sharedOrderSession != null)
+                    _sessionErrors = Mathf.Max(_sessionErrors, sharedOrderSession.ErrorCount);
+                hud?.RefreshFromFlow(this);
+            }
+        }
+
+        public void ConfigureOrderSystem(SharedOrderSessionData session, AssessmentScoringRules rules)
+        {
+            sharedOrderSession = session;
+            assessmentRules = rules;
+            WireOrderTracker();
         }
 
         public void ConfigurePanels(
@@ -275,6 +292,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             _lastResultSummary = string.Empty;
 
             ResetModuleStateForSession();
+            WireOrderTracker();
+            orderTracker?.BeginTracking(_order);
+
             ShowScreen(TrainingUiScreen.TrainingHud);
             SetGameplayForMenu(false);
             if (player != null) player.SetCursorLock(true);
@@ -354,15 +374,42 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             _lastResultSummary = summary ?? string.Empty;
             _paused = false;
             _sessionActive = false;
+            orderTracker?.StopTracking();
             ShowScreen(TrainingUiScreen.Result);
             SetGameplayForMenu(true);
             OnSessionEnded?.Invoke();
         }
 
+        /// <summary>
+        /// HUD「结束并结算」：全流程/考核禁止仅靠按钮完成订单；
+        /// 必须已触发 OrderCompleted（汤底+米线+装碗）才结算。
+        /// </summary>
         public void RequestFinishFromHud()
         {
+            if (RequiresOrderCompletedGate())
+            {
+                orderTracker?.SetElapsedFromFlow(SessionElapsedSeconds);
+                if (orderTracker == null || !orderTracker.CanDeclareOrderCompleted)
+                {
+                    hud?.FlashError("订单未完成：需汤底就绪、米线煮熟并完成装碗后才会 OrderCompleted");
+                    return;
+                }
+
+                var assessed = orderTracker.EvaluateNow();
+                CompleteSession(assessed.passed, assessed.summary);
+                return;
+            }
+
+            // 单模块培训：仍按模块节点结算（不冒充 OrderCompleted）
             bool passed = EvaluatePass();
             CompleteSession(passed, BuildResultSummary(passed));
+        }
+
+        private bool RequiresOrderCompletedGate()
+        {
+            return _mode == TrainingSessionMode.Assessment ||
+                   _module == TrainingModuleId.FullWorkflow ||
+                   _module == TrainingModuleId.StationAssessment;
         }
 
         public string GetModuleDisplayName(TrainingModuleId id)
@@ -689,40 +736,75 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private void HandleBrothReady()
         {
             if (!_sessionActive || _paused) return;
-            if (_module == TrainingModuleId.BrothPrep)
+            // 阶段写入由 OrderCompletionTracker 轮询；单模块汤底可直接结算
+            if (_module == TrainingModuleId.BrothPrep && !RequiresOrderCompletedGate())
                 CompleteSession(true, BuildResultSummary(true));
         }
 
         private void HandleStockReady()
         {
             if (!_sessionActive || _paused) return;
-            if (_module == TrainingModuleId.ChickenStock)
+            if (_module == TrainingModuleId.ChickenStock && !RequiresOrderCompletedGate())
                 CompleteSession(true, BuildResultSummary(true));
         }
 
         private void HandleServingCompleted()
         {
             if (!_sessionActive || _paused) return;
-            if (_module == TrainingModuleId.NoodleServing)
-                CompleteSession(true, BuildResultSummary(true));
-            else if (_module == TrainingModuleId.FullWorkflow || _module == TrainingModuleId.StationAssessment)
+            if (_module == TrainingModuleId.NoodleServing && !RequiresOrderCompletedGate())
             {
-                bool passed = EvaluatePass();
-                if (passed || _mode == TrainingSessionMode.GuidedTraining)
-                    CompleteSession(passed, BuildResultSummary(passed));
+                CompleteSession(true, BuildResultSummary(true));
+                return;
             }
+
+            // 全流程/考核：装碗只是 OrderCompleted 三条件之一，不在此强制结算
+            orderTracker?.SetElapsedFromFlow(SessionElapsedSeconds);
+        }
+
+        private void WireOrderTracker()
+        {
+            if (orderTracker == null) return;
+            orderTracker.Configure(
+                sharedOrderSession,
+                assessmentRules,
+                stockController,
+                brothController,
+                cookingController,
+                servingController);
+            orderTracker.OnOrderCompleted -= HandleOrderCompleted;
+            orderTracker.OnOrderCompleted += HandleOrderCompleted;
+        }
+
+        private void HandleOrderCompleted()
+        {
+            OnOrderCompleted?.Invoke();
+            if (!_sessionActive || _paused) return;
+            if (!RequiresOrderCompletedGate()) return;
+
+            orderTracker?.SetElapsedFromFlow(SessionElapsedSeconds);
+            var assessed = orderTracker != null
+                ? orderTracker.EvaluateNow()
+                : new AssessmentResult
+                {
+                    passed = true,
+                    score = 100f,
+                    summary = BuildResultSummary(true)
+                };
+
+            // 自动弹出结果：得分写入结果面板
+            CompleteSession(assessed.passed, assessed.summary);
         }
 
         public void NotifyError(string message)
         {
             if (!_sessionActive) return;
             _sessionErrors++;
+            sharedOrderSession?.RecordError(message);
             hud?.FlashError(message);
         }
 
         private void LateUpdate()
         {
-            // 从各控制器同步错误计数增量（汤底）
             if (!_sessionActive || brothController == null) return;
             if (brothController.Score != null && brothController.Score.errorCount > _sessionErrors)
                 _sessionErrors = brothController.Score.errorCount;

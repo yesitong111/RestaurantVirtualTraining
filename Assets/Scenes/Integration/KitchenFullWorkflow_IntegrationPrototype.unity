@@ -28091,6 +28091,59 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1001075982}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1014131852
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1014131853}
+  - component: {fileID: 1014131854}
+  m_Layer: 0
+  m_Name: OrderCompletionAutoTestHost
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1014131853
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1014131852}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1941158347}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1014131854
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1014131852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da0f16cce313b3046b3a9674c87a56fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RestaurantVirtualTraining.Training.Orders.OrderCompletionAutoTest
+  sessionData: {fileID: 11400000, guid: 2c2085b4a4a7427468206aeb7642ba43, type: 2}
+  rules: {fileID: 11400000, guid: 38f292706d817664890d8765164c4e21, type: 2}
+  tracker: {fileID: 1459824547}
+  broth: {fileID: 11976072}
+  stock: {fileID: 880326586}
+  cooking: {fileID: 1540589103}
+  serving: {fileID: 2099972883}
+  runOnStart: 0
+  stopPlayModeWhenDone: 0
 --- !u!1 &1044712273
 GameObject:
   m_ObjectHideFlags: 0
@@ -43288,6 +43341,7 @@ GameObject:
   - component: {fileID: 1459824543}
   - component: {fileID: 1459824542}
   - component: {fileID: 1459824541}
+  - component: {fileID: 1459824547}
   m_Layer: 5
   m_Name: TrainingUI_Canvas
   m_TagString: Untagged
@@ -43366,8 +43420,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d807879571f008247a8fe2c50b58efa8, type: 2}
   - {fileID: 11400000, guid: e5dc8342a2d19f94e8757a951a41c48e, type: 2}
   - {fileID: 11400000, guid: 30cd0629fc9214644b5a35e74faa3617, type: 2}
+  sharedOrderSession: {fileID: 11400000, guid: 2c2085b4a4a7427468206aeb7642ba43, type: 2}
+  assessmentRules: {fileID: 11400000, guid: 38f292706d817664890d8765164c4e21, type: 2}
+  orderTracker: {fileID: 1459824547}
   startAtMainMenu: 1
   unlockPlayerCursorForMenus: 1
+  hideLegacyHudDuringMenus: 1
+  legacyHudRoot: {fileID: 0}
 --- !u!114 &1459824543
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43459,6 +43518,24 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1459824547
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1459824540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9bf5130517585f46bf759dd581461dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RestaurantVirtualTraining.Training.Orders.OrderCompletionTracker
+  sessionData: {fileID: 11400000, guid: 2c2085b4a4a7427468206aeb7642ba43, type: 2}
+  scoringRules: {fileID: 11400000, guid: 38f292706d817664890d8765164c4e21, type: 2}
+  stockController: {fileID: 880326586}
+  brothController: {fileID: 11976072}
+  cookingController: {fileID: 1540589103}
+  servingController: {fileID: 2099972883}
 --- !u!1 &1500851181
 GameObject:
   m_ObjectHideFlags: 0
@@ -54826,6 +54903,7 @@ Transform:
   - {fileID: 53194327}
   - {fileID: 629118857}
   - {fileID: 1357384049}
+  - {fileID: 1014131853}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1961351185
