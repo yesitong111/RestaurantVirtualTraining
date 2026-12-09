@@ -2,6 +2,7 @@
 
 **日期**：2026-12-09  
 **分支**：`cursor/tomato-dicing-db8b`（自 `cursor/broth-ingredient-assets-27a8` / PR #2 食材 Prefab 线）  
+**Commit**：`d02620b`  
 **基线选择**：PR #2 分支可用，未回退到 `feature/full-workflow-development`  
 **目标 PR base**：`feature/full-workflow-development`  
 **Worker**：本机 yesitong；Unity `G:\unity_project\RestaurantVirtualTraining`（6000.4.9f1）
