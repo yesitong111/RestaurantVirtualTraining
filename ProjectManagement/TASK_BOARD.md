@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-10（VISUAL-004 环境材质灯光闭环 → 推进 VISUAL-005）
+- **更新时间**：2026-12-10（VISUAL-005 锅把手朝向闭环 → 下一 VISUAL-006）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -12,11 +12,11 @@
 | 状态 | 数量 | 任务编号 |
 |------|------|----------|
 | Blocked | 0 | — |
-| In Progress | 1 | VISUAL-005 |
+| In Progress | 0 | — |
 | Ready | 1 | PM-008 |
 | Backlog | 6 | PM-007、VISUAL-006、UI-001～004、QA-001 |
 | Testing | 1 | PM-004 |
-| Done | 14 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～**004** |
+| Done | 15 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～**005** |
 
 ---
 
@@ -32,15 +32,7 @@
 
 ## In Progress
 
-### VISUAL-005 — 汤底锅摆放与把手朝向（T-28）
-
-| 字段 | 内容 |
-|------|------|
-| **目标** | 锅居中贴合炉面；把手朝操作者；第一人称截图验证 |
-| **依赖** | VISUAL-001 度量基线；VISUAL-004 Done |
-| **验收** | 把手中心指向操作者（远离 +Z 背向）；Play Mode 截图 |
-| **测试状态** | 进行中 |
-| **状态** | **In Progress** |
+（当前无；下一建议 **VISUAL-006** 液体与蒸汽 FX）
 
 ---
 
@@ -141,6 +133,18 @@
 ---
 
 ## Done
+
+### VISUAL-005 — 汤底锅摆放与把手朝向（T-28）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 锅居中贴合炉面；把手朝操作者；第一人称截图验证 |
+| **依赖** | VISUAL-001 度量基线；VISUAL-004 |
+| **验收** | 把手中心朝操作者（deltaZ 由 +0.236 → -0.236）；Play 截图 |
+| **测试状态** | 视觉校正 + Play 截图 |
+| **状态** | **Done** |
+| **报告** | `Reports/Visual_Pot_Orientation_Report.md` |
+| **截图** | `Reports/visual-005/` |
 
 ### VISUAL-004 — 后厨半写实材质灯光（T-27）
 
