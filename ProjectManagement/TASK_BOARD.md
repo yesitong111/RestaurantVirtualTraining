@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-10（VISUAL-005 锅把手朝向闭环 → 下一 VISUAL-006）
+- **更新时间**：2026-12-10（VISUAL-006 液体 FX 闭环 → 推进 UI-001）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -12,11 +12,11 @@
 | 状态 | 数量 | 任务编号 |
 |------|------|----------|
 | Blocked | 0 | — |
-| In Progress | 0 | — |
+| In Progress | 1 | UI-001 |
 | Ready | 1 | PM-008 |
-| Backlog | 6 | PM-007、VISUAL-006、UI-001～004、QA-001 |
+| Backlog | 5 | PM-007、UI-002～004、QA-001 |
 | Testing | 1 | PM-004 |
-| Done | 15 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～**005** |
+| Done | 16 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～**006** |
 
 ---
 
@@ -32,7 +32,15 @@
 
 ## In Progress
 
-（当前无；下一建议 **VISUAL-006** 液体与蒸汽 FX）
+### UI-001 — 游戏化主菜单（T-30）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | UGUI+TMP 游戏化中文主菜单；复用现有导航逻辑 |
+| **依赖** | VISUAL-001；VISUAL-006 Done |
+| **验收** | 首屏中文、非灰盒默认 UI；导航仍走 TrainingAppFlowController |
+| **测试状态** | 进行中 |
+| **状态** | **In Progress** |
 
 ---
 
@@ -71,22 +79,6 @@
 ---
 
 ## Backlog
-
-### VISUAL-006 — 汤底液体与蒸汽 FX（T-29）
-
-| 字段 | 内容 |
-|------|------|
-| **目标** | 清水/鸡汤/三口味；倒汤水流；气泡蒸汽（Shader/Mesh/粒子） |
-| **依赖** | VISUAL-005 |
-| **状态** | Backlog |
-
-### UI-001 — 游戏化主菜单（T-30）
-
-| 字段 | 内容 |
-|------|------|
-| **目标** | UGUI+TMP 游戏化中文主菜单；复用现有导航逻辑 |
-| **依赖** | VISUAL-001 |
-| **状态** | Backlog |
 
 ### UI-002 — 模块/订单卡片（T-31）
 
@@ -133,6 +125,18 @@
 ---
 
 ## Done
+
+### VISUAL-006 — 汤底液体与蒸汽 FX（T-29）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 清水/鸡汤/三口味；倒汤水流；气泡蒸汽（Shader/Mesh/粒子） |
+| **依赖** | VISUAL-005 |
+| **验收** | 非实时流体；URP 保持；Play 截图对比 |
+| **测试状态** | 视觉 FX + Play 截图 |
+| **状态** | **Done** |
+| **报告** | `Reports/Visual_Liquids_Cooking_FX_Report.md` |
+| **截图** | `Reports/visual-006/` |
 
 ### VISUAL-005 — 汤底锅摆放与把手朝向（T-28）
 
