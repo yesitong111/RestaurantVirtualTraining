@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-09（PM-009 StockReady 联动 PASS）
+- **更新时间**：2026-12-09（T-11 米线审计 PASS；T-12 整合场景骨架落地）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -11,12 +11,12 @@
 
 | 状态 | 数量 | 任务编号 |
 |------|------|----------|
-| Blocked | 0 | — |
+| Blocked | 1 | PM-006（骨架已提交；全链路交互物未齐） |
 | In Progress | 0 | — |
 | Ready | 1 | PM-008 |
-| Backlog | 2 | PM-006、PM-007 |
+| Backlog | 1 | PM-007 |
 | Testing | 1 | PM-004 |
-| Done | 6 | PM-000、PM-001、PM-002、PM-003、PM-005、PM-009 |
+| Done | 7 | PM-000、PM-001、PM-002、PM-003、PM-005、PM-009、PM-010 |
 
 ---
 
@@ -34,6 +34,23 @@
 ## In Progress
 
 （当前无）
+
+---
+
+## Blocked
+
+### PM-006 — 全流程整合场景（阶段 8）— 骨架已入库，全链路未齐
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 独立整合场景串联米线 / 鸡汤 / 汤底；培训+考核 UGUI |
+| **依赖** | PM-004、PM-005、米线模块验收（T-11 审计已完成） |
+| **已完成骨架** | `Assets/Scenes/Integration/KitchenFullWorkflow_IntegrationPrototype.unity`；单 Player/HUD/EventSystem；米线煮/装碗可测；Broth 订单 SO + Stock V2 门控组件已挂 |
+| **BLOCKED** | 鸡汤 V2 未绑灰盒机锚点；汤底缺交互物；未启用强制 BrothReady 门控；培训/考核 UGUI 未做 |
+| **验收** | 骨架 AutoTest（米线）PASS；全流程可玩闭环仍待解除 BLOCKED |
+| **测试状态** | 米线 `NoodleFlowAutoTest` PASS；Broth/OpenTop 本场景未跑 |
+| **状态** | **Blocked** |
+| **报告** | `Reports/Integration_Scene_Bootstrap_Report.md` |
 
 ---
 
@@ -68,16 +85,6 @@
 
 ## Backlog
 
-### PM-006 — 全流程整合场景（阶段 8）
-
-| 字段 | 内容 |
-|------|------|
-| **目标** | 独立整合场景串联米线 / 鸡汤 / 汤底；培训+考核 UGUI |
-| **依赖** | PM-004、PM-005、米线模块验收 |
-| **验收** | 不覆盖已验收 Prototype；培训/考核可演示；测试 D–F |
-| **测试状态** | 未开始 |
-| **状态** | Backlog |
-
 ### PM-007 — Windows 可执行与答辩交付（阶段 9）
 
 | 字段 | 内容 |
@@ -91,6 +98,17 @@
 ---
 
 ## Done
+
+### PM-010 — 米线装碗状态审计与 NoodleReady 接线（T-11）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 审计 Cooking/Serving 完成状态与 BrothReady/NoodleReady 缺口；小修+AutoTest |
+| **依赖** | 功能分支；既有米线原型 |
+| **验收** | 审计报告；`IsNoodleReady`/`OnNoodleReady`；可选 Broth 门控；`NoodleFlowAutoTest` PASS |
+| **测试状态** | **PASS**（2026-12-09）：recompile 0 errors；Serving 原型 18/18 |
+| **状态** | **Done** |
+| **报告** | `Reports/Noodle_Serving_State_Audit_Report.md` |
 
 ### PM-009 — 鸡汤汤底真实联动（StockReady）
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 using RestaurantVirtualTraining.Interaction;
+using RestaurantVirtualTraining.Training.BrothPreparation;
 
 namespace RestaurantVirtualTraining.Training.Noodles.Serving
 {
@@ -18,6 +19,11 @@ namespace RestaurantVirtualTraining.Training.Noodles.Serving
         [SerializeField] private Transform pouringNoodleAnchor;
         [SerializeField] private GameObject pouringNoodleVisual;
         [SerializeField] private GameObject bowlCookedNoodleVisual;
+
+        [Header("Optional Broth Gate")]
+        [Tooltip("整合场景可选：装碗前要求汤底已达 BrothReady。单模块原型请保持关闭。")]
+        [SerializeField] private bool requireBrothReady;
+        [SerializeField] private BrothPreparationController brothController;
 
         [Header("Transfer & Pour Animation Settings")]
         [Tooltip("网篮到达出餐碗上方时，相对于碗底中心 (bowlRoot) 的世界偏移")]
@@ -57,11 +63,19 @@ namespace RestaurantVirtualTraining.Training.Noodles.Serving
         public bool IsServing => _isServing;
         public bool HasServedInBowl => _hasServedInBowl;
         public NoodleBasketCookingController CookingController => cookingController;
+        public bool RequireBrothReady => requireBrothReady;
+        public BrothPreparationController BrothController => brothController;
+
+        /// <summary>未启用门控，或汤底已处于 BrothReady。</summary>
+        public bool IsBrothReadyAccepted =>
+            !requireBrothReady ||
+            (brothController != null && brothController.State == BrothPreparationState.BrothReady);
 
         public bool CanStartServing =>
             !_isServing &&
             cookingController != null &&
-            cookingController.IsReadyToServe;
+            cookingController.IsNoodleReady &&
+            IsBrothReadyAccepted;
 
         public event Action OnServingStarted;
         public event Action OnServingCompleted;
@@ -71,6 +85,11 @@ namespace RestaurantVirtualTraining.Training.Noodles.Serving
             if (cookingController == null)
             {
                 cookingController = FindAnyObjectByType<NoodleBasketCookingController>();
+            }
+
+            if (requireBrothReady && brothController == null)
+            {
+                brothController = FindAnyObjectByType<BrothPreparationController>();
             }
 
             // 初始隐藏倾倒米线和碗内熟米线
@@ -84,6 +103,16 @@ namespace RestaurantVirtualTraining.Training.Noodles.Serving
             {
                 bowlCookedNoodleVisual.SetActive(false);
             }
+        }
+
+        public void SetBrothController(BrothPreparationController controller)
+        {
+            brothController = controller;
+        }
+
+        public void SetRequireBrothReady(bool required)
+        {
+            requireBrothReady = required;
         }
 
         /// <summary>触发一次完整的网篮转移、倾斜倾倒、装碗与复位流程。</summary>

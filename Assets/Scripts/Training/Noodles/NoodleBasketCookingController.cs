@@ -49,8 +49,19 @@ namespace RestaurantVirtualTraining.Training.Noodles
             basketInteractable != null &&
             basketInteractable.CurrentState == NoodleBasketInteractable.BasketState.Raised;
 
+        /// <summary>
+        /// 联调/整合命名别名：语义等同 <see cref="IsReadyToServe"/>（Cooked + Raised + 未锁定），
+        /// 不是独立枚举状态；勿与单纯 <see cref="NoodleCookState.Cooked"/> 混淆。
+        /// </summary>
+        public bool IsNoodleReady => IsReadyToServe;
+
         public event Action<NoodleCookState> OnCookStateChanged;
         public event Action OnCookingCompleted;
+
+        /// <summary>首次达到可装碗条件（IsNoodleReady）时触发；网篮再次复位后下一轮会再触发。</summary>
+        public event Action OnNoodleReady;
+
+        private bool _noodleReadyEventFired;
 
         /// <summary>在倾倒动画期间锁定/解锁网篮交互，防止玩家同时操作网篮升降。</summary>
         public void SetServingLocked(bool locked)
@@ -73,7 +84,14 @@ namespace RestaurantVirtualTraining.Training.Noodles
             SetNoodleVisuals(showSoaked: false, showCooked: false);
             _cookElapsed = 0f;
             _completedEventFired = false;
+            _noodleReadyEventFired = false;
             SetCookState(NoodleCookState.Empty);
+        }
+
+        /// <summary>联调/自动化：缩短煮制时长（秒）。</summary>
+        public void SetCookDuration(float seconds)
+        {
+            cookDuration = Mathf.Max(0.05f, seconds);
         }
 
         private void Awake()
@@ -93,6 +111,7 @@ namespace RestaurantVirtualTraining.Training.Noodles
             _cookState = NoodleCookState.Empty;
             _cookElapsed = 0f;
             _completedEventFired = false;
+            _noodleReadyEventFired = false;
         }
 
         private void OnEnable()
@@ -141,6 +160,20 @@ namespace RestaurantVirtualTraining.Training.Noodles
             {
                 StartCooking();
             }
+
+            TryEmitNoodleReady();
+        }
+
+        private void TryEmitNoodleReady()
+        {
+            if (!IsNoodleReady)
+            {
+                return;
+            }
+
+            if (_noodleReadyEventFired) return;
+            _noodleReadyEventFired = true;
+            OnNoodleReady?.Invoke();
         }
 
         public bool IsWaterReady()
@@ -167,6 +200,7 @@ namespace RestaurantVirtualTraining.Training.Noodles
             SetNoodleVisuals(showSoaked: false, showCooked: true);
             SetCookState(NoodleCookState.Cooked);
             OnCookingCompleted?.Invoke();
+            TryEmitNoodleReady();
         }
 
         private void SetNoodleVisuals(bool showSoaked, bool showCooked)
