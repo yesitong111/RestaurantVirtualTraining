@@ -50,9 +50,13 @@ namespace RestaurantVirtualTraining.Player
         private float _pitch;
         private float _verticalVelocity;
         private bool _isCursorLocked;
+        private bool _gameplayEnabled = true;
 
         /// <summary>当前鼠标是否处于锁定观察状态。</summary>
         public bool IsCursorLocked => _isCursorLocked;
+
+        /// <summary>培训菜单打开时关闭，避免点击重新锁定鼠标。</summary>
+        public bool GameplayEnabled => _gameplayEnabled;
 
         /// <summary>鼠标锁定状态变化事件（true = 锁定中，false = 已释放）。</summary>
         public event Action<bool> OnCursorLockChanged;
@@ -101,6 +105,12 @@ namespace RestaurantVirtualTraining.Player
 
         private void Update()
         {
+            if (!_gameplayEnabled)
+            {
+                ApplyGravityOnly();
+                return;
+            }
+
             HandleCursorToggle();
 
             if (_isCursorLocked)
@@ -112,6 +122,21 @@ namespace RestaurantVirtualTraining.Player
             {
                 ApplyGravityOnly();
             }
+        }
+
+        /// <summary>
+        /// 培训 UGUI 菜单/暂停时关闭玩法输入；不改 Time.timeScale，避免打断 AutoTest。
+        /// </summary>
+        public void SetGameplayEnabled(bool enabled)
+        {
+            _gameplayEnabled = enabled;
+            if (!enabled)
+                SetCursorLock(false);
+        }
+
+        public void SetLockCursorOnStart(bool lockOnStart)
+        {
+            lockCursorOnStart = lockOnStart;
         }
 
         private void BindInputActions()

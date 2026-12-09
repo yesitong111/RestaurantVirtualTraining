@@ -1,0 +1,137 @@
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+namespace RestaurantVirtualTraining.UI.TrainingApp
+{
+    /// <summary>训练中 HUD：模块/订单/任务/步骤/E 提示/进度/时间/错误。</summary>
+    public class TrainingHudController : MonoBehaviour
+    {
+        [SerializeField] private TMP_Text moduleText;
+        [SerializeField] private TMP_Text orderText;
+        [SerializeField] private TMP_Text taskText;
+        [SerializeField] private TMP_Text stepText;
+        [SerializeField] private TMP_Text promptText;
+        [SerializeField] private TMP_Text timeText;
+        [SerializeField] private TMP_Text errorText;
+        [SerializeField] private TMP_Text modeText;
+        [SerializeField] private Slider progressSlider;
+        [SerializeField] private TMP_Text progressLabel;
+        [SerializeField] private Button pauseButton;
+        [SerializeField] private Button finishButton;
+        [SerializeField] private TrainingAppFlowController flow;
+
+        private float _errorFlashTimer;
+        private string _flashMessage = string.Empty;
+
+        public void Configure(
+            TrainingAppFlowController appFlow,
+            TMP_Text module,
+            TMP_Text order,
+            TMP_Text task,
+            TMP_Text step,
+            TMP_Text prompt,
+            TMP_Text time,
+            TMP_Text error,
+            TMP_Text mode,
+            Slider progress,
+            TMP_Text progressPct,
+            Button pause,
+            Button finish)
+        {
+            flow = appFlow;
+            moduleText = module;
+            orderText = order;
+            taskText = task;
+            stepText = step;
+            promptText = prompt;
+            timeText = time;
+            errorText = error;
+            modeText = mode;
+            progressSlider = progress;
+            progressLabel = progressPct;
+            pauseButton = pause;
+            finishButton = finish;
+            WireButtons();
+        }
+
+        private void Awake()
+        {
+            if (flow == null) flow = GetComponentInParent<TrainingAppFlowController>();
+            WireButtons();
+        }
+
+        private void WireButtons()
+        {
+            if (pauseButton != null)
+            {
+                pauseButton.onClick.RemoveListener(OnPauseClicked);
+                pauseButton.onClick.AddListener(OnPauseClicked);
+            }
+
+            if (finishButton != null)
+            {
+                finishButton.onClick.RemoveListener(OnFinishClicked);
+                finishButton.onClick.AddListener(OnFinishClicked);
+            }
+        }
+
+        private void Update()
+        {
+            if (_errorFlashTimer > 0f)
+                _errorFlashTimer -= Time.deltaTime;
+        }
+
+        public void RefreshFromFlow(TrainingAppFlowController app)
+        {
+            if (app == null) return;
+            flow = app;
+
+            if (modeText != null) modeText.text = app.GetModeDisplayName();
+            if (moduleText != null) moduleText.text = $"模块：{app.GetModuleDisplayName(app.CurrentModule)}";
+            if (orderText != null)
+            {
+                orderText.text = app.CurrentOrder != null
+                    ? $"订单：{app.CurrentOrder.DisplayName}"
+                    : "订单：—";
+            }
+
+            if (taskText != null) taskText.text = $"任务：{app.GetCurrentTaskText()}";
+            string step = app.GetCurrentStepHint();
+            if (stepText != null) stepText.text = $"步骤：{step}";
+            if (promptText != null) promptText.text = "交互：[E]    暂停：[Esc]";
+
+            if (timeText != null)
+                timeText.text = $"时间 {TrainingAppFlowController.FormatTime(app.SessionElapsedSeconds)}";
+
+            if (errorText != null)
+            {
+                if (_errorFlashTimer > 0f && !string.IsNullOrEmpty(_flashMessage))
+                    errorText.text = _flashMessage;
+                else
+                    errorText.text = $"错误 {app.SessionErrorCount}";
+            }
+
+            float p = Mathf.Clamp01(app.GetProgress01());
+            if (progressSlider != null) progressSlider.value = p;
+            if (progressLabel != null) progressLabel.text = $"{Mathf.RoundToInt(p * 100f)}%";
+        }
+
+        public void FlashError(string message)
+        {
+            _flashMessage = string.IsNullOrEmpty(message) ? "操作错误" : message;
+            _errorFlashTimer = 2.2f;
+            if (errorText != null) errorText.text = _flashMessage;
+        }
+
+        private void OnPauseClicked()
+        {
+            flow?.TogglePause();
+        }
+
+        private void OnFinishClicked()
+        {
+            flow?.RequestFinishFromHud();
+        }
+    }
+}
