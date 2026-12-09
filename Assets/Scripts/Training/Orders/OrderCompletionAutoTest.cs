@@ -66,6 +66,37 @@ namespace RestaurantVirtualTraining.Training.Orders
             }
 #endif
 
+            // 场景未序列化引用时：从已加载资产中回退查找
+            if (sessionData == null)
+            {
+                var sessions = Resources.FindObjectsOfTypeAll<SharedOrderSessionData>();
+                for (int i = 0; i < sessions.Length; i++)
+                {
+                    if (sessions[i] != null && sessions[i].name.Contains("SharedOrderSession"))
+                    {
+                        sessionData = sessions[i];
+                        break;
+                    }
+                }
+
+                if (sessionData == null && sessions.Length > 0) sessionData = sessions[0];
+            }
+
+            if (rules == null)
+            {
+                var allRules = Resources.FindObjectsOfTypeAll<AssessmentScoringRules>();
+                for (int i = 0; i < allRules.Length; i++)
+                {
+                    if (allRules[i] != null && allRules[i].name.Contains("AssessmentScoringRules"))
+                    {
+                        rules = allRules[i];
+                        break;
+                    }
+                }
+
+                if (rules == null && allRules.Length > 0) rules = allRules[0];
+            }
+
             if (sessionData == null || rules == null)
             {
                 Check("AssetsPresent", false, "session/rules missing");

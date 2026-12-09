@@ -128,7 +128,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 {
                     promptText.text = session.IsOrderCompleted
                         ? "订单已完成 OrderCompleted"
-                        : $"订单进度：{session.CompletedStages.ToChineseFlags()}  [E]/交互  [Esc]暂停";
+                        : $"订单进度：{OrderStageExtensions.ToChineseFlags(session.CompletedStages)}  [E]/交互  [Esc]暂停";
                 }
             }
 

@@ -93,6 +93,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (orderTracker == null) orderTracker = GetComponent<OrderCompletionTracker>();
             if (orderTracker == null) orderTracker = gameObject.AddComponent<OrderCompletionTracker>();
 
+            // 认知 / 操作说明面板：保证控制器存在（主菜单按钮已可进入）
+            TrainingUiPanelBootstrap.EnsurePanels();
+            if (GetComponent<TrainingUiPanelBootstrap>() == null)
+                gameObject.AddComponent<TrainingUiPanelBootstrap>();
+
             SubscribeControllers();
             WireOrderTracker();
         }
