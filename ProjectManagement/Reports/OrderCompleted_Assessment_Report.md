@@ -78,5 +78,6 @@
 
 | 项 | 值 |
 |----|-----|
+| Commit | `4c17420` |
 | PR | https://github.com/yesitong111/RestaurantVirtualTraining/pull/1 |
 | 排除 | 字体两文件；`Automation/` 临时脚本 |
