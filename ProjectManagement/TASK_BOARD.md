@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-10（VISUAL-003 砧板/容器/汤勺闭环 → 推进 VISUAL-004）
+- **更新时间**：2026-12-10（VISUAL-004 环境材质灯光闭环 → 推进 VISUAL-005）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -12,11 +12,11 @@
 | 状态 | 数量 | 任务编号 |
 |------|------|----------|
 | Blocked | 0 | — |
-| In Progress | 1 | VISUAL-004 |
+| In Progress | 1 | VISUAL-005 |
 | Ready | 1 | PM-008 |
-| Backlog | 7 | PM-007、VISUAL-005～006、UI-001～004、QA-001 |
+| Backlog | 6 | PM-007、VISUAL-006、UI-001～004、QA-001 |
 | Testing | 1 | PM-004 |
-| Done | 13 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～**003** |
+| Done | 14 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～**004** |
 
 ---
 
@@ -32,14 +32,14 @@
 
 ## In Progress
 
-### VISUAL-004 — 后厨半写实材质灯光（T-27）
+### VISUAL-005 — 汤底锅摆放与把手朝向（T-28）
 
 | 字段 | 内容 |
 |------|------|
-| **目标** | 不锈钢/瓷砖/地面/HDRI；合理厨房细节；非卡通堆砌 |
-| **依赖** | VISUAL-002；Art 已预下 Poly Haven metal_plate / floor_tiles / kiara_interior |
-| **验收** | 半写实观感；非卡通堆砌；对比截图 |
-| **测试状态** | 未开始 |
+| **目标** | 锅居中贴合炉面；把手朝操作者；第一人称截图验证 |
+| **依赖** | VISUAL-001 度量基线；VISUAL-004 Done |
+| **验收** | 把手中心指向操作者（远离 +Z 背向）；Play Mode 截图 |
+| **测试状态** | 进行中 |
 | **状态** | **In Progress** |
 
 ---
@@ -79,14 +79,6 @@
 ---
 
 ## Backlog
-
-### VISUAL-005 — 汤底锅摆放与把手朝向（T-28）
-
-| 字段 | 内容 |
-|------|------|
-| **目标** | 锅居中贴合炉面；把手朝操作者；第一人称截图验证 |
-| **依赖** | VISUAL-001 度量基线 |
-| **状态** | Backlog |
 
 ### VISUAL-006 — 汤底液体与蒸汽 FX（T-29）
 
@@ -149,6 +141,18 @@
 ---
 
 ## Done
+
+### VISUAL-004 — 后厨半写实材质灯光（T-27）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | Poly Haven 不锈钢/地砖/墙砖/HDRI；改进室内光与反射；不切换 RP |
+| **依赖** | VISUAL-002；Art 预下 metal_plate / floor_tiles / kiara_interior |
+| **验收** | 半写实墙地背板；Play 对比基线；URP 保持 |
+| **测试状态** | 视觉替换 + Play 截图 |
+| **状态** | **Done** |
+| **报告** | `Reports/Visual_Environment_Materials_Report.md` |
+| **截图** | `Reports/visual-004/` |
 
 ### VISUAL-003 — 厨具与容器（T-26）
 

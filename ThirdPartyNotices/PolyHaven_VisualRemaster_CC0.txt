@@ -10,4 +10,4 @@ API User-Agent used: RestaurantVirtualTraining-ArtPipeline/1.0
 | floor_tiles_08 | https://polyhaven.com/a/floor_tiles_08 | .../floor_tiles_08/ |
 | kiara_interior | https://polyhaven.com/a/kiara_interior | .../kiara_interior/kiara_interior_2k.hdr |
 
-MD5 verified via Poly Haven API file metadata. Staged for VISUAL-004; not yet applied to scene materials in this commit.
+MD5 verified via Poly Haven API file metadata. Applied in VISUAL-004 to KitchenEnvironment materials + kiara_interior skybox (Unity copies under Assets/Art/Textures|Materials/Kitchen/Environment/).

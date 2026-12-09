@@ -1,0 +1,9 @@
+﻿Poly Haven assets used for Kitchen Environment remaster (VISUAL-004):
+
+- floor_tiles_06 — https://polyhaven.com/a/floor_tiles_06 — CC0 1.0
+- floor_tiles_08 — https://polyhaven.com/a/floor_tiles_08 — CC0 1.0
+- metal_plate — https://polyhaven.com/a/metal_plate — CC0 1.0
+- kiara_1_dawn / kiara_interior HDRI — https://polyhaven.com/a/kiara_interior — CC0 1.0
+
+Source copies live under G:\RestaurantVirtualTraining_Art\Source_Downloads\VisualRemaster_2026-12-09\PolyHaven\
+Unity copies under Assets/Art/Textures/Kitchen/Environment/ and Materials/Kitchen/Environment/
