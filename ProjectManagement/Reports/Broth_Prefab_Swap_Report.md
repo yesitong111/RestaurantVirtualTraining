@@ -1,7 +1,8 @@
-# 汤底食材 Prefab 替换占位报告
+﻿# 汤底食材 Prefab 替换占位报告
 
 **日期**：2026-12-09  
 **分支**：`cursor/broth-ingredient-assets-27a8`  
+**Commit**：`c8f188d`  
 **PR**：https://github.com/yesitong111/RestaurantVirtualTraining/pull/2  
 **范围**：将正式 Ingredients Prefab 接入 BrothPrep / Integration 场景，保留交互与 Controller 引用。
 
