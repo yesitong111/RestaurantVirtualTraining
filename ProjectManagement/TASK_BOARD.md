@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-10（VISUAL-006 液体 FX 闭环 → 推进 UI-001）
+- **更新时间**：2026-12-10（UI-001 主菜单闭环 → 下一 UI-002）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -12,11 +12,11 @@
 | 状态 | 数量 | 任务编号 |
 |------|------|----------|
 | Blocked | 0 | — |
-| In Progress | 1 | UI-001 |
+| In Progress | 0 | — |
 | Ready | 1 | PM-008 |
 | Backlog | 5 | PM-007、UI-002～004、QA-001 |
 | Testing | 1 | PM-004 |
-| Done | 16 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～**006** |
+| Done | 17 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～006、**UI-001** |
 
 ---
 
@@ -32,15 +32,7 @@
 
 ## In Progress
 
-### UI-001 — 游戏化主菜单（T-30）
-
-| 字段 | 内容 |
-|------|------|
-| **目标** | UGUI+TMP 游戏化中文主菜单；复用现有导航逻辑 |
-| **依赖** | VISUAL-001；VISUAL-006 Done |
-| **验收** | 首屏中文、非灰盒默认 UI；导航仍走 TrainingAppFlowController |
-| **测试状态** | 进行中 |
-| **状态** | **In Progress** |
+（当前无；下一建议 **UI-002** 模块/订单卡片）
 
 ---
 
@@ -125,6 +117,18 @@
 ---
 
 ## Done
+
+### UI-001 — 游戏化主菜单（T-30）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | UGUI+TMP 游戏化中文主菜单；复用现有导航逻辑 |
+| **依赖** | VISUAL-001 |
+| **验收** | 首屏中文游戏化；导航仍走 TrainingAppFlowController |
+| **测试状态** | Play 截图 |
+| **状态** | **Done** |
+| **报告** | `Reports/UI_MainMenu_Remaster_Report.md` |
+| **截图** | `Reports/ui-001/` |
 
 ### VISUAL-006 — 汤底液体与蒸汽 FX（T-29）
 
