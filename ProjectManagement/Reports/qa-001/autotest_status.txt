@@ -1,0 +1,175 @@
+﻿ALL_PASS
+=== OrderCompletionAutoTest ===
+RESULT: PASS
+[PASS] AssetsPresent
+[PASS] ControllersPresent
+[PASS] OrderAsset | 原味牛肉米线
+[PASS] NotCompletedInitially
+[PASS] ButtonCannotForgeOrderCompleted
+[PASS] EarlyAssessFailsWhenRequired
+[PASS] BrothOnlyNotComplete
+[PASS] TwoStagesNotComplete
+[PASS] OrderCompletedOnThirdStage
+[PASS] OrderCompletedEvent
+[PASS] ScoreInRange | 100.0
+[PASS] PassWhenClean | 订单：原味牛肉米线 / 阶段：汤底+米线+装碗 / 订单完成：是 / 用时：01:30　错误：0 / 流程分：100　订单正确：100 / 顺序分：100　错误分：100　耗时分：100 / 总分：100　门槛：60 / 结果：通过
+[PASS] FailWhenTooManyErrors
+[PASS] ThreeBrothOrdersPresent | count=3
+
+
+=== ChickenStockFlowAutoTestV2 ===
+RESULT: PASS
+[PASS] ControllerPresent
+[PASS] InitialEmpty
+[PASS] LoadChicken
+[PASS] StateChickenLoaded
+[PASS] PrepareAromatics
+[PASS] StateAromaticsPrepared
+[PASS] PlaceBasket
+[PASS] StateAromaticsPlaced
+[PASS] BasketAtRest
+[PASS] FillWater
+[PASS] StateWaterFilled
+[PASS] FreshWaterPhase
+[PASS] FreshWaterNotYellow | color=RGBA(0.620, 0.820, 0.940, 1.000)
+[PASS] RejectEarlyStart
+[PASS] PowerOn
+[PASS] StatePowerOn
+[PASS] SelectSimmer
+[PASS] StateSimmerSelected
+[PASS] StartCooking
+[PASS] LidClosedAfterStart
+[PASS] StateCooking
+[PASS] RejectDoubleStart
+[PASS] RejectLiftWhileCooking
+[PASS] BasketUnmovedDuringCookStart
+[PASS] ColorProgressed
+[PASS] StateStockReady
+[PASS] IsStockReadyReadable
+[PASS] ReadyVisual
+[PASS] BasketStillInTank
+[PASS] RejectLiftAfterReady
+[PASS] AromaticsStillInBasket
+[PASS] ResetEmpty
+[PASS] ResetWater
+
+
+=== BrothFlowAutoTest ===
+RESULT: PASS
+[PASS] ControllerPresent
+[PASS] TomatoDicingBound
+[PASS] StockControllerBound
+[PASS] RealPathNotReady
+[PASS] RealPathStockReady
+[PASS] SelectOrder_0
+[PASS] OrderLoaded_0 | 原味牛肉米线
+[PASS] PickupLadle_0
+[PASS] ScoopStock_0
+[PASS] PourStock_0
+[PASS] SeasoningOK_0
+[PASS] RejectToppingsBeforeTomato_0
+[PASS] TomatoDiceReady_0
+[PASS] Toppings_0
+[PASS] ScoreTomato_0
+[PASS] MeatOK_0
+[PASS] StartHeat_0
+[PASS] BrothReady_0
+[PASS] ScoreSeasoning_0
+[PASS] ScoreMeat_0
+[PASS] SelectOrder_1
+[PASS] OrderLoaded_1 | 番茄猪肉米线
+[PASS] PickupLadle_1
+[PASS] ScoopStock_1
+[PASS] PourStock_1
+[PASS] SeasoningOK_1
+[PASS] RejectToppingsBeforeTomato_1
+[PASS] TomatoDiceReady_1
+[PASS] Toppings_1
+[PASS] ScoreTomato_1
+[PASS] MeatOK_1
+[PASS] StartHeat_1
+[PASS] BrothReady_1
+[PASS] ScoreSeasoning_1
+[PASS] ScoreMeat_1
+[PASS] SelectOrder_2
+[PASS] OrderLoaded_2 | 香辣鸡肉米线
+[PASS] PickupLadle_2
+[PASS] ScoopStock_2
+[PASS] PourStock_2
+[PASS] SeasoningOK_2
+[PASS] RejectToppingsBeforeTomato_2
+[PASS] TomatoDiceReady_2
+[PASS] Toppings_2
+[PASS] ScoreTomato_2
+[PASS] MeatOK_2
+[PASS] StartHeat_2
+[PASS] BrothReady_2
+[PASS] ScoreSeasoning_2
+[PASS] ScoreMeat_2
+[PASS] RejectWrongSeasoning
+[PASS] ErrorLoggedSeasoning
+[PASS] RejectWrongMeat
+[PASS] RejectEarlyHeat
+[PASS] StockClearedNotReady
+[PASS] RejectScoopWithoutStock
+[PASS] DebugBypassReady
+[PASS] DebugBypassScoop
+[PASS] RejectMeatBeforeToppings
+
+
+=== TomatoDicingFlowAutoTest ===
+RESULT: PASS
+[PASS] BrothControllerPresent
+[PASS] TomatoDicingPresent
+[PASS] SelectOrder
+[PASS] InitialWholeAvailable
+[PASS] InitialNotReady
+[PASS] PickupLadle
+[PASS] Scoop
+[PASS] Pour
+[PASS] OrderLoaded
+[PASS] Seasoning
+[PASS] StateAwaitToppings
+[PASS] RejectToppingsBeforeDice
+[PASS] PickupTomato
+[PASS] StateHeld
+[PASS] PlaceWorkbench
+[PASS] StateOnWorkbench
+[PASS] StartDice
+[PASS] StateDicedReady
+[PASS] WholeHidden
+[PASS] DicedShown
+[PASS] ToGarnish
+[PASS] StateInContainer
+[PASS] ReadyForToppings
+[PASS] AddToppings
+[PASS] StateAwaitMeat
+[PASS] ScoreTomatoReady
+[PASS] ScoreToppings
+[PASS] PickupAgain
+[PASS] RejectDiceWhileHeld
+[PASS] DebugForceReady
+
+
+=== NoodleFlowAutoTest ===
+RESULT: PASS
+[PASS] CookingControllerPresent
+[PASS] ServingControllerPresent
+[PASS] WaterControllerPresent
+[PASS] BasketPresent
+[PASS] GateOffAccepted
+[PASS] GateOnWithoutBrothBlocked
+[PASS] WaterReady
+[PASS] BasketRaisedForLoad
+[PASS] LoadedSoaked
+[PASS] BasketLoweredToCook
+[PASS] Cooked
+[PASS] NotNoodleReadyWhileLowered
+[PASS] IsNoodleReady
+[PASS] OnNoodleReadyFired
+[PASS] CanStartServing
+[PASS] StartServing
+[PASS] ServedInBowl
+[PASS] ResetToEmpty
+
+
