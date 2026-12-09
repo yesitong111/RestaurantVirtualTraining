@@ -17,7 +17,9 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         [SerializeField] private Transform scoopPoseAnchor;
         [SerializeField] private Transform pourPoseAnchor;
         [SerializeField] private GameObject ladleLiquidVisual;
+        [SerializeField] private GameObject pourStreamVisual;
         [SerializeField] private float moveDuration = 0.35f;
+        [SerializeField] private float pourStreamDuration = 0.35f;
         [SerializeField] private Collider interactionCollider;
 
         private bool _animating;
@@ -80,7 +82,20 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             }
 
             if (ladleLiquidVisual != null) ladleLiquidVisual.SetActive(false);
+            SetPourStreamVisible(false);
             if (interactionCollider != null) interactionCollider.enabled = true;
+        }
+
+        public void SetPourStreamVisible(bool visible)
+        {
+            if (pourStreamVisual == null)
+            {
+                var t = transform.Find("FX_PourStream");
+                if (t == null && transform.parent != null)
+                    t = transform.parent.Find("FX_PourStream");
+                if (t != null) pourStreamVisual = t.gameObject;
+            }
+            if (pourStreamVisual != null) pourStreamVisual.SetActive(visible);
         }
 
         public string GetTargetName() => displayName;
@@ -176,7 +191,9 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             if (pourPoseAnchor != null)
                 yield return MoveTo(pourPoseAnchor.position, pourPoseAnchor.rotation * Quaternion.Euler(0f, 0f, 55f));
             SetLiquidVisible(false);
-            yield return new WaitForSeconds(0.2f);
+            SetPourStreamVisible(true);
+            yield return new WaitForSeconds(Mathf.Max(0.15f, pourStreamDuration));
+            SetPourStreamVisible(false);
             if (holdAnchor != null)
             {
                 yield return MoveTo(holdAnchor.position, holdAnchor.rotation);

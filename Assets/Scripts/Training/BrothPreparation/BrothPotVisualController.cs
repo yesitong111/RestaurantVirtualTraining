@@ -26,11 +26,12 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         [SerializeField] private ParticleSystem steamParticles;
 
         [Header("Colors")]
-        [SerializeField] private Color emptyColor = new Color(0.75f, 0.82f, 0.88f, 0.15f);
-        [SerializeField] private Color baseStockColor = new Color(0.82f, 0.62f, 0.28f, 0.85f);
-        [SerializeField] private Color originalFlavorColor = new Color(0.78f, 0.55f, 0.22f, 0.9f);
-        [SerializeField] private Color tomatoFlavorColor = new Color(0.78f, 0.28f, 0.18f, 0.92f);
-        [SerializeField] private Color spicyFlavorColor = new Color(0.55f, 0.14f, 0.08f, 0.94f);
+        [SerializeField] private Color emptyColor = new Color(0.55f, 0.78f, 0.92f, 0.15f);
+        [SerializeField] private Color clearWaterColor = new Color(0.55f, 0.78f, 0.92f, 0.42f);
+        [SerializeField] private Color baseStockColor = new Color(0.90f, 0.68f, 0.28f, 0.82f);
+        [SerializeField] private Color originalFlavorColor = new Color(0.82f, 0.55f, 0.22f, 0.88f);
+        [SerializeField] private Color tomatoFlavorColor = new Color(0.78f, 0.26f, 0.16f, 0.90f);
+        [SerializeField] private Color spicyFlavorColor = new Color(0.48f, 0.10f, 0.06f, 0.92f);
         [SerializeField] private Color readyBoost = new Color(0.08f, 0.04f, 0f, 0.05f);
 
         [Header("Liquid Scale")]
@@ -90,6 +91,13 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             StopFx(bubbleParticles);
             StopFx(steamParticles);
             ApplyLiquid(emptyColor, 0f);
+        }
+
+        public void ShowClearWater()
+        {
+            ApplyLiquid(clearWaterColor, 0.85f);
+            StopFx(bubbleParticles);
+            StopFx(steamParticles);
         }
 
         public void ShowBaseStock()
