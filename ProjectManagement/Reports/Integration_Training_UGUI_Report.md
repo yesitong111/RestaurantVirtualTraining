@@ -82,6 +82,7 @@
 
 | 项 | 值 |
 |----|-----|
+| Commit | `cc00289` |
 | 分支 | `cursor/integration-station-wiring-4f39` |
 | PR | https://github.com/yesitong111/RestaurantVirtualTraining/pull/1 |
 | 排除 | 两字体；`Automation/` 临时脚本 |
