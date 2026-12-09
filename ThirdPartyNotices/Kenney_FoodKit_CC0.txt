@@ -1,0 +1,19 @@
+Kenney Food Kit (2.0)
+Created/distributed by Kenney (www.kenney.nl)
+Creation date: 26-06-2024
+
+License: Creative Commons Zero (CC0)
+http://creativecommons.org/publicdomain/zero/1.0/
+
+You can use this content for personal, educational, and commercial purposes.
+Support by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement).
+
+Official page: https://kenney.nl/assets/food-kit
+OpenGameArt mirror used for download: https://opengameart.org/content/food-kit
+
+Project usage (2026-12-09):
+- TomatoWhole derived from tomato.fbx
+- QuailEgg derived from egg.fbx (scaled + material override)
+- Cabbage archived under Art Export_FBX/.../_archive (not Unity primary greens)
+- Full original ZIP archived outside Unity Git at:
+  G:\RestaurantVirtualTraining_Art\Source_Downloads\BrothIngredients_2026-12-09\Kenney_FoodKit\

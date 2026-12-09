@@ -45,6 +45,19 @@
 | NoodleBasket（轴校正测试） | 项目 | 自制+Blender | 待核 | Prefab/FBX | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Kitchen/NoodleBasket/` | `NoodleBasket_AxisCorrected_TEST.prefab` | — | 草案 |
 | ChickenBrothMachine | 项目 | 自制+Blender | 待核 | Prefab | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Kitchen/ChickenBrothMachine/` | `ChickenBrothMachine.prefab` | — | 草案 |
 | TMP 微软雅黑动态字体 | 待核 | 系统/字体源待核 | 待核 | TMP asset | **待确认** | 不明 | 不明 | 不明 | 待定 | `Assets/Fonts/TMP_MSYH_Dynamic.asset` | — | — | 待确认（工作区有未提交改动） |
+| BrothLadle 长柄汤勺 | 项目 | 自制 Blender 5.2.5 | 2026-12-09 | FBX/Prefab | 项目自有 | 是 | 是 | 否（私有仓） | 否 | `Assets/Art/Models/Food/Ingredients/BrothLadle.fbx` | `.../BrothLadle.prefab` | Art: `Export_FBX/Food/Ingredients/BrothLadle.fbx` | 待验收 |
+| TomatoWhole 番茄完整 | Kenney | Kenney Food Kit 2.0（OGA 镜像） | 2026-12-09 | FBX/Prefab | CC0 | 是 | 是 | 是 | 非必须（建议 Kenney） | `Assets/Art/Models/Food/Ingredients/TomatoWhole.fbx` | `.../TomatoWhole.prefab` | Art ZIP: `Source_Downloads/BrothIngredients_2026-12-09/Kenney_FoodKit/` | 待验收 |
+| TomatoDiced 番茄切块 | 项目 | 自制（切块簇） | 2026-12-09 | FBX/Prefab | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Food/Ingredients/TomatoDiced.fbx` | `.../TomatoDiced.prefab` | Art: `Export_FBX/Food/Ingredients/TomatoDiced.fbx` | 待验收 |
+| Greens 青菜 | Quaternius | Ultimate Food Pack Lettuce | 2026-12-09 | FBX/Prefab | CC0 | 是 | 是 | 是 | 非必须（建议 Quaternius） | `Assets/Art/Models/Food/Ingredients/Greens.fbx` | `.../Greens.prefab` | Art ZIP: `.../Quaternius_UltimateFood/` | 待验收 |
+| WoodEar 木耳 | 项目 | 自制（薄片卷曲，非蘑菇） | 2026-12-09 | FBX/Prefab | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Food/Ingredients/WoodEar.fbx` | `.../WoodEar.prefab` | Art: `Export_FBX/Food/Ingredients/WoodEar.fbx` | 待验收 |
+| QuailEgg 鹌鹑蛋 | Kenney+项目 | Kenney egg 缩放+材质 | 2026-12-09 | FBX/Prefab | CC0（几何）/项目材质覆写 | 是 | 是 | 是 | 非必须（建议 Kenney） | `Assets/Art/Models/Food/Ingredients/QuailEgg.fbx` | `.../QuailEgg.prefab` | Art ZIP: Kenney_FoodKit | 待验收 |
+| MeatSlice_Beef 牛肉片 | 项目 | 自制薄片 | 2026-12-09 | FBX/Prefab | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Food/Ingredients/MeatSlice_Beef.fbx` | `.../MeatSlice_Beef.prefab` | Art Export 同名 | 待验收 |
+| MeatSlice_Pork 猪肉片 | 项目 | 自制薄片 | 2026-12-09 | FBX/Prefab | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Food/Ingredients/MeatSlice_Pork.fbx` | `.../MeatSlice_Pork.prefab` | Art Export 同名 | 待验收 |
+| MeatSlice_Chicken 鸡肉片 | 项目 | 自制薄片 | 2026-12-09 | FBX/Prefab | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Food/Ingredients/MeatSlice_Chicken.fbx` | `.../MeatSlice_Chicken.prefab` | Art Export 同名 | 待验收 |
+| SeasoningPack×3 料包 | 项目 | 自制简化袋 | 2026-12-09 | FBX/Prefab | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Food/Ingredients/SeasoningPack_*.fbx` | `.../SeasoningPack_*.prefab` | Art Export 同名 | 待验收 |
+| Poly Haven Wooden Spoon | Ronnie Barter / Poly Haven | polyhaven.com/a/wooden_spoon | 2026-12-09 | glTF 1k | CC0 | 是 | 是 | 是 | 非必须 | Art 仅本地：`Source_Downloads/.../PolyHaven_WoodenSpoon/` | — | 未作汤勺；不入库 Unity | 暂不入库 |
+| Kenney cabbage 归档 | Kenney | Food Kit | 2026-12-09 | FBX | CC0 | 是 | 是 | 是 | 非必须 | Art：`Export_FBX/Food/Ingredients/_archive/Cabbage_Kenney.fbx` | — | Greens 主用 Lettuce | 暂不入库 |
 
 > 新资产追加行；验收通过后将「状态」改为「已验收」并补全许可证列。  
-> 第三方许可证全文归档至 `ThirdPartyNotices/`。
+> 第三方许可证全文归档至 `ThirdPartyNotices/`。  
+> **Art 根目录**：`G:\RestaurantVirtualTraining_Art`（仓外；原始 ZIP 不进 Unity Git）。
