@@ -87,4 +87,6 @@
 |----|-----|
 | 暂存范围 | 整合场景 + 本报告 + TASK_BOARD（精准路径） |
 | 排除 | 两字体；`Automation/` 临时脚本；无关未跟踪 PM 脚手架 |
-| 推送 | 仅工作分支 `cursor/integration-station-wiring-4f39`（PR → `feature/full-workflow-development`） |
+| Commit | `28317cd` |
+| 推送 | `origin/cursor/integration-station-wiring-4f39`（PR → `feature/full-workflow-development`） |
+| PR | https://github.com/yesitong111/RestaurantVirtualTraining/pull/1 |
