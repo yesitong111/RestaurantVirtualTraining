@@ -149,7 +149,7 @@ namespace RestaurantVirtualTraining.Training.Orders
             return
                 $"订单：{session.DisplayName}\n" +
                 $"阶段：{session.CompletedStages.ToChineseFlags()}\n" +
-                $"OrderCompleted：{(session.IsOrderCompleted ? "是" : "否")}\n" +
+                $"订单完成：{(session.IsOrderCompleted ? "是" : "否")}\n" +
                 $"用时：{FormatTime(session.ElapsedSeconds)}　错误：{session.ErrorCount}\n" +
                 $"流程分：{result.processScore01 * 100f:0}　订单正确：{result.orderCorrectness01 * 100f:0}\n" +
                 $"顺序分：{result.stepOrder01 * 100f:0}　错误分：{result.errorScore01 * 100f:0}　耗时分：{result.timeScore01 * 100f:0}\n" +

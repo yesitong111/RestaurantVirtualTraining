@@ -62,6 +62,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private int _sessionErrors;
         private string _lastResultSummary = string.Empty;
         private bool _lastPassed;
+        private AssessmentResult _lastAssessment;
+        private bool _hasLastAssessment;
 
         public TrainingUiScreen CurrentScreen => _screen;
         public TrainingModuleId CurrentModule => _module;
@@ -73,6 +75,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public int SessionErrorCount => _sessionErrors;
         public string LastResultSummary => _lastResultSummary;
         public bool LastPassed => _lastPassed;
+        public bool HasLastAssessment => _hasLastAssessment;
+        public AssessmentResult LastAssessment => _lastAssessment;
         public BrothOrderDefinition[] AvailableOrders => availableOrders;
         public SharedOrderSessionData SharedOrderSession => sharedOrderSession;
         public OrderCompletionTracker OrderTracker => orderTracker;
@@ -295,6 +299,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             _sessionStartTime = Time.time;
             _lastPassed = false;
             _lastResultSummary = string.Empty;
+            _hasLastAssessment = false;
+            _lastAssessment = default;
 
             ResetModuleStateForSession();
             WireOrderTracker();
@@ -377,6 +383,23 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (!_sessionActive) return;
             _lastPassed = passed;
             _lastResultSummary = summary ?? string.Empty;
+            // 单模块培训：用当前会话拼一份可读成绩卡（无考核 SO 评估时）
+            if (!_hasLastAssessment)
+            {
+                _lastAssessment = new AssessmentResult
+                {
+                    passed = passed,
+                    score = passed ? Mathf.Clamp(60f + GetProgress01() * 40f - _sessionErrors * 8f, 0f, 100f)
+                                   : Mathf.Clamp(GetProgress01() * 55f - _sessionErrors * 10f, 0f, 59f),
+                    processScore01 = GetProgress01(),
+                    orderCorrectness01 = _order != null ? 1f : 0.5f,
+                    stepOrder01 = 1f,
+                    errorScore01 = Mathf.Clamp01(1f - _sessionErrors / 4f),
+                    timeScore01 = Mathf.Clamp01(1f - SessionElapsedSeconds / 420f),
+                    summary = _lastResultSummary
+                };
+                _hasLastAssessment = true;
+            }
             _paused = false;
             _sessionActive = false;
             orderTracker?.StopTracking();
@@ -396,11 +419,13 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 orderTracker?.SetElapsedFromFlow(SessionElapsedSeconds);
                 if (orderTracker == null || !orderTracker.CanDeclareOrderCompleted)
                 {
-                    hud?.FlashError("订单未完成：需汤底就绪、米线煮熟并完成装碗后才会 OrderCompleted");
+                    hud?.FlashError("订单未完成：需汤底就绪、米线煮熟并完成装碗后才能结算");
                     return;
                 }
 
                 var assessed = orderTracker.EvaluateNow();
+                _lastAssessment = assessed;
+                _hasLastAssessment = true;
                 CompleteSession(assessed.passed, assessed.summary);
                 return;
             }
@@ -819,6 +844,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     summary = BuildResultSummary(true)
                 };
 
+            _lastAssessment = assessed;
+            _hasLastAssessment = true;
             // 自动弹出结果：得分写入结果面板
             CompleteSession(assessed.passed, assessed.summary);
         }
