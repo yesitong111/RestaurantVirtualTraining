@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed82cf8014ef4fb49b4309e5655e706d, type: 3}
+  m_Name: BrothOrder_SpicyChicken
+  m_EditorClassIdentifier: Assembly-CSharp::RestaurantVirtualTraining.Training.BrothPreparation.BrothOrderDefinition
+  orderId: order_spicy_chicken
+  displayName: "\u9999\u8FA3\u9E21\u8089\u7C73\u7EBF"
+  requiredFlavor: 2
+  requiredMeat: 2
+  instructionText: "\u5236\u4F5C\u9999\u8FA3\u9E21\u8089\u7C73\u7EBF\u6C64\u5E95\uFF1A\u8200\u53D6\u9E21\u6C64
+    \u2192 \u9999\u8FA3\u5473\u6599\u5305 \u2192 \u516C\u5171\u914D\u83DC \u2192
+    \u9E21\u8089 \u2192 \u52A0\u70ED\u3002"
