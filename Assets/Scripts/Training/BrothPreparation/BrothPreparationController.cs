@@ -27,6 +27,11 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         [Header("Visuals")]
         [SerializeField] private BrothPotVisualController potVisual;
 
+        [Header("Tomato Dicing")]
+        [Tooltip("若绑定，则加入公共配菜前必须先完成番茄切配并放入配菜容器。")]
+        [SerializeField] private TomatoDicingController tomatoDicing;
+        [SerializeField] private bool requireTomatoDicedForToppings = true;
+
         [Header("Events")]
         [SerializeField] private UnityEvent<BrothPreparationState> onStateChangedUnity;
         [SerializeField] private UnityEvent onBrothReadyUnity;
@@ -59,6 +64,10 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         public string LastErrorMessage => _lastError;
         public bool HasActiveError => _errorTimer > 0f && !string.IsNullOrEmpty(_lastError);
         public BrothPotVisualController PotVisual => potVisual;
+        public TomatoDicingController TomatoDicing => tomatoDicing;
+        public bool RequireTomatoDicedForToppings => requireTomatoDicedForToppings;
+        public bool IsTomatoReadyForToppings =>
+            tomatoDicing == null || !requireTomatoDicedForToppings || tomatoDicing.IsReadyForToppings;
 
         public event Action<BrothPreparationState> OnStateChanged;
         public event Action OnBrothReady;
@@ -72,6 +81,8 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 stockController = FindAnyObjectByType<ChickenStock.ChickenStockPreparationControllerV2>();
             if (potVisual == null)
                 potVisual = FindAnyObjectByType<BrothPotVisualController>();
+            if (tomatoDicing == null)
+                tomatoDicing = FindAnyObjectByType<TomatoDicingController>();
 
             _orderIndex = Mathf.Clamp(startingOrderIndex, 0, Mathf.Max(0, (availableOrders?.Length ?? 1) - 1));
             ResetTraining(keepOrderIndex: true);
@@ -116,6 +127,18 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             availableOrders = orders;
         }
 
+        public void SetTomatoDicing(TomatoDicingController dicing, bool requireReady = true)
+        {
+            tomatoDicing = dicing;
+            requireTomatoDicedForToppings = requireReady;
+            tomatoDicing?.BindBrothController(this);
+        }
+
+        public void SetRequireTomatoDicedForToppings(bool require)
+        {
+            requireTomatoDicedForToppings = require;
+        }
+
         public bool TrySelectOrderIndex(int index)
         {
             if (availableOrders == null || availableOrders.Length == 0) return false;
@@ -142,7 +165,9 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 case BrothPreparationState.AwaitSeasoning:
                     return $"选择{_activeOrder.FlavorLabel}调味料包。";
                 case BrothPreparationState.AwaitSharedToppings:
-                    return "加入公共配菜（青菜/番茄/鹌鹑蛋/木耳）。";
+                    if (tomatoDicing != null && requireTomatoDicedForToppings && !tomatoDicing.IsReadyForToppings)
+                        return "配菜前先完成番茄切配：" + tomatoDicing.GetStepHint();
+                    return "加入公共配菜（青菜/番茄切块/鹌鹑蛋/木耳）。";
                 case BrothPreparationState.AwaitMeat:
                     return $"选择{_activeOrder.MeatLabel}。";
                 case BrothPreparationState.AwaitHeatStart:
@@ -269,6 +294,13 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 return false;
             }
 
+            if (tomatoDicing != null && requireTomatoDicedForToppings && !tomatoDicing.IsReadyForToppings)
+            {
+                ShowError("请先完成番茄切配并放入配菜容器");
+                return false;
+            }
+
+            _score.dicedTomatoReady = tomatoDicing == null || tomatoDicing.IsReadyForToppings;
             _score.addedSharedToppings = true;
             potVisual?.ShowSharedToppings();
             SetState(BrothPreparationState.AwaitMeat);
