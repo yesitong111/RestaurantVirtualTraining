@@ -15,6 +15,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         public bool scoopedStock;
         public bool pouredStock;
         public bool choseCorrectSeasoning;
+        public bool dicedTomatoReady;
         public bool addedSharedToppings;
         public bool choseCorrectMeat;
         public bool startedHeatInOrder;
@@ -30,6 +31,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             scoopedStock = false;
             pouredStock = false;
             choseCorrectSeasoning = false;
+            dicedTomatoReady = false;
             addedSharedToppings = false;
             choseCorrectMeat = false;
             startedHeatInOrder = false;

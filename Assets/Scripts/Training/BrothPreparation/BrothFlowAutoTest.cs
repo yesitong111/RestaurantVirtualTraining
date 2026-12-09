@@ -45,6 +45,9 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 yield break;
             }
 
+            var tomato = EnsureTomatoDicing(controller);
+            Check("TomatoDicingBound", tomato != null || !controller.RequireTomatoDicedForToppings);
+
             var stock = EnsureStockController(controller);
             Check("StockControllerBound", stock != null);
 
@@ -73,7 +76,18 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 Check($"ScoopStock_{orderIndex}", controller.TryScoopStock());
                 Check($"PourStock_{orderIndex}", controller.TryPourStock());
                 Check($"SeasoningOK_{orderIndex}", controller.TrySelectSeasoning(order.RequiredFlavor));
+
+                if (controller.RequireTomatoDicedForToppings && tomato != null)
+                {
+                    bool earlyToppings = controller.TryAddSharedToppings();
+                    Check($"RejectToppingsBeforeTomato_{orderIndex}",
+                        !earlyToppings && controller.State == BrothPreparationState.AwaitSharedToppings);
+                    Check($"TomatoDiceReady_{orderIndex}", tomato.DebugForceReady());
+                }
+
                 Check($"Toppings_{orderIndex}", controller.TryAddSharedToppings());
+                if (tomato != null)
+                    Check($"ScoreTomato_{orderIndex}", controller.Score.dicedTomatoReady);
                 Check($"MeatOK_{orderIndex}", controller.TrySelectMeat(order.RequiredMeat));
                 Check($"StartHeat_{orderIndex}", controller.TryStartHeating());
 
@@ -100,6 +114,8 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
 
             // Wrong meat blocked
             controller.TrySelectSeasoning(BrothFlavorType.Original);
+            if (controller.RequireTomatoDicedForToppings && tomato != null)
+                tomato.DebugForceReady();
             controller.TryAddSharedToppings();
             bool wrongMeat = controller.TrySelectMeat(BrothMeatType.Pork);
             Check("RejectWrongMeat", !wrongMeat && controller.State == BrothPreparationState.AwaitMeat);
@@ -149,6 +165,24 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 UnityEditor.EditorApplication.isPlaying = false;
 #endif
             }
+        }
+
+        private TomatoDicingController EnsureTomatoDicing(BrothPreparationController broth)
+        {
+            var tomato = broth.TomatoDicing;
+            if (tomato == null)
+                tomato = FindAnyObjectByType<TomatoDicingController>();
+
+            if (tomato == null && broth.RequireTomatoDicedForToppings)
+            {
+                // 场景未接线时为 AutoTest 建最小切配桩，避免门控卡死。
+                var host = new GameObject("TempTomatoDicing_AutoTest");
+                tomato = host.AddComponent<TomatoDicingController>();
+            }
+
+            if (tomato != null)
+                broth.SetTomatoDicing(tomato, requireReady: broth.RequireTomatoDicedForToppings);
+            return tomato;
         }
 
         private ChickenStockPreparationControllerV2 EnsureStockController(BrothPreparationController broth)
