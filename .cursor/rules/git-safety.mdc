@@ -1,0 +1,12 @@
+---
+description: Git 安全——功能分支、不推未审 master、不强推
+alwaysApply: true
+---
+
+# Git 安全
+
+- 稳定分支名：`master`。Git Preflight 用户确认前：**不推未审 master**、**不强推**、不做 `reset --hard` / `clean`。
+- 新工作使用功能分支；创建分支不得丢弃工作区既有改动。
+- 禁止无明确文件清单的 `git add .`。
+- 待确认项见 `ProjectManagement/TASK_BOARD.md` 的 PM-001 与 `Reports/Git_Preflight_Report.md`。
+- 若当轮任务明确禁止 add/commit/push，则只改工作树文件，不执行任何 git 写操作。

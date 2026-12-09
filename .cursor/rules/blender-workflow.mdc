@@ -1,0 +1,12 @@
+---
+description: Blender 5.2.5 与美术目录工作流
+alwaysApply: true
+---
+
+# Blender
+
+- 唯一允许版本：Blender **5.2.5**，路径 `G:\Blender\blender5.2\blender.exe`。禁止使用 Blender 5.0 或其他安装。
+- 破坏性编辑前：独立副本（新 Object / 新 `.blend`），不覆盖用户已有源文件。
+- MCP `ready` ≠ 进程已连接；失败时用上述 exe 的 CLI/`--background` 过渡，并写明于报告。
+- 导出 FBX 到 Unity 后注意轴转换；优先既有 Prefab 层级补偿方案，非任务要求勿重导出覆盖。
+- Art 根目录：`G:\RestaurantVirtualTraining_Art`（Analysis、Blender_Project、Export_FBX、Textures_Source）。

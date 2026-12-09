@@ -1,0 +1,11 @@
+---
+description: 场景与 Prefab 保护——禁止覆盖已验收原型
+alwaysApply: true
+---
+
+# 场景 / Prefab 保护
+
+- 禁止覆盖已验收 Prototype 场景来充当整合场景；整合必须使用独立副本（新 `.unity` 路径）。
+- 默认不将场景实例改动 `Apply` 回源 Prefab；确需 Apply 时先备份并在任务中写明。
+- 不删除/覆盖未跟踪且标注「暂不入库」的 BrothPrep 等资产，除非用户明确授权。
+- 新脚本优先新文件或版本后缀（如 OpenTop / V2），避免改坏已挂接旧场景的已验收脚本。

@@ -1,0 +1,11 @@
+---
+description: 资产许可证与第三方声明
+alwaysApply: true
+---
+
+# 许可证
+
+- 许可证不清的外部模型/贴图/字体/音频：**不入库、不推送**。
+- 入库前在 `ProjectManagement/ASSET_REGISTRY.md` 登记（名称/作者/来源/日期/格式/许可证/商用/修改/再分发/署名/路径/Prefab/Hash/状态）。
+- 第三方许可证全文放入 `ThirdPartyNotices/`，并与登记表一致。
+- 字体（含 TMP 动态资产）与系统字体来源须人工确认后再提交。

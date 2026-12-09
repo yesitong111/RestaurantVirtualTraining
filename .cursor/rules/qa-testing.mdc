@@ -1,0 +1,12 @@
+---
+description: QA 与测试等级 A–G
+alwaysApply: true
+---
+
+# QA / 测试
+
+- 遵循 `ProjectManagement/TEST_STRATEGY.md` 的 A–G 等级；任务完成须标明达到的等级。
+- 培训闭环优先 `*FlowAutoTest` 或等价分步清单；结果写入 `ProjectManagement/Reports/` 或 `Automation/Reports/`。
+- 未达约定等级不得将 TASK_BOARD 标为 Done。
+- 回归时至少抽测相关旧 Prototype，避免改一处坏一处。
+- Console 新增 Error 视为未通过 B 级及以上。

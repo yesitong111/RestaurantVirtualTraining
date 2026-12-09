@@ -1,0 +1,12 @@
+---
+description: 米线虚拟仿真培训系统架构与模块边界
+alwaysApply: true
+---
+
+# 项目架构
+
+- 产品定位：本科毕设《米线餐饮岗位虚拟仿真培训系统》——第一人称、半写实厨房、UGUI、培训/考核、Windows 可执行。
+- 工程根：`G:\unity_project\RestaurantVirtualTraining`；美术：`G:\RestaurantVirtualTraining_Art`（独立，非本仓 Git）。勿迁移/复制整仓到 Cloud。
+- 模块边界：Interaction 通用交互；Training/Noodles、ChickenStock、BrothPreparation 分域；新功能优先独立 Prototype 场景。
+- 文档入口：`ProjectManagement/PROJECT_OVERVIEW.md`、`TASK_BOARD.md`、`PROJECT_ROADMAP.md`。
+- 自动化落点：`Automation/`；结论报告：`ProjectManagement/Reports/`。
