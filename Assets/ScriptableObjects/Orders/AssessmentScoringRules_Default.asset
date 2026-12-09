@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5560dcf353bc3a248a3eaa1e2568518b, type: 3}
+  m_Name: AssessmentScoringRules_Default
+  m_EditorClassIdentifier: Assembly-CSharp::RestaurantVirtualTraining.Training.Orders.AssessmentScoringRules
+  processCompletenessWeight: 40
+  orderCorrectnessWeight: 25
+  stepOrderWeight: 15
+  errorWeight: 10
+  timeWeight: 10
+  errorFreeBonusThreshold: 0
+  maxErrorsForFullErrorScore: 0
+  maxErrorsForPass: 3
+  errorScoreFalloffPerError: 25
+  targetSeconds: 180
+  failSeconds: 420
+  passScoreThreshold: 60
+  requireOrderCompleted: 1
+  requireCorrectSeasoning: 1
+  requireCorrectMeat: 1
+  requireValidStepOrder: 0
+  scoreRequiresBrothReady: 1
+  scoreRequiresNoodleReady: 1
+  scoreRequiresServed: 1
+  scoreIncludesStockReady: 0
