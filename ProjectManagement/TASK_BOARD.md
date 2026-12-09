@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-09（功能分支 bootstrap + 汤底入库执行中）
+- **更新时间**：2026-12-09（PM-005 OpenTop 回归 PASS；下一：鸡汤汤底真实联动）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -12,11 +12,11 @@
 | 状态 | 数量 | 任务编号 |
 |------|------|----------|
 | Blocked | 0 | — |
-| In Progress | 0 | — |
-| Ready | 2 | PM-008、PM-005 |
+| In Progress | 1 | PM-009 |
+| Ready | 1 | PM-008 |
 | Backlog | 2 | PM-006、PM-007 |
 | Testing | 1 | PM-004 |
-| Done | 4 | PM-000、PM-001、PM-002、PM-003 |
+| Done | 5 | PM-000、PM-001、PM-002、PM-003、PM-005 |
 
 ---
 
@@ -33,7 +33,16 @@
 
 ## In Progress
 
-（当前无）
+### PM-009 — 鸡汤汤底真实联动（StockReady）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 取消生产对 `debugStartWithStockReady=true` 的依赖；接入真实 `IsStockReady`；保留 debug 开关 |
+| **依赖** | PM-005 Done；PM-004 已入库 |
+| **验收** | `BrothFlowAutoTest` + 相关鸡汤测试通过；报告 `Reports/StockReady_Broth_Link_Report.md` |
+| **测试状态** | 进行中 |
+| **状态** | **In Progress** |
+| **风险** | 若需改已验收 Broth/OpenTop 原型场景语义或联动范围过大 → 写方案并 Blocked 询问 |
 
 ---
 
@@ -47,16 +56,6 @@
 | **依赖** | 用户审阅工作区字体 diff；PM-004 入库完成后仍保留脏状态亦可 |
 | **验收** | 单独 Commit；`git show --stat` 仅两文件；任务板备忘关闭 |
 | **测试状态** | 未开始（先 diff 摘要已记入上方） |
-| **状态** | **Ready** |
-
-### PM-005 — 鸡汤 OpenTop / 厨房灰盒基线处置（阶段 6）
-
-| 字段 | 内容 |
-|------|------|
-| **目标** | 功能分支已含未推送基线提交 `9025331`、`3af645c`；后续在功能分支迭代，不推未审 master |
-| **依赖** | PM-001 Done；`feature/full-workflow-development` 已建立 |
-| **验收** | 指定场景闭环；历史 AutoTest 在功能分支基线上可重跑 |
-| **测试状态** | 未开始（基线提交已在功能分支，待重跑） |
 | **状态** | **Ready** |
 
 ---
@@ -101,6 +100,17 @@
 ---
 
 ## Done
+
+### PM-005 — 鸡汤 OpenTop / 厨房灰盒基线处置（阶段 6）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 功能分支已含基线提交；OpenTop AutoTest 在功能分支可重跑 |
+| **依赖** | PM-001 Done；`feature/full-workflow-development` |
+| **验收** | `ChickenStockFlowAutoTestOpenTop` 全断言 PASS；报告已归档 |
+| **测试状态** | **PASS**（2026-12-09）：`unity recompile` 0 errors；PlayMode OpenTop `RunFlow` 全部 [PASS]；Console error=0 |
+| **状态** | **Done** |
+| **报告** | `Reports/OpenTop_ChickenStock_Regression_Report.md` |
 
 ### PM-001 — Git 审计确认（阶段 2）— **已解除阻塞**
 
