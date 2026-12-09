@@ -100,7 +100,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (taskText != null) taskText.text = $"任务：{app.GetCurrentTaskText()}";
             string step = app.GetCurrentStepHint();
             if (stepText != null) stepText.text = $"步骤：{step}";
-            if (promptText != null) promptText.text = "交互：[E]    暂停：[Esc]";
+            if (promptText != null) promptText.text = "交互：[E]　　暂停：[Esc]　　移动：WASD";
 
             if (timeText != null)
                 timeText.text = $"时间 {TrainingAppFlowController.FormatTime(app.SessionElapsedSeconds)}";
@@ -127,8 +127,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 if (promptText != null)
                 {
                     promptText.text = session.IsOrderCompleted
-                        ? "订单已完成 OrderCompleted"
-                        : $"订单进度：{OrderStageExtensions.ToChineseFlags(session.CompletedStages)}  [E]/交互  [Esc]暂停";
+                        ? "订单已完成　　可结束并结算"
+                        : $"订单进度：{OrderStageExtensions.ToChineseFlags(session.CompletedStages)}　　[E] 交互　　[Esc] 暂停";
                 }
             }
 

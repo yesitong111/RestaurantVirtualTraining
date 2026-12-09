@@ -163,9 +163,9 @@ namespace RestaurantVirtualTraining.Interaction
             switch (_state)
             {
                 case BasketState.Lowered:
-                    return "[E] Lift Basket";
+                    return "[E] 提起提篮";
                 case BasketState.Raised:
-                    return "[E] Lower Basket";
+                    return "[E] 放下提篮";
                 default:
                     return string.Empty;
             }

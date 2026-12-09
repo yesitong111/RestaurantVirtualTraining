@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-10（UI-002 模块/订单卡片闭环 → 推进 UI-003）
+- **更新时间**：2026-12-10（UI-003 HUD 闭环 → 下一 UI-004）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -12,11 +12,11 @@
 | 状态 | 数量 | 任务编号 |
 |------|------|----------|
 | Blocked | 0 | — |
-| In Progress | 1 | UI-003 |
+| In Progress | 0 | — |
 | Ready | 1 | PM-008 |
 | Backlog | 3 | PM-007、UI-004、QA-001 |
 | Testing | 1 | PM-004 |
-| Done | 18 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～006、UI-001～**002** |
+| Done | 19 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～006、UI-001～**003** |
 
 ---
 
@@ -32,15 +32,7 @@
 
 ## In Progress
 
-### UI-003 — FPS HUD + 任务面板（T-32）
-
-| 字段 | 内容 |
-|------|------|
-| **目标** | 中文化 HUD；替换英文 WASD/Guide/交互提示 |
-| **依赖** | UI-001；UI-002 Done |
-| **验收** | 训练中 HUD 中文可读；任务面板跟订单/模块 |
-| **测试状态** | 进行中 |
-| **状态** | **In Progress** |
+（当前无；下一建议 **UI-004** 暂停与成绩卡）
 
 ---
 
@@ -109,6 +101,18 @@
 ---
 
 ## Done
+
+### UI-003 — FPS HUD + 任务面板（T-32）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 中文化 HUD；替换英文 WASD/Guide/交互提示 |
+| **依赖** | UI-001 |
+| **验收** | 训练中 HUD 中文可读；任务/步骤中文 |
+| **测试状态** | Play 截图 |
+| **状态** | **Done** |
+| **报告** | `Reports/UI_HUD_Task_Panel_Report.md` |
+| **截图** | `Reports/ui-003/` |
 
 ### UI-002 — 模块/订单卡片（T-31）
 
