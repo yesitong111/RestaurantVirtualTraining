@@ -68,6 +68,8 @@
 | StoreTable_SquarePedestal | 3DAssets.dev | restaurant-kitchen-and-dining-table-square-2 | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `Assets/Art/Models/Store/Furniture/StoreTable_SquarePedestal.fbx` | 同目录 `.prefab` | Art：`Source_Downloads/StoreFurniture_2026-12-10/3DAssets_SquarePedestalTable/` | 待验收（未进整合场景） |
 | StoreStool_WoodCushion | Poly Haven + 项目 | painted_wooden_stool + 自制坐垫 | 2026-12-10 | FBX/Prefab | **CC0**（几何贴图）/项目修改 | 是 | 是 | 是 | 非必须（建议 PH） | `Assets/Art/Models/Store/Furniture/StoreStool_WoodCushion.fbx` | 同目录 `.prefab` | Art：`…/PolyHaven_PaintedWoodenStool/` + Blender 垫 | 待验收（未进整合场景） |
 | StoreBanquette_WoodModule | Poly Haven + 项目 | painted_wooden_bench 深木改色+垫 | 2026-12-10 | FBX/Prefab | **CC0** / 项目修改 | 是 | 是 | 是 | 非必须（建议 PH） | `Assets/Art/Models/Store/Furniture/StoreBanquette_WoodModule.fbx` | 同目录 `.prefab` | Art：`…/PolyHaven_PaintedWoodenBench/` | 待验收（模块拼接；非沙发） |
+| Store 环境材质包（墙地天花金属） | Poly Haven | rounded_square_tiled_wall / long_white_tiles / wood_plank_wall / ceiling_interior / floor_tiles_06·08 / metal_plate / kiara_interior | 2026-12-10 | JPG/HDR/Mat | **CC0** | 是 | 是 | 是 | 非必须（建议 PH） | `Assets/Art/Materials/Store/Environment/M_Store_*.mat`；贴图 `Assets/Art/Textures/Store/Environment/` | — | Art：`Source_Downloads/StoreEnvironment_2026-12-10/` + 既有 VisualRemaster PolyHaven | 待验收（未赋整合场景） |
+| StoreCeilingLamp_Modern | Poly Haven | modern_ceiling_lamp_01 | 2026-12-10 | FBX/Prefab | **CC0** | 是 | 是 | 是 | 非必须 | `Assets/Art/Models/Store/Lighting/StoreCeilingLamp_Modern.fbx` | 同目录 `.prefab`（含 PointLight） | Art：`…/PolyHaven_modern_ceiling_lamp_01/` | 待验收（未进整合场景） |
 
 > 新资产追加行；验收通过后将「状态」改为「已验收」并补全许可证列。  
 > 第三方许可证全文归档至 `ThirdPartyNotices/`。  

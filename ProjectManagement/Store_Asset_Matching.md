@@ -12,15 +12,19 @@
 | 木质/塑料砧板 | IMG-041/048 | `CuttingBoard_PolyHaven` | 中高 | 已接线（视觉任务） |
 | 汤勺 | IMG-031/025 | `BrothLadle_Grab3D` 等 | 中 | 已接线 |
 | 青菜 | IMG-016 | `Greens_BokChoy_Mint` | 中 | 已接线 |
-| 不锈钢材质 | 后厨 | Art `metal_plate` | 中 | STORE-004 候选 |
-| 客区地面 | VID-F002 | Art `floor_tiles_06/08` | 中 | STORE-004 候选 |
+| 不锈钢材质 | 后厨 | `M_Store_Metal_Plate` | 中高 | STORE-004；未赋场景 |
+| 客区地面 | VID-F002 | `M_Store_Floor_LightTiles` | 中高 | PH floor_tiles_08 |
+| 后厨地面 | IMG-016 | `M_Store_Floor_GreyTiles` | 中 | PH floor_tiles_06 |
+| 后厨白砖墙 | 后厨照 | `M_Store_Wall_WhiteTiles` | 中 | PH rounded_square_tiled_wall |
+| 深木墙裙 | VID-F005 | `M_Store_Wall_WoodPlank` | 中 | PH wood_plank_wall |
+| 天花 | 客区 | `M_Store_Ceiling_Interior` | 中 | PH ceiling_interior |
+| 天花灯 | 客区筒灯 | `StoreCeilingLamp_Modern` | 中 | 灯带仍缺 |
 
 ## 2. 仍缺（后续任务）
 
 | 缺口 | 任务 | 搜索方向 | 许可 |
 |------|------|----------|------|
-| 白瓷砖墙 / 深木墙裙 | STORE-004 | Poly Haven ceramic wall / wood planks | CC0 |
-| 天花+筒灯/灯带 | STORE-004 | recessed light CC0 或自制 | CC0/自制 |
+| 线性灯带 | 后 | 自制 Emission 条 | 项目 |
 | 背光菜单灯箱 | 后 | 自制+自发光 | 项目绘制 |
 | 四门冰柜 / 电磁炉岛 | 后 | commercial fridge / induction | CC0 |
 | 嵌入煮槽 | 后 | 自制或改 NoodleBoiler | 项目 |

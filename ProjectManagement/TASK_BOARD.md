@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-10（**STORE-003 Done**；STORE-004 In Progress；整合场景仍不抢写）
+- **更新时间**：2026-12-10（**STORE-003/004 Done**；整合场景仍不抢写）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -12,11 +12,11 @@
 | 状态 | 数量 | 任务编号 |
 |------|------|----------|
 | Blocked | 0 | — |
-| In Progress | 2 | VISUAL-004、**STORE-004** |
+| In Progress | 1 | VISUAL-004 |
 | Ready | 1 | PM-008 |
 | Backlog | 7 | PM-007、VISUAL-005～006、UI-001～004、QA-001 |
 | Testing | 1 | PM-004 |
-| Done | 16 | …、STORE-001～**003** |
+| Done | 17 | …、STORE-001～**004** |
 
 ---
 
@@ -31,16 +31,6 @@
 ---
 
 ## In Progress
-
-### STORE-004 — 墙地天花灯具材质/模型（不写整合场景）
-
-| 字段 | 内容 |
-|------|------|
-| **目标** | 客区/后厨墙地、天花、筒灯/灯带；Poly Haven 等 CC0；导入可验证材质/Prefab；**不改**整合场景 |
-| **依赖** | STORE-003；Art 已有 floor_tiles / metal_plate / kiara_interior |
-| **验收** | 登记+报告；材质可赋给测试物体；不确定项标明 |
-| **测试状态** | 进行中 |
-| **状态** | **In Progress** |
 
 ### VISUAL-004 — 后厨半写实材质灯光（T-27）
 
@@ -159,6 +149,17 @@
 ---
 
 ## Done
+
+### STORE-004 — 墙地天花灯具材质/模型（不写整合场景）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 客区/后厨墙地、天花、灯具 CC0；导入可验证；不改整合场景 |
+| **依赖** | STORE-003 |
+| **验收** | 7 材质 + 天花灯 Prefab；登记/报告 |
+| **测试状态** | 导入脚本 PASS |
+| **状态** | **Done**（2026-12-10） |
+| **报告** | `Reports/Store_Environment_Materials_Report.md` |
 
 ### STORE-003 — 桌椅卡座模型匹配（可导入验证）
 

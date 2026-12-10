@@ -9,5 +9,6 @@
 | `PolyHaven_WoodenSpoon_CC0.txt` | Art 归档参考（未作汤勺入库） | CC0 | 非必须 |
 | `3DAssets_SquarePedestalTable_CC0.txt` | StoreTable_SquarePedestal | CC0 1.0 | 非必须 |
 | `PolyHaven_StoreFurniture_CC0.txt` | StoreStool / StoreBanquette（及备选凳） | CC0 | 非必须（建议致谢 Poly Haven） |
+| `PolyHaven_StoreEnvironment_CC0.txt` | Store 墙地天花/金属/灯具材质与灯 Prefab | CC0 | 非必须（建议致谢 Poly Haven） |
 
 自制资产（BrothLadle、TomatoDiced、WoodEar、肉片、料包）为项目自有，无需第三方署名。

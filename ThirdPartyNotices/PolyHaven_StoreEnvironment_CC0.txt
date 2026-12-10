@@ -1,0 +1,19 @@
+Poly Haven assets used for STORE-004 store environment (materials / lighting):
+
+Textures:
+- rounded_square_tiled_wall — https://polyhaven.com/a/rounded_square_tiled_wall
+- long_white_tiles — https://polyhaven.com/a/long_white_tiles
+- wood_plank_wall — https://polyhaven.com/a/wood_plank_wall
+- ceiling_interior — https://polyhaven.com/a/ceiling_interior
+- oak_wood_planks — https://polyhaven.com/a/oak_wood_planks (Art download; not primary Unity mat)
+- floor_tiles_06 / floor_tiles_08 — previously downloaded (VisualRemaster)
+- metal_plate — previously downloaded
+- kiara_interior HDRI — previously downloaded
+
+Models:
+- modern_ceiling_lamp_01 — https://polyhaven.com/a/modern_ceiling_lamp_01
+- lightbulb_led — https://polyhaven.com/a/lightbulb_led (Art alternate)
+
+License: CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
+Commercial use / modification OK; attribution not required (appreciated).
+Date: 2026-12-10
