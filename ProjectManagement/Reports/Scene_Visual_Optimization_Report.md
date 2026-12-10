@@ -1,9 +1,9 @@
 # 场景视觉优化进度报告（T-45～T-51）
 
 - **日期**：2026-12-10
-- **分支**：`feature/full-workflow-development`
+- **分支**：`feature/full-workflow-development`（PR 禁止以 master 为 base）
 - **场景**：`Assets/Scenes/Integration/KitchenFullWorkflow_IntegrationPrototype.unity`
-- **视觉总判定**：**未 PASS**（硬标准：空盒壳/半透明 UI/须看运行画面）
+- **视觉总判定**：**未 PASS**（硬标准：空盒壳/灰盒设备/产品级门店感；须看运行画面）
 
 ---
 
@@ -12,11 +12,11 @@
 | 任务 | 状态 | 测试等级 | 说明 |
 |------|------|----------|------|
 | T-46 差距审计 | **Done** | B · FAIL（有意） | `Store_Visual_Gap_Audit_Report.md` + `T46_Baseline_Screenshots/` |
-| T-47 模型筛选 | **Done（筛选/入库）** | B | `Store_Model_Screening_Report.md`；Adopt FBX→`KitchenEquip_T47`；未整包 Starter |
-| T-48 空间比例 | **进行中** | — | 已加 `ScaleReference_Human`≈1.70；T47 设备已落位并做高度校准；开间仍为教学矩形盒 |
-| T-49 材质灯光 | **进行中** | — | 墙/木/天花/长砖 **Metallic 标量已改 0**；点光提亮；ARM 贴图仍可能偏亮，需继续 |
-| T-50 正式 UI | **文档 Done / 实装未达标** | — | `UI_Design_System.md`；运行 UI 仍半透明栈 |
-| T-51 验收 | **未开始** | — | 不得写视觉 PASS |
+| T-47 模型筛选 | **Done（筛选/入库）** | B | `Store_Model_Screening_Report.md`；Adopt FBX→`KitchenEquip_T47` |
+| T-48 空间比例 | **进行中** | B 抽测 | 入口玻璃门框/双扇门已落位；四联菜单灯箱+标语条；开间仍偏教学矩形盒 |
+| T-49 材质灯光 | **进行中** | B 抽测 | 墙 Metallic=0 保持；暖色灯带/柜台点光；灯箱 Unlit 纸面+Emission；玻璃透明仍偏灰盒 |
+| T-50 正式 UI | **实装一轮（未产品 PASS）** | B | `TrainingUiFormalSkinApplier`：纸色卡、赤陶主按钮、三模块卡、HUD 左下坞；运行截图见 `T50_T48_Screenshots/` |
+| T-51 验收 | **进行中（诚实 FAIL）** | A–B 清单 | 见下方验收表；**不得写视觉 PASS** |
 
 ---
 
@@ -25,9 +25,14 @@
 | 基线 | 路径 |
 |------|------|
 | Before | `Reports/T46_Baseline_Screenshots/` |
-| After（本轮） | `Reports/T47_After_Screenshots/` |
+| T47 After | `Reports/T47_After_Screenshots/` |
+| T50/T48 本轮 | `Reports/T50_T48_Screenshots/` |
 
-**After 诚实结论**：烟罩/煮面外观套件/冰柜等已入景，墙面高光略降；但灰盒壳、白块工位、半透明 HUD/菜单仍在，**未达产品级**。
+**本轮诚实结论**：
+
+- **UI**：主菜单/模块选择已从半透明深色栈改为不透明纸色+赤陶主 CTA；HUD TopBar α≈0.94、BottomBar 收为左下坞。仍可见厨房灰盒背景与白块设备 → **未达产品级 UI+场景一体感**。
+- **门/灯箱**：入口双扇玻璃门+门框+品牌条已入景；左墙四联灯箱+「现熬鸡汤…」标语+暖色条光已入景。玻璃透射与灯箱图形仍粗糙，对真店照片差距大 → **未 PASS**。
+- **壳层**：教学矩形开间、白块工位/柜台外观未清完。
 
 ---
 
@@ -36,24 +41,41 @@
 - 未改汤底/米线状态机脚本逻辑  
 - 未换 URP / 输入 / UI Toolkit  
 - 未删既有场景/脚本/功能 Prefab  
-- `_TempStationLabels` 已关闭  
-- 功能 `NoodleBoiler` / `BrothPot` 未替换（仅加外观套件）
+- `_TempStationLabels` 保持关闭  
+- 字体脏文件**未暂存**（PM-008）  
+- PR #14 已关闭（曾误以 master 为 base）；后续 PR base 必须为 `feature/full-workflow-development`
 
 ---
 
-## 自检轮次
+## T-51 验收清单（诚实）
 
-| 轮 | 内容 | 结果 |
-|----|------|------|
-| 1 | 材质 Metallic 标量 | 已改 |
-| 2 | T47 落位轴/高度 | 已校准一轮（冰柜等） |
-| 3 | 运行截图复查 | 仍 FAIL → 继续 T-48～50 |
+| 项 | 结果 |
+|----|------|
+| 主菜单不再半透明深色大栈 | **部分通过**（纸色卡+主 CTA；背景仍灰盒） |
+| 模块三卡可读、绑定仍在 | **通过**（按钮路径未断） |
+| HUD 不挡中央交互 | **部分通过**（底栏左坞；顶栏仍全宽） |
+| 入口可见门而非空洞 | **部分通过**（有门框/玻璃叶；观感灰盒） |
+| 柜台菜单灯箱可读 | **部分通过**（四联几何+标题；非真店灯箱品质） |
+| 相对真店照片产品级 | **FAIL** |
+| Console 无新增 Error（相对本轮） | **抽测**：历史 CC.Move 噪音仍在；本轮未引入编译错误 |
+
+**总判：视觉未 PASS。**
 
 ---
 
-## BLOCKED / 开放项
+## 编辑器工具（本轮）
 
-- 四门商用冰柜无完美 CC0 → 双门/Reach-in 折中  
-- 菜单灯箱/门玻璃/灯带未做  
-- UI 皮肤实装未完成  
-- 开间窄长化 vs 培训灰盒：需在不毁接线前提下渐进
+- `Assets/Editor/TrainingUiFormalSkinApplier.cs` — 菜单：`RestaurantVirtualTraining/UI/Apply Formal Skin (T-50)`
+- `Assets/Editor/StoreShellDoorLightboxApplier.cs` — 菜单：`RestaurantVirtualTraining/Store/Apply Door + Lightbox (T-48/49)`
+- UI 皮肤资源：`Assets/Art/UI/Skin/`、`Assets/Art/UI/Backgrounds/`
+- 壳层材质/贴图：`Assets/Art/Materials/StoreShell_T48/`、`Assets/Art/Textures/StoreShell_T48/`
+
+---
+
+## 下一步（不宣称 PASS）
+
+1. 灯箱换成可读菜单图（真店衍生物模糊底，非原片入库）  
+2. 玻璃门 URP Transparent + 反射探针  
+3. 白块工位用 T47 外观进一步遮罩  
+4. HUD 运行态与主菜单叠层自检  
+5. 再跑 Play 截图对照后才可讨论 T-51 PASS  
