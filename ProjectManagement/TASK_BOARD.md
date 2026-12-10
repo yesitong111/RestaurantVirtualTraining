@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-10（T-46/47 Done；T-50 UGUI 换肤实装一轮；T-48/49 门+灯箱入景；T-51 诚实 FAIL；**视觉总判未 PASS**；PR 禁止 base=master）
+- **更新时间**：2026-12-10（Unlock 尝试：≥1k 灯箱衍生物+室外景；**仍 BLOCKED**；T-51 FAIL；PR #15 base=feature）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -40,9 +40,9 @@
 | **子任务** | T-46 审计 → T-47 模型 → T-48 空间 → T-49 材质灯 → T-50 UI → T-51 验收 |
 | **依赖** | StoreReference / Bible / 布局分析；单一场景写入者 |
 | **验收** | 空盒/0.2 倍缩小/半透明方框 UI 均不算过；须看运行画面 |
-| **测试状态** | T-46 **B FAIL**；T-50/48/49 **B 抽测**；T-51 **诚实 FAIL（未 PASS）** |
-| **状态** | **In Progress** |
-| **报告** | `Reports/Scene_Visual_Optimization_Report.md`；截图 `Reports/T50_T48_Screenshots/` |
+| **测试状态** | T-46 **B FAIL**；T-50/48/49 **B×3 轮后 BLOCKED**；T-51 **诚实 FAIL（未 PASS）** |
+| **状态** | **In Progress / BLOCKED（视觉）** |
+| **报告** | `Reports/Scene_Visual_Optimization_Report.md`；截图 `Reports/T50_T48_Screenshots/Round{1,2,3}/` |
 
 ### VISUAL-004 — 后厨半写实材质灯光（T-27）
 
