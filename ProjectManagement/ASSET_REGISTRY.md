@@ -88,6 +88,9 @@
 | StoreCookware_Kit | FreeGameUI | restaurant-cookware | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `…/StoreCookware_Kit.fbx` | 同目录 `.prefab` | `…/FreeGameUI_restaurant_cookware/` | 待验收（陈列；不改 BrothPot） |
 | StoreMeatKit_Dressing | FreeGameUI | food-meat-kit | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `…/StoreMeatKit_Dressing.fbx` | 同目录 `.prefab` | `…/FreeGameUI_food_meat_kit/` | 草案（装饰；培训肉片仍用 MeatSlice_*） |
 | Store*_3DA（柜台/烟罩/冰柜/汤井/层架等） | 3DAssets.dev | restaurant-kitchen-and-dining 逐件 | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `…/KitchenEquip_T47/Store*_*3DA.fbx` | 同目录 `.prefab` | Art：`…/StoreQuality_2026-12-10/3DAssets_*`；**未下** Starter Scene | 待验收 |
+| UI Skin（White/Round8） | 项目程序生成 | T-50 FormalSkinApplier | 2026-12-10 | PNG Sprite | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/UI/Skin/` | — | — | 待验收（UGUI 切片） |
+| UI_KitchenBackdrop / UI_StoreDiningBackdrop | 项目运行截图 / StoreReference 缩略衍生物 | T-50 背景 | 2026-12-10 | PNG/JPG | 项目自有（**非**门店原片） | 是 | 是 | 否 | 否 | `Assets/Art/UI/Backgrounds/` | — | 缩略来自 Art `StoreReference/Thumbnails` | 待验收 |
+| StoreShell_T48 门/灯箱材质与 MenuCard 贴图 | 项目程序生成 | T-48/49 Applier | 2026-12-10 | Mat/PNG | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Materials/StoreShell_T48/`；`Assets/Art/Textures/StoreShell_T48/` | 场景 `StoreShell_T48` | — | 待验收（视觉未 PASS） |
 
 > 新资产追加行；验收通过后将「状态」改为「已验收」并补全许可证列。  
 > 第三方许可证全文归档至 `ThirdPartyNotices/`。  
