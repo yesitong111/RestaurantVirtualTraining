@@ -1,6 +1,6 @@
 # 门店视觉参考圣经（Store Reference Bible）
 
-- **任务**：STORE-001（2026-12-10）
+- **任务**：STORE-001 分析（2026-12-10）；**STORE-002 布局深化已完成**
 - **品牌门店**：蒙自源（门头可见）
 - **原片根目录（只读）**：`D:\ZHUOMIANdesktop\米线店`
 - **衍生物根目录（仓外 Art）**：`G:\RestaurantVirtualTraining_Art\StoreReference\`
@@ -51,7 +51,9 @@
 - 视频：`STORE-VID-001`；帧：`STORE-VID-001-F001` …
 - 联系表：`StoreReference/ContactSheets/ContactSheet_Images_p01.jpg` … `p04.jpg`；视频 `ContactSheet_STORE-VID-001_p01.jpg`
 - 详细外形/材质/尺寸估算：见 `G:\RestaurantVirtualTraining_Art\StoreReference\Analysis\Visual_Reference_Table.md`
-- 布局：`ProjectManagement/Store_Layout_Analysis.md`
+- 布局：`ProjectManagement/Store_Layout_Analysis.md`（含区码 Z-*、S1–S4、不确定 U1–U7）
+- 布局草图：`G:\RestaurantVirtualTraining_Art\StoreReference\Analysis\Layouts\`（FOH / BOH / FPS）
+- 布局报告：`ProjectManagement/Reports/Store_Layout_Plan_Report.md`
 - 资产匹配：`ProjectManagement/Store_Asset_Matching.md`
 - 流程：`ProjectManagement/Workflow_Analysis.md`
 
@@ -66,7 +68,7 @@
 | 汤底调配/配菜 | 电磁炉+GN 酱料架+红筐青菜（IMG-025/016） | 三种口味料包陈列方式未完整记录 |
 | 切配番茄等 | 砧板切辣椒/备料（IMG-048/041） | 番茄切配专台：**无法确认** |
 
-本阶段**不改整合场景**；后续 STORE-002 布局草图与视觉 PR 再接线。
+STORE-002 布局草图已出；**仍不改整合场景**。下一 STORE-003 桌椅卡座匹配；与视觉 PR 错开场景写权限后再接线。
 
 ---
 
