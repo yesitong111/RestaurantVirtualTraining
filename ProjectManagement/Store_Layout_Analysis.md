@@ -1,8 +1,9 @@
-# 门店布局分析（STORE-001 → STORE-002 深化）
+# 门店布局分析（STORE-001 → STORE-002 深化 → T-46 对照）
 
 > 依据：联系表 p1–p4、视频关键帧 F001–F005、重点缩略图、Art 俯视草图。  
-> **示意平面，不是施工实测图。** 尺寸均为目测。本阶段**不写整合场景**。  
-> 草图 PNG：`G:\RestaurantVirtualTraining_Art\StoreReference\Analysis\Layouts\`
+> **示意平面，不是施工实测图。** 尺寸均为目测。  
+> 草图 PNG：`G:\RestaurantVirtualTraining_Art\StoreReference\Analysis\Layouts\`  
+> **T-46（2026-12-10）**：已与整合场景 Play 运行画面对照；详见 `Reports/Store_Visual_Gap_Audit_Report.md`。布局目标仍以本文件区码为准；**当前场景尚未达到窄长真店形态**。
 
 | 草图 | 文件 |
 |------|------|
@@ -152,10 +153,27 @@ IMG-029 背景可见客区与门面玻璃 → 该岛在空间上**靠近前厅�
 
 - 对 Z-BOH-F、柜台后衔接带：可用半高 Trigger 提示「资料不足 / 待补拍」，**不要编造设备外观**。
 
-### 4.4 与现有整合场景
+### 4.4 与现有整合场景（T-46 实测更新）
 
 - 真店窄长快餐铺 ≠ 宽敞教学灰盒。  
-- **本任务不改**整合场景 Prefab/Hierarchy；待布局确认 + 与视觉 PR 错开写权限后再接线。
+- **当前整合场景** `KitchenFullWorkflow_IntegrationPrototype`：地板壳约 **7.44 × 4.84 m** 矩形盒；`StoreRestore_Root` 已挂 FOH 桌椅卡座与部分 BOH 设备，但壳层仍是 Cube 墙地天花。  
+- **运行画面问题（置信：高）**：门洞无门；墙/木/天花材质 Metallic=1；`_TempStationLabels` 大字挡视野；客区在部分机位几乎不可读。  
+- **缺** `ScaleReference_Human`（目标 1.70 m）。  
+- T-48 起由单一场景写入者按区码加密/校准；**不得**覆盖已验收 Prototype 场景充当整合。
+
+### 4.5 区码落位置信（相对真店）
+
+| 区码 | 场景现状（T-46） | 与影像匹配 | 置信 |
+|------|------------------|------------|------|
+| Z-FOH-B | 5 桌+凳+4 卡座模块已实例化 | 品类对，密度/可读性不足 | 中 |
+| Z-FOH-C | 无完整服务柜台/灯箱 | 未落地 | 高（缺） |
+| Z-BOH-G | 电磁炉柜+双头 hob+锅 | 有骨架，缺烟罩/层架 | 中 |
+| Z-BOH-E | 外观 boil vat + 功能锅炉 | 双轨；周边灰盒 | 中 |
+| Z-BOH-TOP | Prep+红蓝筐 | 偏空旷 | 中 |
+| Z-BOH-H | 双槽水池 | 有 | 中高 |
+| Z-BOH-I | 钢架+筐；无四门冰柜 | 半 | 中 |
+| Z-BOH-F | 保留 ChickenBrothMachine | 真店未坐实 | 低 |
+| Z-EXT | 仅门洞 | 未做 | 高（缺） |
 
 ---
 

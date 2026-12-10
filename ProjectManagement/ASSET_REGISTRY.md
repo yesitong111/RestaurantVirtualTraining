@@ -79,6 +79,15 @@
 | StoreSink_Double | 3DAssets.dev | restaurant-kitchen-and-dining-pot-wash-sink | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `…/StoreSink_Double.fbx` | 同目录 `.prefab` | `…/3DAssets_DoubleSink/` | 待验收 |
 | StoreCrate_Red / StoreCrate_Blue | Poly Haven | plastic_crate_01 / plastic_crate_02 | 2026-12-10 | FBX/Prefab | **CC0** | 是 | 是 | 是 | 非必须（建议 PH） | `…/StoreCrate_Red.fbx` 等 | 同目录 `.prefab` | `…/PolyHaven_plastic_crate_01|02/` | 待验收（IMG-016） |
 | StoreShelf_Steel | Poly Haven | steel_frame_shelves_01 | 2026-12-10 | FBX/Prefab | **CC0** | 是 | 是 | 是 | 非必须（建议 PH） | `…/StoreShelf_Steel.fbx` | 同目录 `.prefab` | `…/PolyHaven_steel_frame_shelves_01/` | 待验收 |
+| StoreExhaustHood_Commercial | FreeGameUI | restaurant-exhaust-hood | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `Assets/Art/Models/Store/KitchenEquip_T47/StoreExhaustHood_Commercial.fbx` | 同目录 `.prefab` | Art：`Source_Downloads/StoreQuality_2026-12-10/FreeGameUI_restaurant_exhaust_hood/` | 待验收（T-47 Adopt） |
+| StoreNoodleBoiler_VisualKit | FreeGameUI | restaurant-fryer-noodle-boiler | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `…/KitchenEquip_T47/StoreNoodleBoiler_VisualKit.fbx` | 同目录 `.prefab` | `…/FreeGameUI_restaurant_fryer_noodle_boiler/` | 待验收（**仅外观**；功能 NoodleBoiler 保留） |
+| StoreRamenEquip_Kit | FreeGameUI | restaurant-ramen-shop-equipment | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `…/StoreRamenEquip_Kit.fbx` | 同目录 `.prefab` | `…/FreeGameUI_restaurant_ramen_shop_equipment/` | 待验收 |
+| StoreReachInFridge | FreeGameUI | restaurant-reach-in-refrigerator-cooler | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `…/StoreReachInFridge.fbx` | 同目录 `.prefab` | `…/FreeGameUI_restaurant_reach_in_refrigerator_cooler/` | 待验收（四门折中） |
+| StoreWorktable_StainlessKit | FreeGameUI | restaurant-stainless-worktable | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `…/StoreWorktable_StainlessKit.fbx` | 同目录 `.prefab` | `…/FreeGameUI_restaurant_stainless_worktable/` | 待验收 |
+| StoreRefrigeratedPrepCounter | FreeGameUI | restaurant-refrigerated-prep-counter | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `…/StoreRefrigeratedPrepCounter.fbx` | 同目录 `.prefab` | `…/FreeGameUI_restaurant_refrigerated_prep_counter/` | 待验收 |
+| StoreCookware_Kit | FreeGameUI | restaurant-cookware | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `…/StoreCookware_Kit.fbx` | 同目录 `.prefab` | `…/FreeGameUI_restaurant_cookware/` | 待验收（陈列；不改 BrothPot） |
+| StoreMeatKit_Dressing | FreeGameUI | food-meat-kit | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `…/StoreMeatKit_Dressing.fbx` | 同目录 `.prefab` | `…/FreeGameUI_food_meat_kit/` | 草案（装饰；培训肉片仍用 MeatSlice_*） |
+| Store*_3DA（柜台/烟罩/冰柜/汤井/层架等） | 3DAssets.dev | restaurant-kitchen-and-dining 逐件 | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `…/KitchenEquip_T47/Store*_*3DA.fbx` | 同目录 `.prefab` | Art：`…/StoreQuality_2026-12-10/3DAssets_*`；**未下** Starter Scene | 待验收 |
 
 > 新资产追加行；验收通过后将「状态」改为「已验收」并补全许可证列。  
 > 第三方许可证全文归档至 `ThirdPartyNotices/`。  

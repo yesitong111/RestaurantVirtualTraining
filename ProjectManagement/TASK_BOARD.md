@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-10（**STORE-008/010 Done**；整合场景已写入门店还原）
+- **更新时间**：2026-12-10（T-46 Done；T-47 模型入库 Done；T-48/49 进行中；T-50 设计文档 Done/实装未达标；**视觉总判未 PASS**）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -12,11 +12,11 @@
 | 状态 | 数量 | 任务编号 |
 |------|------|----------|
 | Blocked | 0 | — |
-| In Progress | 1 | VISUAL-004 |
+| In Progress | 2 | **STORE-QUAL（T-45）**、VISUAL-004 |
 | Ready | 1 | PM-008 |
 | Backlog | 7 | PM-007、VISUAL-005～006、UI-001～004、QA-001 |
 | Testing | 1 | PM-004 |
-| Done | 21 | …、STORE-001～**006**、**008**、**010** |
+| Done | 22 | …、STORE-001～**006**、**008**、**010**、**T-46** |
 
 ---
 
@@ -32,6 +32,18 @@
 
 ## In Progress
 
+### STORE-QUAL — 门店质量全面优化（T-45）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 以真店影像为准，将空盒+乱摆+半透明 UI 提升为产品级视觉；以 Unity 运行画面验收 |
+| **子任务** | T-46 审计 → T-47 模型 → T-48 空间 → T-49 材质灯 → T-50 UI → T-51 验收 |
+| **依赖** | StoreReference / Bible / 布局分析；单一场景写入者 |
+| **验收** | 空盒/0.2 倍缩小/半透明方框 UI 均不算过；须看运行画面 |
+| **测试状态** | T-46 **B 级 FAIL（有意）**；后续阶段推进中 |
+| **状态** | **In Progress** |
+| **报告** | `Reports/Store_Visual_Gap_Audit_Report.md`；截图 `Reports/T46_Baseline_Screenshots/` |
+
 ### VISUAL-004 — 后厨半写实材质灯光（T-27）
 
 | 字段 | 内容 |
@@ -40,7 +52,7 @@
 | **依赖** | VISUAL-002；Art 已预下 Poly Haven metal_plate / floor_tiles / kiara_interior |
 | **验收** | 半写实观感；非卡通堆砌；对比截图 |
 | **测试状态** | 未开始 |
-| **状态** | **In Progress** |
+| **状态** | **In Progress**（与 T-45/T-49 对齐；场景写权限以 STORE-QUAL 单一写入者为准） |
 
 ---
 
