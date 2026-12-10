@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-10（T-50/48/49 三轮加压后 **BLOCKED**；T-51 诚实 FAIL；**视觉总判未 PASS**；PR 仅 cursor→feature）
+- **更新时间**：2026-12-10（Unlock 尝试：≥1k 灯箱衍生物+室外景；**仍 BLOCKED**；T-51 FAIL；PR #15 base=feature）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
