@@ -1,9 +1,10 @@
 # 场景视觉优化进度报告（T-45～T-51）
 
 - **日期**：2026-12-10
-- **分支**：`feature/full-workflow-development`（PR 禁止以 master 为 base）
+- **分支**：`cursor/store-visual-quality-24e6`（ahead of `feature/full-workflow-development`；PR base 必须为 feature）
 - **场景**：`Assets/Scenes/Integration/KitchenFullWorkflow_IntegrationPrototype.unity`
-- **视觉总判定**：**未 PASS**（硬标准：空盒壳/灰盒设备/产品级门店感；须看运行画面）
+- **视觉总判定**：**未 PASS**
+- **本轮状态**：**BLOCKED（3 轮加压后仍未产品级）**
 
 ---
 
@@ -11,71 +12,62 @@
 
 | 任务 | 状态 | 测试等级 | 说明 |
 |------|------|----------|------|
-| T-46 差距审计 | **Done** | B · FAIL（有意） | `Store_Visual_Gap_Audit_Report.md` + `T46_Baseline_Screenshots/` |
-| T-47 模型筛选 | **Done（筛选/入库）** | B | `Store_Model_Screening_Report.md`；Adopt FBX→`KitchenEquip_T47` |
-| T-48 空间比例 | **进行中** | B 抽测 | 入口玻璃门框/双扇门已落位；四联菜单灯箱+标语条；开间仍偏教学矩形盒 |
-| T-49 材质灯光 | **进行中** | B 抽测 | 墙 Metallic=0 保持；暖色灯带/柜台点光；灯箱 Unlit 纸面+Emission；玻璃透明仍偏灰盒 |
-| T-50 正式 UI | **实装一轮（未产品 PASS）** | B | `TrainingUiFormalSkinApplier`：纸色卡、赤陶主按钮、三模块卡、HUD 左下坞；运行截图见 `T50_T48_Screenshots/` |
-| T-51 验收 | **进行中（诚实 FAIL）** | A–B 清单 | 见下方验收表；**不得写视觉 PASS** |
+| T-46 差距审计 | **Done** | B · FAIL（有意） | 基线报告/截图保留 |
+| T-47 模型筛选 | **Done** | B | KitchenEquip_T47 入库 |
+| T-48 空间/壳层 | **BLOCKED** | B×3 轮 | 门洞有框有玻璃叶；开间仍教学盒；白块未清完 |
+| T-49 材质灯光 | **BLOCKED** | B×3 轮 | Metallic=0 保持；玻璃可透见室外；灯箱有图但非真店级 |
+| T-50 正式 UI | **部分** | B×3 轮 | 纸色/赤陶/模块卡对比度抬高；仍非产品级一体感 |
+| T-51 验收 | **诚实 FAIL** | A–B 清单 | **不得写视觉 PASS** |
 
 ---
 
-## 运行画面对照
+## 三轮 Play 自检
 
-| 基线 | 路径 |
-|------|------|
-| Before | `Reports/T46_Baseline_Screenshots/` |
-| T47 After | `Reports/T47_After_Screenshots/` |
-| T50/T48 本轮 | `Reports/T50_T48_Screenshots/` |
+| 轮 | 截图目录 | 结论 |
+|----|----------|------|
+| 1 | `Reports/T50_T48_Screenshots/Round1/` | UI 纸色可读；玻璃偏灰不透；灯箱被 Frame 挡住/朝向错 → 黑块 |
+| 2 | `Reports/T50_T48_Screenshots/Round2/` | 玻璃 Unlit 透明可透室外；灯箱 Quad 背面剔除 → 仍黑；UI 描边加强 |
+| 3 | `Reports/T50_T48_Screenshots/Round3/` | 深度修正后 **Cube 面板可见菜单参考图**；仍为整墙缩略重复图；右侧重曝白块/壳层灰盒仍在 |
 
-**本轮诚实结论**：
+**工具**：`Assets/Editor/StoreVisualPolishRoundApplier.cs`（Round 1–3）
 
-- **UI**：主菜单/模块选择已从半透明深色栈改为不透明纸色+赤陶主 CTA；HUD TopBar α≈0.94、BottomBar 收为左下坞。仍可见厨房灰盒背景与白块设备 → **未达产品级 UI+场景一体感**。
-- **门/灯箱**：入口双扇玻璃门+门框+品牌条已入景；左墙四联灯箱+「现熬鸡汤…」标语+暖色条光已入景。玻璃透射与灯箱图形仍粗糙，对真店照片差距大 → **未 PASS**。
-- **壳层**：教学矩形开间、白块工位/柜台外观未清完。
+---
+
+## BLOCKED 细节（为何 3 轮后仍不过）
+
+1. **灯箱真图不足**  
+   - 仅有 StoreReference **320×240** 缩略衍生物（IMG-010），无法裁出清晰四联菜品图。  
+   - 当前面板贴的是整墙缩略重复图 + 色条，**不是**真店灯箱产品照。  
+   - **解锁条件**：仓外提供 ≥1k 裁切衍生物（非原片入库）或人工设计四联菜单图。
+
+2. **玻璃透射未达产品级**  
+   - Round2/3 已可透过门扇看到室外天空/地面，但无反射探针联动、无门楣品牌精致感，室外仍空。  
+   - **解锁条件**：室外骑楼/人行道简易景 + ReflectionProbe 烘焙/实时。
+
+3. **白块/灰盒壳层**  
+   - 已隐藏错轴双门立柜 `BOH_I_FridgeDouble`、关闭 `ScaleReference_Human` 渲染；柜台 carcass 重着色。  
+   - 仍可见：右侧过曝白结构、部分不锈钢无贴图平面、教学矩形开间。  
+   - **解锁条件**：继续 T47 外观遮罩/替换；禁止再放大错轴 FBX。
+
+4. **UI 产品感**  
+   - 模块卡/订单卡对比度已抬；考核入口为主 CTA。  
+   - 与灰盒场景同屏时整体仍像原型。  
+   - **解锁条件**：场景先过线，或主菜单强制用高质量厨房背景图全屏底。
+
+5. **字体**  
+   - `TMP_MSYH_Dynamic` / LiberationSans Fallback **仍不暂存**（PM-008）。
 
 ---
 
 ## 保护核对
 
-- 未改汤底/米线状态机脚本逻辑  
+- 未改汤底/米线状态机  
 - 未换 URP / 输入 / UI Toolkit  
-- 未删既有场景/脚本/功能 Prefab  
-- `_TempStationLabels` 保持关闭  
-- 字体脏文件**未暂存**（PM-008）  
-- PR #14 已关闭（曾误以 master 为 base）；后续 PR base 必须为 `feature/full-workflow-development`
+- 未向 `master` 开 PR / 合并  
+- PR #14 保持关闭  
 
 ---
 
-## T-51 验收清单（诚实）
+## 测试等级
 
-| 项 | 结果 |
-|----|------|
-| 主菜单不再半透明深色大栈 | **部分通过**（纸色卡+主 CTA；背景仍灰盒） |
-| 模块三卡可读、绑定仍在 | **通过**（按钮路径未断） |
-| HUD 不挡中央交互 | **部分通过**（底栏左坞；顶栏仍全宽） |
-| 入口可见门而非空洞 | **部分通过**（有门框/玻璃叶；观感灰盒） |
-| 柜台菜单灯箱可读 | **部分通过**（四联几何+标题；非真店灯箱品质） |
-| 相对真店照片产品级 | **FAIL** |
-| Console 无新增 Error（相对本轮） | **抽测**：历史 CC.Move 噪音仍在；本轮未引入编译错误 |
-
-**总判：视觉未 PASS。**
-
----
-
-## 编辑器工具（本轮）
-
-- `Assets/Editor/TrainingUiFormalSkinApplier.cs` — 菜单：`RestaurantVirtualTraining/UI/Apply Formal Skin (T-50)`
-- `Assets/Editor/StoreShellDoorLightboxApplier.cs` — 菜单：`RestaurantVirtualTraining/Store/Apply Door + Lightbox (T-48/49)`
-- UI 皮肤资源：`Assets/Art/UI/Skin/`、`Assets/Art/UI/Backgrounds/`
-- 壳层材质/贴图：`Assets/Art/Materials/StoreShell_T48/`、`Assets/Art/Textures/StoreShell_T48/`
-
----
-
-## 下一步（不宣称 PASS）
-
-1. 灯箱换成可读菜单图（真店衍生物模糊底，非原片入库）  
-2. 玻璃门 URP Transparent + 反射探针  
-3. 白块工位用 T47 外观进一步遮罩  
-4. HUD 运行态与主菜单叠层自检  
-5. 再跑 Play 截图对照后才可讨论 T-51 PASS  
+**B 级 ×3 轮 Play 截图自检**；Console 本轮无新增编译失败。视觉验收 **FAIL / BLOCKED**。
