@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-10（**STORE-005/006 Done**；整合场景仍不抢写）
+- **更新时间**：2026-12-10（**STORE-008/010 Done**；整合场景已写入门店还原）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -16,7 +16,7 @@
 | Ready | 1 | PM-008 |
 | Backlog | 7 | PM-007、VISUAL-005～006、UI-001～004、QA-001 |
 | Testing | 1 | PM-004 |
-| Done | 19 | …、STORE-001～**006** |
+| Done | 21 | …、STORE-001～**006**、**008**、**010** |
 
 ---
 
@@ -149,6 +149,29 @@
 ---
 
 ## Done
+
+### STORE-010 — 门店还原对照验收（T-44）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 按 Reference/布局对照验收家具·材质·设备落位；标明通过/部分/豁免 |
+| **依赖** | STORE-008 |
+| **验收** | 对照表 + Play 截图抽检；不声称 1:1 开间 |
+| **测试状态** | 等级 B；清单完成 |
+| **状态** | **Done**（2026-12-10） |
+| **报告** | `Reports/Store_Acceptance_Checklist_Report.md` |
+
+### STORE-008 — 整合场景门店还原（单一场景写入）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 家具/环境材质/厨房设备按布局放入整合场景；通行·不穿模·工位可达；Play 截图 |
+| **依赖** | STORE-003～006；视觉 Agent idle |
+| **验收** | `StoreRestore_Root` 落位；CLEARANCE_OK；截图；中文报告 |
+| **测试状态** | 等级 B；Console Error=0 |
+| **状态** | **Done**（2026-12-10） |
+| **场景** | `Assets/Scenes/Integration/KitchenFullWorkflow_IntegrationPrototype.unity`（未建副本） |
+| **报告** | `Reports/Store_Scene_Restore_Report.md` |
 
 ### STORE-006 — 食材去金属化（青菜/番茄/木耳/肉）
 
