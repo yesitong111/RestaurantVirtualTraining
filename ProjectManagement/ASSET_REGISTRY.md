@@ -70,6 +70,15 @@
 | StoreBanquette_WoodModule | Poly Haven + 项目 | painted_wooden_bench 深木改色+垫 | 2026-12-10 | FBX/Prefab | **CC0** / 项目修改 | 是 | 是 | 是 | 非必须（建议 PH） | `Assets/Art/Models/Store/Furniture/StoreBanquette_WoodModule.fbx` | 同目录 `.prefab` | Art：`…/PolyHaven_PaintedWoodenBench/` | 待验收（模块拼接；非沙发） |
 | Store 环境材质包（墙地天花金属） | Poly Haven | rounded_square_tiled_wall / long_white_tiles / wood_plank_wall / ceiling_interior / floor_tiles_06·08 / metal_plate / kiara_interior | 2026-12-10 | JPG/HDR/Mat | **CC0** | 是 | 是 | 是 | 非必须（建议 PH） | `Assets/Art/Materials/Store/Environment/M_Store_*.mat`；贴图 `Assets/Art/Textures/Store/Environment/` | — | Art：`Source_Downloads/StoreEnvironment_2026-12-10/` + 既有 VisualRemaster PolyHaven | 待验收（未赋整合场景） |
 | StoreCeilingLamp_Modern | Poly Haven | modern_ceiling_lamp_01 | 2026-12-10 | FBX/Prefab | **CC0** | 是 | 是 | 是 | 非必须 | `Assets/Art/Models/Store/Lighting/StoreCeilingLamp_Modern.fbx` | 同目录 `.prefab`（含 PointLight） | Art：`…/PolyHaven_modern_ceiling_lamp_01/` | 待验收（未进整合场景） |
+| StoreInduction_DualHob | 项目自制 | Blender DIY 双头电磁炉台面 | 2026-12-10 | FBX/Prefab | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Store/KitchenEquip/StoreInduction_DualHob.fbx` | 同目录 `.prefab` | Art：`Blender_Project/StoreKitchenEquip_STORE005/` | 待验收（未进整合场景；对标 IMG-025/016） |
+| StoreInductionRange_Cabinet | 项目自制 | Blender DIY 电磁炉柜体 | 2026-12-10 | FBX/Prefab | 项目自有 | 是 | 是 | 否 | 否 | `…/StoreInductionRange_Cabinet.fbx` | 同目录 `.prefab` | 同上 | 待验收（未进整合场景） |
+| StoreBoilVat_CounterInsert | 项目自制 | Blender DIY 嵌入煮槽外观 | 2026-12-10 | FBX/Prefab | 项目自有 | 是 | 是 | 否 | 否 | `…/StoreBoilVat_CounterInsert.fbx` | 同目录 `.prefab` | 同上 | 待验收（外观；功能仍用 NoodleBoiler） |
+| StorePrepTable_Stainless | 项目自制 | Blender DIY 不锈钢工作台 | 2026-12-10 | FBX/Prefab | 项目自有 | 是 | 是 | 否 | 否 | `…/StorePrepTable_Stainless.fbx` | 同目录 `.prefab` | 同上 | 待验收（未进整合场景） |
+| StoreSaucepan | 3DAssets.dev | restaurant-kitchen-and-dining-saucepan | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `…/StoreSaucepan.fbx` | 同目录 `.prefab` | Art：`Source_Downloads/StoreKitchenEquip_2026-12-10/3DAssets_Saucepan/` | 待验收 |
+| StoreStockPot | 3DAssets.dev | restaurant-kitchen-and-dining-stock-pot | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `…/StoreStockPot.fbx` | 同目录 `.prefab` | `…/3DAssets_StockPot/` | 待验收（外观备选；功能 BrothPot） |
+| StoreSink_Double | 3DAssets.dev | restaurant-kitchen-and-dining-pot-wash-sink | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `…/StoreSink_Double.fbx` | 同目录 `.prefab` | `…/3DAssets_DoubleSink/` | 待验收 |
+| StoreCrate_Red / StoreCrate_Blue | Poly Haven | plastic_crate_01 / plastic_crate_02 | 2026-12-10 | FBX/Prefab | **CC0** | 是 | 是 | 是 | 非必须（建议 PH） | `…/StoreCrate_Red.fbx` 等 | 同目录 `.prefab` | `…/PolyHaven_plastic_crate_01|02/` | 待验收（IMG-016） |
+| StoreShelf_Steel | Poly Haven | steel_frame_shelves_01 | 2026-12-10 | FBX/Prefab | **CC0** | 是 | 是 | 是 | 非必须（建议 PH） | `…/StoreShelf_Steel.fbx` | 同目录 `.prefab` | `…/PolyHaven_steel_frame_shelves_01/` | 待验收 |
 
 > 新资产追加行；验收通过后将「状态」改为「已验收」并补全许可证列。  
 > 第三方许可证全文归档至 `ThirdPartyNotices/`。  

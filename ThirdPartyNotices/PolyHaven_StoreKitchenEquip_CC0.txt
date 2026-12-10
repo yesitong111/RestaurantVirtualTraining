@@ -1,0 +1,11 @@
+Poly Haven models used for STORE-005 kitchen equipment:
+
+- plastic_crate_01 (StoreCrate_Red) — https://polyhaven.com/a/plastic_crate_01
+  Author: PierreB3D
+- plastic_crate_02 (StoreCrate_Blue) — https://polyhaven.com/a/plastic_crate_02
+- steel_frame_shelves_01 (StoreShelf_Steel) — https://polyhaven.com/a/steel_frame_shelves_01
+
+License: CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
+Attribution suggested but not required.
+Art source: G:\RestaurantVirtualTraining_Art\Source_Downloads\StoreKitchenEquip_2026-12-10\
+Unity: Assets/Art/Models/Store/KitchenEquip/

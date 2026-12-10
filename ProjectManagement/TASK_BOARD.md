@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-10（**STORE-003/004 Done**；整合场景仍不抢写）
+- **更新时间**：2026-12-10（**STORE-005 Done**；STORE-006 接续；整合场景仍不抢写）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -12,11 +12,11 @@
 | 状态 | 数量 | 任务编号 |
 |------|------|----------|
 | Blocked | 0 | — |
-| In Progress | 1 | VISUAL-004 |
+| In Progress | 2 | VISUAL-004、STORE-006 |
 | Ready | 1 | PM-008 |
 | Backlog | 7 | PM-007、VISUAL-005～006、UI-001～004、QA-001 |
 | Testing | 1 | PM-004 |
-| Done | 17 | …、STORE-001～**004** |
+| Done | 18 | …、STORE-001～**005** |
 
 ---
 
@@ -31,6 +31,16 @@
 ---
 
 ## In Progress
+
+### STORE-006 — 食材去金属化（青菜/番茄/木耳/肉）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 调低青菜/番茄/木耳/肉材质金属度；木耳保持薄片卷曲（≠蘑菇）；不抢写整合场景 |
+| **依赖** | STORE-005；既有 Ingredients Prefab |
+| **验收** | `_Metallic≈0`、有机粗糙度；木耳拓扑非蘑菇；登记/报告 |
+| **测试状态** | 进行中 |
+| **状态** | **In Progress** |
 
 ### VISUAL-004 — 后厨半写实材质灯光（T-27）
 
@@ -149,6 +159,18 @@
 ---
 
 ## Done
+
+### STORE-005 — 后厨主设备匹配（不写整合场景）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 按 Reference 匹配双头电磁炉/煮槽/工作台/汤锅等；许可→Art→Blender→Unity Prefab；复用已合格模型 |
+| **依赖** | STORE-004 |
+| **验收** | 10 Prefab+Collider；复用表；登记/匹配表/报告；未进整合场景 |
+| **测试状态** | `STORE005_IMPORT_OK` |
+| **状态** | **Done**（2026-12-10） |
+| **报告** | `Reports/Store_KitchenEquip_Match_Report.md` |
+| **Prefab** | `Assets/Art/Models/Store/KitchenEquip/` |
 
 ### STORE-004 — 墙地天花灯具材质/模型（不写整合场景）
 

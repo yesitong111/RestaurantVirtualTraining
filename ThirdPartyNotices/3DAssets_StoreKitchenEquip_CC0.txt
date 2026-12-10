@@ -1,0 +1,12 @@
+3DAssets.dev — Restaurant Kitchen and Dining assets used for STORE-005:
+
+- Saucepan: https://3dassets.dev/assets/restaurant-kitchen-and-dining-saucepan-430f0419
+  MD5 1ecbaad8441a55867e1e828c05254e58
+- Stock Pot: https://3dassets.dev/assets/restaurant-kitchen-and-dining-stock-pot-9a07e843
+  MD5 da494b2695e9c1ac89984e53eab23d6e
+- Pot Wash Sink (double): https://3dassets.dev/assets/restaurant-kitchen-and-dining-pot-wash-sink-cb0f2815
+  MD5 6986e98bd371ff579e0a739e5127e81f
+
+License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+Art source: G:\RestaurantVirtualTraining_Art\Source_Downloads\StoreKitchenEquip_2026-12-10\
+Unity Prefabs: Assets/Art/Models/Store/KitchenEquip/StoreSaucepan, StoreStockPot, StoreSink_Double
