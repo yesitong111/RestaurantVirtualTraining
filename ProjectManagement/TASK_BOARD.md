@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-10（VISUAL-003 砧板/容器/汤勺闭环 → 推进 VISUAL-004）
+- **更新时间**：2026-12-10（**STORE-001 Done**；视觉整合场景仍待命，不抢写）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -13,10 +13,10 @@
 |------|------|----------|
 | Blocked | 0 | — |
 | In Progress | 1 | VISUAL-004 |
-| Ready | 1 | PM-008 |
+| Ready | 2 | PM-008、**STORE-002** |
 | Backlog | 7 | PM-007、VISUAL-005～006、UI-001～004、QA-001 |
 | Testing | 1 | PM-004 |
-| Done | 13 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～**003** |
+| Done | 14 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～**003**、**STORE-001** |
 
 ---
 
@@ -51,6 +51,16 @@
 ---
 
 ## Ready
+
+### STORE-002 — 门店布局草图与资产缺口清单（不写整合场景）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 基于 STORE-001 Reference ID 产出客区/柜台/后厨布局草图与 CC0 优先下载清单；**不改**整合场景 |
+| **依赖** | STORE-001 Done；与视觉 PR 场景写权限错开 |
+| **验收** | 草图标注 Reference ID；缺口表含许可栏；无原片入库 |
+| **测试状态** | 未开始 |
+| **状态** | **Ready** |
 
 ### PM-008 — 字体两文件独立提交（待用户确认）
 
@@ -149,6 +159,18 @@
 ---
 
 ## Done
+
+### STORE-001 — 本地真实门店照片/视频分析
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 只读盘点 `D:\ZHUOMIANdesktop\米线店`；Art `StoreReference` 衍生物；仓内圣经/布局/匹配/流程文档 |
+| **依赖** | 原片本地可读；Worker 本机 |
+| **验收** | 索引+联系表+分类 A–N+视觉参考表+四件套文档+登记/任务板+报告；无原片进 Git |
+| **测试状态** | 资料盘点完成（未改场景） |
+| **状态** | **Done**（2026-12-10） |
+| **报告** | `Reports/Store_Reference_Analysis_Report.md` |
+| **圣经** | `Store_Reference_Bible.md` |
 
 ### VISUAL-003 — 厨具与容器（T-26）
 
