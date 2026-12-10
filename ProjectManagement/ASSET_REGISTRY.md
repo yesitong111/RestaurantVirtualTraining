@@ -65,6 +65,9 @@
 | BrothLadle_Grab3D | Grab3D | grab3d.com/models/food/ladle | 2026-12-10 | FBX/Prefab/PNG | CC0 | 是 | 是 | 是 | 非必须 | `Assets/Art/Models/Food/Props/BrothLadle_Grab3D.fbx` | `.../BrothLadle_Grab3D.prefab` | Art：`.../Grab3D_Ladle/` | 待验收（已接线） |
 | 蒙自源门店实拍原片 | 门店实拍（经微信导出） | 本地 `D:\ZHUOMIANdesktop\米线店` | 2026-12-10 | JPG×52 + MP4×1 | **私有实拍；禁止入库 GitHub / 禁止进 Unity Assets** | 否（未授权分发） | — | **否** | — | 仅本地原片路径；衍生物见下行 | — | — | **暂不入库**（只读参考） |
 | StoreReference 衍生物 | 项目整理 | STORE-001 本地生成 | 2026-12-10 | JPG 缩略图/联系表/关键帧 + CSV/JSON/MD | 项目自有（不含原片像素授权外传） | 是（文档与索引） | 是 | 否（私有工程） | 否 | `G:\RestaurantVirtualTraining_Art\StoreReference\` | — | 见 `Index/Reference_Index.json` | **仓外 Art**；仓内仅文档引用 |
+| StoreTable_SquarePedestal | 3DAssets.dev | restaurant-kitchen-and-dining-table-square-2 | 2026-12-10 | FBX/Prefab/GLB | **CC0 1.0** | 是 | 是 | 是 | 非必须 | `Assets/Art/Models/Store/Furniture/StoreTable_SquarePedestal.fbx` | 同目录 `.prefab` | Art：`Source_Downloads/StoreFurniture_2026-12-10/3DAssets_SquarePedestalTable/` | 待验收（未进整合场景） |
+| StoreStool_WoodCushion | Poly Haven + 项目 | painted_wooden_stool + 自制坐垫 | 2026-12-10 | FBX/Prefab | **CC0**（几何贴图）/项目修改 | 是 | 是 | 是 | 非必须（建议 PH） | `Assets/Art/Models/Store/Furniture/StoreStool_WoodCushion.fbx` | 同目录 `.prefab` | Art：`…/PolyHaven_PaintedWoodenStool/` + Blender 垫 | 待验收（未进整合场景） |
+| StoreBanquette_WoodModule | Poly Haven + 项目 | painted_wooden_bench 深木改色+垫 | 2026-12-10 | FBX/Prefab | **CC0** / 项目修改 | 是 | 是 | 是 | 非必须（建议 PH） | `Assets/Art/Models/Store/Furniture/StoreBanquette_WoodModule.fbx` | 同目录 `.prefab` | Art：`…/PolyHaven_PaintedWoodenBench/` | 待验收（模块拼接；非沙发） |
 
 > 新资产追加行；验收通过后将「状态」改为「已验收」并补全许可证列。  
 > 第三方许可证全文归档至 `ThirdPartyNotices/`。  

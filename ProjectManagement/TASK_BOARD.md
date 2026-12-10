@@ -1,6 +1,6 @@
 # 任务板（TASK_BOARD）
 
-- **更新时间**：2026-12-10（**STORE-002 Done**；STORE-003 Ready；整合场景仍不抢写）
+- **更新时间**：2026-12-10（**STORE-003 Done**；STORE-004 In Progress；整合场景仍不抢写）
 - **约定**：每任务含编号、目标、依赖、验收、测试状态；状态栏：Backlog / Ready / In Progress / Testing / Blocked / Done。
 - **关联**：`PROJECT_ROADMAP.md`、`Reports/Git_Preflight_Report.md`、`docs/git-baseline-decisions.md`（用户已确认）
 - **当前分支**：`feature/full-workflow-development`（禁止推/合 `origin/master`，未经另批）
@@ -12,11 +12,11 @@
 | 状态 | 数量 | 任务编号 |
 |------|------|----------|
 | Blocked | 0 | — |
-| In Progress | 1 | VISUAL-004 |
-| Ready | 2 | PM-008、**STORE-003** |
+| In Progress | 2 | VISUAL-004、**STORE-004** |
+| Ready | 1 | PM-008 |
 | Backlog | 7 | PM-007、VISUAL-005～006、UI-001～004、QA-001 |
 | Testing | 1 | PM-004 |
-| Done | 15 | PM-000～003、PM-005～006、PM-009～012、VISUAL-001～**003**、STORE-001、**STORE-002** |
+| Done | 16 | …、STORE-001～**003** |
 
 ---
 
@@ -31,6 +31,16 @@
 ---
 
 ## In Progress
+
+### STORE-004 — 墙地天花灯具材质/模型（不写整合场景）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 客区/后厨墙地、天花、筒灯/灯带；Poly Haven 等 CC0；导入可验证材质/Prefab；**不改**整合场景 |
+| **依赖** | STORE-003；Art 已有 floor_tiles / metal_plate / kiara_interior |
+| **验收** | 登记+报告；材质可赋给测试物体；不确定项标明 |
+| **测试状态** | 进行中 |
+| **状态** | **In Progress** |
 
 ### VISUAL-004 — 后厨半写实材质灯光（T-27）
 
@@ -51,16 +61,6 @@
 ---
 
 ## Ready
-
-### STORE-003 — 桌椅卡座模型匹配搜索（布局确认前可不写场景）
-
-| 字段 | 内容 |
-|------|------|
-| **目标** | 按 IMG-001–009 / 布局草图匹配方桌、方凳、靠墙卡座（**非布艺沙发**）；CC0 优先；登记候选；布局确认前可不进整合场景 |
-| **依赖** | STORE-002 Done |
-| **验收** | 候选表含来源/许可/与 Reference 差异；不明许可不入库 |
-| **测试状态** | 未开始 |
-| **状态** | **Ready** |
 
 ### PM-008 — 字体两文件独立提交（待用户确认）
 
@@ -159,6 +159,18 @@
 ---
 
 ## Done
+
+### STORE-003 — 桌椅卡座模型匹配（可导入验证）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | 方桌/方凳/靠墙卡座 CC0 匹配；Art→Blender→Unity Prefab；可不进整合场景 |
+| **依赖** | STORE-002 |
+| **验收** | 三 Prefab+Collider；许可登记；报告 |
+| **测试状态** | 导入脚本 PASS；未进整合场景 |
+| **状态** | **Done**（2026-12-10） |
+| **报告** | `Reports/Store_Furniture_Match_Report.md` |
+| **Prefab** | `Assets/Art/Models/Store/Furniture/` |
 
 ### STORE-002 — 前厅/后厨俯视布局与第一人称通行方案
 

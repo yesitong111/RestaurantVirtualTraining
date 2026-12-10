@@ -1,0 +1,7 @@
+3DAssets.dev — Two-cover square table (Restaurant Kitchen and Dining Room)
+URL: https://3dassets.dev/assets/restaurant-kitchen-and-dining-table-square-2-d123862b
+License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+Commercial use: Yes. Modification: Yes. Attribution: Not required.
+Used as: Assets/Art/Models/Store/Furniture/StoreTable_SquarePedestal.*
+Art source: G:\RestaurantVirtualTraining_Art\Source_Downloads\StoreFurniture_2026-12-10\3DAssets_SquarePedestalTable\
+Date: 2026-12-10

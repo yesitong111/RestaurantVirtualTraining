@@ -1,0 +1,15 @@
+Poly Haven models used for STORE-003 store furniture (with project modifications):
+
+1) Painted Wooden Stool — https://polyhaven.com/a/painted_wooden_stool
+   Used as base for StoreStool_WoodCushion (added dark cushion in Blender 5.2.5).
+
+2) Painted Wooden Bench — https://polyhaven.com/a/painted_wooden_bench
+   Used as base for StoreBanquette_WoodModule (recolored + cushion; modular banquette, NOT fabric sofa).
+
+3) Wooden Stool 01 — https://polyhaven.com/a/wooden_stool_01
+   Downloaded as alternate; not primary Prefab.
+
+License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+Commercial use: Yes. Modification: Yes. Attribution: Not required (appreciated).
+Art source: G:\RestaurantVirtualTraining_Art\Source_Downloads\StoreFurniture_2026-12-10\
+Date: 2026-12-10
