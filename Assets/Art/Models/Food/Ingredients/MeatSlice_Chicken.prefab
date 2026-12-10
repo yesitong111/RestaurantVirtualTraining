@@ -80,6 +80,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 1e2d3d8e223a926478f08d474c8b41ba, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e85116da9bcd0b34bb30463d76060e28, type: 2}
     - target: {fileID: 919132149155446097, guid: 1e2d3d8e223a926478f08d474c8b41ba, type: 3}
       propertyPath: m_Name
       value: MeatSlice_Chicken_Model

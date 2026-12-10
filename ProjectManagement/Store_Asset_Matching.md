@@ -1,4 +1,4 @@
-# 门店资产匹配（STORE-001 → STORE-005）
+# 门店资产匹配（STORE-001 → STORE-006）
 
 > 对照真店 Reference ID 与工程内资产。许可证不清不入库。灰盒/纯色方块不算视觉完成。
 
@@ -11,7 +11,10 @@
 | 靠墙卡座 | IMG-007–009 | `…/StoreBanquette_WoodModule.prefab` | 中 | PH 木凳模块拼接；**非布艺沙发** |
 | 木质/塑料砧板 | IMG-041/048 | `CuttingBoard_PolyHaven` | 中高 | 已接线（视觉任务） |
 | 汤勺 | IMG-031/025 | `BrothLadle_Grab3D` 等 | 中 | 已接线 |
-| 青菜 | IMG-016 | `Greens_BokChoy_Mint` | 中 | 已接线；STORE-006 去金属化 |
+| 青菜 | IMG-016 | `Greens_BokChoy_Mint` | 中高 | 已接线；STORE-006 去金属化（Metallic=0） |
+| 番茄 | IMG-016/切配 | `TomatoWhole_Grab3D` / `TomatoDiced` | 中高 | STORE-006 去金属化 |
+| 木耳 | 配菜 | `WoodEar` | 中高 | 薄片卷曲；**≠蘑菇**；STORE-006 |
+| 肉片 | 选肉 | `MeatSlice_*` | 中 | STORE-006 降光滑度 |
 | 不锈钢材质 | 后厨 | `M_Store_Metal_Plate` | 中高 | STORE-004；未赋场景 |
 | 客区地面 | VID-F002 | `M_Store_Floor_LightTiles` | 中高 | PH floor_tiles_08 |
 | 后厨地面 | IMG-016 | `M_Store_Floor_GreyTiles` | 中 | PH floor_tiles_06 |
@@ -38,8 +41,7 @@
 | 线性灯带 | 后 | 自制 Emission 条 | 项目 |
 | 背光菜单灯箱 | 后 | 自制+自发光 | 项目绘制 |
 | 四门冰柜 | 后 | commercial fridge | CC0 |
-| 食材金属高光 | STORE-006 | 青菜/番茄/木耳/肉去金属化 | 已有资产调参 |
-| 木耳≠蘑菇验收 | STORE-006 | 确认 WoodEar 薄片卷曲拓扑 | 项目 |
+| （食材去金属化 / 木耳≠蘑菇） | **STORE-006 Done** | 见 `Reports/Store_Ingredient_Demetal_Report.md` | — |
 
 ## 3. Art 源清单
 
