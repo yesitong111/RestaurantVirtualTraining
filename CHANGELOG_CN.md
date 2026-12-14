@@ -1,5 +1,13 @@
 # 更新日志（中文）
 
+## 2026-12-14 — 空间重制阶段 A+B 第 1 轮（结构未全 PASS）
+
+- **阶段 A**：锁定培训设备；`Protected_Equipment_Anchors.md` + JSON 快照；`Store_Layout_Remaster_Plan.md`（室内 EST 6.0×7.2，深>宽）
+- **阶段 B**：新建 `StoreShell_Unique_V03`（扩右墙包住鸡汤）；隐藏 V02；关闭 KE Collider（去双壳）；开放厨左实柜+右厚玻璃；右墙卡座+桌
+- 锁定设备 fingerprint：**ALL_UNCHANGED_OK**；**未**跑 StoreP4AcceptanceApplier；**未**改状态机
+- 验证：`Reports/Spatial_Layout_Validation.md` — 硬门槛 **未全过**（穿模/FX 伪影等）；**不得写结构 PASS**；停在修空间（1/3）
+- store：`docs/` 锚点与方案；`media/spatial-remaster/` Game View ×7
+
 ## 2026-12-14 — P4 视觉验收（产品视觉诚实 FAIL）
 
 - Skybox 保留 Default；Ambient Trilight；ReflectionProbe Kitchen/Entrance/FOH + RenderProbe
