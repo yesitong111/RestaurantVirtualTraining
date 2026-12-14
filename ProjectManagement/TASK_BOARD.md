@@ -40,9 +40,9 @@
 | **子任务** | T-46 审计 → T-47 模型 → T-48 空间 → T-49 材质灯 → T-50 UI → T-51 验收 |
 | **依赖** | StoreReference / Bible / 布局分析；单一场景写入者 |
 | **验收** | 空盒/0.2 倍缩小/半透明方框 UI 均不算过；须看运行画面 |
-| **测试状态** | T-46 Done；**P0 结构 B PASS**（Unique_V02）；T-49/50 仍跟进；T-51 **诚实 FAIL（产品未 PASS）** |
-| **状态** | **In Progress**（P0 结构过门 → 进入 P1 可读性） |
-| **报告** | `Reports/P0_Shell_Remaster_20261214/P0_Shell_Remaster_Report.md`；`Reports/Scene_Visual_Optimization_Report.md` |
+| **测试状态** | P0 结构 **B PASS**；**P1 可读性改善、产品视觉诚实 FAIL**；T-49/50→P2/P3；T-51 **未 PASS** |
+| **状态** | **In Progress**（P1 过可读性改善门 → 进入 P2 材质） |
+| **报告** | `Reports/P0_Shell_Remaster_20261214/`；`Reports/P1_Readability_20261214/`；`Reports/Scene_Visual_Optimization_Report.md` |
 
 ### VISUAL-004 — 后厨半写实材质灯光（T-27）
 

@@ -1,5 +1,15 @@
 # 更新日志（中文）
 
+## 2026-12-14 — P1 可读性（产品视觉仍未 PASS）
+
+- 口号 TMP：取消非均匀拉伸，去掉 Emission 拖影
+- 天花灯贴顶（y≈2.98）；暖光带降强
+- 门口 `ArcadeGeometry_P1` 柱+雨棚+门斗；室外 Backdrop 后推
+- `StoreServiceCounter` 可视抬地；烟罩/层架重定位；灯箱标题复位
+- 工具：`StoreP1ReadabilityApplier.cs`
+- 截图：`ProjectManagement/Reports/P1_Readability_20261214/Screenshots/`
+- **产品视觉诚实判定：FAIL / 未 PASS**（可读性改善，未达产品门禁）
+
 ## 2026-12-14 — P0 / V0.2.0 唯一外壳与窄长开间
 
 - **场景**：`KitchenFullWorkflow_IntegrationPrototype` 落地 `StoreShell_Unique_V02`
