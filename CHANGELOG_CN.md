@@ -1,5 +1,11 @@
 # 更新日志（中文）
 
+## 2026-12-14 — 外壳 shell2（针对 01/02/03/06 · 观感仍 FAIL 停止）
+
+- 仅外壳：卡座布/皮革感与桌面暖木分离；门外沥青/人行/对面墙（禁钢板街景）；灯罩网格降天花爆斑；玻璃片 a≈0.22+中档；右墙白砖
+- 工具：`StoreShellYeRemasterShell2Applier`；指纹 `ProtectedEquipment_PostShell2_Verify.txt` → **ALL_UNCHANGED_OK**
+- 截图：store `media/spatial-remaster/*_shell2.png`；验证仍 **FAIL（灰盒）**；**不得写结构 PASS**；未进阶段 C / 未改 UI/状态机
+
 ## 2026-12-14 — 外壳网格/材质重做（Ye 批准 · 观感仍 FAIL）
 
 - 仅外壳：分段木墙、柜体分格、启用透明玻璃、无实拍天花+梁、镂空门框与门外几何、卡座桌重网格
