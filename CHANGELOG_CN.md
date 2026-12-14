@@ -1,5 +1,11 @@
 # 更新日志（中文）
 
+## 2026-12-14 — 外壳网格/材质重做（Ye 批准 · 观感仍 FAIL）
+
+- 仅外壳：分段木墙、柜体分格、启用透明玻璃、无实拍天花+梁、镂空门框与门外几何、卡座桌重网格
+- 复用 `M_Store_*` / `M_Store_Metal_Plate` / `Mat_DoorGlass`；锁定设备指纹 `ALL_UNCHANGED_OK`
+- 验证与截图：`*_shell.png`；**不写结构 PASS**；未进阶段 C
+
 ## 2026-12-14 — 空间重制阶段 B 第 2–3 轮（终局 FAIL）
 
 - R2：隐藏冲突壳/拉伸标语/FX renderer；关 KE 实拍天花；玻璃 MR 关闭防雾；重建柜台；室外平色；指纹 `ALL_UNCHANGED_OK`
