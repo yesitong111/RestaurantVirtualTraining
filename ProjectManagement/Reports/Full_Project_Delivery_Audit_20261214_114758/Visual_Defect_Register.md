@@ -13,7 +13,7 @@
 | VD-09 | P1 | 功能锅炉与外观煮槽双轨，视觉密度乱 | 双轨资产 | NoodleBoiler + StoreBoilVat | P1 |
 | VD-10 | P1 | 天花灯具相对屋顶浮空观感（俯视） | 层级/壳外置灯 | `01_edit_scene_overview.png` | P1 |
 | VD-11 | P1 | 不锈钢厨具无 BaseMap，塑料金属感 | 材质链路 | `M_Boiler_Stainless` 等 | P1 |
-| VD-12 | P2 | FX_Bubbles/FX_Steam NULL 材质 | Missing | `_diag_scene_summary` MISSING_MAT | P2 |
+| VD-12 | P2 | ~~FX_Bubbles/FX_Steam NULL~~ → **已赋 `M_HotWater_Particle`（场景+Prefab）** | Missing→已修 | `P2_Materials_FX_Report.md` | **P2 PASS** |
 | VD-13 | P2 | TEMP 芳香料/整鸡 Blockout 色块（部分 inactive） | 占位资产 | ChickenBrothMachine / GateSkeleton | P2 |
 | VD-14 | P2 | `_TempStationLabels` 仍在层级（当前 inactive） | 调试残留 | 根 GO active=False | P2 |
 | VD-15 | P2 | 玩家眼高 ≈1.54 m（CC height 1.8）；缺显式 1.70 人体尺 | 比例 | PlayerCamera worldY=1.540 | P2 |

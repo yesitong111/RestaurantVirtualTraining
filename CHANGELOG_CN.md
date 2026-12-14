@@ -1,5 +1,13 @@
 # 更新日志（中文）
 
+## 2026-12-14 — P2 材质与 FX（VD-12 PASS；产品视觉未 PASS）
+
+- 修复 `FX_Bubbles`/`FX_Steam` NULL → `M_HotWater_Particle`（场景+Prefab）
+- 不锈钢补 `metal_plate` BaseMap 并调 Metallic/Smoothness/tiling
+- Unique 地砖/天花独立 mat；右墙长白砖；玻璃略清；水面色微调
+- 工具：`StoreP2MaterialsFxApplier.cs`
+- **产品视觉诚实判定：FAIL / 未 PASS**；VD-12 **PASS**
+
 ## 2026-12-14 — P1 可读性（产品视觉仍未 PASS）
 
 - 口号 TMP：取消非均匀拉伸，去掉 Emission 拖影

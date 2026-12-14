@@ -93,6 +93,8 @@
 | StoreShell_T48 门/灯箱材质与 MenuCard 贴图 | 项目程序生成 | T-48/49 Applier | 2026-12-10 | Mat/PNG | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Materials/StoreShell_T48/`；`Assets/Art/Textures/StoreShell_T48/` | 场景 `StoreShell_T48` | — | 待验收（视觉未 PASS） |
 | LightboxDish_0..3（≥1k 衍生物） | 本地原片裁切放大 | Art 脚本 `gen_lightbox_1k_derivatives.py` | 2026-12-10 | PNG 1024×1280 | 项目衍生物（**非原片**） | 是 | 是 | 否 | 否 | `Assets/Art/Textures/StoreShell_T48/Lightbox1k/` | 灯箱 Panel | Art：`StoreReference/Derivatives_Lightbox_1k/` | 待验收；原片禁入库 |
 | Outdoor_*_F00x（≥1k 衍生物） | StoreReference 视频关键帧 | 同上脚本 | 2026-12-10 | JPG ≥1280 | 项目衍生物 | 是 | 是 | 否 | 否 | `Assets/Art/Textures/StoreShell_T48/Outdoor1k/` | `OutdoorShell_T51` | Art：`Derivatives_Outdoor_1k/` | 待验收 |
+| M_Store_Floor_GreyTiles_Unique_P2 / M_Store_Ceiling_Interior_P2 | 既有 Store 环境 mat 实例 | P2 Applier | 2026-12-14 | Mat | 项目自有（贴图仍 Poly Haven 来源，见原行） | 是 | 是 | 否 | 否 | `Assets/Art/Materials/Store/Environment/` | Unique 地/天花 | — | 待验收 |
+| Broth FX 粒子材质指派 | 复用 `M_HotWater_Particle` | P2 Applier | 2026-12-14 | Mat 引用 | 项目既有 | 是 | 是 | 否 | 否 | `Assets/Art/Materials/M_HotWater_Particle.mat` | `FX_Bubbles`/`FX_Steam` | — | **VD-12 已修** |
 
 > 新资产追加行；验收通过后将「状态」改为「已验收」并补全许可证列。  
 > 第三方许可证全文归档至 `ThirdPartyNotices/`。  
