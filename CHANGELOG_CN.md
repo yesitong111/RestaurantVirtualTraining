@@ -1,5 +1,14 @@
 # 更新日志（中文）
 
+## 2026-12-14 — P4 视觉验收（产品视觉诚实 FAIL）
+
+- Skybox 保留 Default；Ambient Trilight；ReflectionProbe Kitchen/Entrance/FOH + RenderProbe
+- 交互距 2.8；面篮触发体放大；天花点光封顶；KE/ServingCounter collider 审计保留
+- AutoTest 串行：Noodle/Broth/Order/ChickenStockV2 **全部 PASS**；Console 无新增 Error
+- Windows64 构建 dry-run **valid**；Player 版本 0.2.0（未打正式包）
+- 工具：`StoreP4AcceptanceApplier.cs`；报告：`ProjectManagement/Reports/P4_Visual_Acceptance_20261214/`；store `docs/P4_Visual_Acceptance_Report.md` + `media/p4-acceptance/`
+- **产品视觉诚实判定：FAIL / 未 PASS**
+
 ## 2026-12-14 — P3 UI 手感（PlayCraft 未加载已记录）
 
 - PlayCraft：本会话 MCP **未加载**；参考板 `ProjectManagement/UI_Design/PlayCraft_UI_Reference_Board.md`
