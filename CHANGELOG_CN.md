@@ -1,5 +1,14 @@
 # 更新日志（中文）
 
+## 2026-12-14 — P3 UI 手感（PlayCraft 未加载已记录）
+
+- PlayCraft：本会话 MCP **未加载**；参考板 `ProjectManagement/UI_Design/PlayCraft_UI_Reference_Board.md`
+- UGUI+TMP 产品化：主菜单/模块/HUD/暂停/成绩（`TrainingUiP3ProductPassApplier`）
+- 修复 FormalSkin HUD `SetStretch` 锚点（避免 TMP 竖排）
+- 汤勺/面篮反馈：`TrainingStationFeelFeedback` + 篮沿 `PlaySuccessPulse`；**不用** Toolkit / **不**改 timeScale
+- 报告：`ProjectManagement/Reports/P3_UI_Feel_20261214/`；store `docs/P3_UI_Feel_Report.md` + `media/p3-ui/`
+- **产品视觉诚实判定：FAIL / 未 PASS**（UI 可读性提升，非终态）
+
 ## 2026-12-14 — P2 材质与 FX（VD-12 PASS；产品视觉未 PASS）
 
 - 修复 `FX_Bubbles`/`FX_Steam` NULL → `M_HotWater_Particle`（场景+Prefab）

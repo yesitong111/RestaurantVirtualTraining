@@ -73,6 +73,7 @@ namespace RestaurantVirtualTraining.Interaction
         private float _currentHighlight;
         private MaterialPropertyBlock _mpb;
         private IBasketInteractionHandler _customHandler;
+        private float _successPulseUntil;
 
         /// <summary>当前网篮状态。</summary>
         public BasketState CurrentState => _state;
@@ -108,12 +109,14 @@ namespace RestaurantVirtualTraining.Interaction
         {
             if (highlightRenderer == null) return;
 
-            bool shouldHighlight = _isFocused && CanInteract();
+            bool successPulse = Time.unscaledTime < _successPulseUntil;
+            bool shouldHighlight = successPulse || (_isFocused && CanInteract());
             float target = 0f;
             if (shouldHighlight)
             {
-                float pulse = 1f + Mathf.Sin(Time.time * pulseSpeed) * pulseAmplitude;
-                target = highlightMaxIntensity * pulse;
+                float pulse = 1f + Mathf.Sin(Time.unscaledTime * pulseSpeed) * pulseAmplitude;
+                float max = successPulse ? Mathf.Min(1f, highlightMaxIntensity + 0.2f) : highlightMaxIntensity;
+                target = max * pulse;
             }
 
             _currentHighlight = Mathf.MoveTowards(_currentHighlight, target, Time.deltaTime * fadeSpeed);
@@ -223,6 +226,14 @@ namespace RestaurantVirtualTraining.Interaction
         public void OnFocusExit()
         {
             _isFocused = false;
+        }
+
+        /// <summary>
+        /// P3 手感：状态机成功事件触发的短时高光脉冲（不改升降逻辑、不碰 timeScale）。
+        /// </summary>
+        public void PlaySuccessPulse(float durationSeconds = 0.8f)
+        {
+            _successPulseUntil = Time.unscaledTime + Mathf.Max(0.1f, durationSeconds);
         }
 
         private void StartMove(BasketState movingState, BasketState endState, Vector3 fromPos, Vector3 toPos)
