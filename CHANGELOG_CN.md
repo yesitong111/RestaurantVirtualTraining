@@ -1,5 +1,11 @@
 # 更新日志（中文）
 
+## 2026-12-14 — 外壳 Prefab 家具替换（观感仍 FAIL）
+
+- 见青 Ye：用已验收 `StoreTable` / `StoreBanquette` / `StoreStool` 替换方块桌凳卡座；沿右墙摆放；锁定设备指纹 `ALL_UNCHANGED_OK`
+- 玻璃中性透明+框；门外简几何（街/人行/天空），非整面贴图墙板
+- 工具：`StoreShellPrefabFurnitureApplier`；截图 `*_prefab.png`；**不得写结构 PASS**；未改 UI/状态机/P4
+
 ## 2026-12-14 — 外壳 shell2（针对 01/02/03/06 · 观感仍 FAIL 停止）
 
 - 仅外壳：卡座布/皮革感与桌面暖木分离；门外沥青/人行/对面墙（禁钢板街景）；灯罩网格降天花爆斑；玻璃片 a≈0.22+中档；右墙白砖
