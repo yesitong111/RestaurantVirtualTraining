@@ -1,5 +1,11 @@
 # 更新日志（中文）
 
+## 2026-12-14 — 空间重制阶段 B 第 2–3 轮（终局 FAIL）
+
+- R2：隐藏冲突壳/拉伸标语/FX renderer；关 KE 实拍天花；玻璃 MR 关闭防雾；重建柜台；室外平色；指纹 `ALL_UNCHANGED_OK`
+- R3：右墙板条、凹进柜门、加厚桌面、室外 Unlit 体量；指纹仍 `ALL_UNCHANGED_OK`
+- 验证：`Reports/Spatial_Layout_Validation.md` + Agent Store `docs/` — 门槛 **5/6 Game View 仍 FAIL**；**阶段 B FAIL 停止**；**不得进阶段 C**；截图 `media/spatial-remaster/*_r2.png` / `*_r3.png`
+
 ## 2026-12-14 — 空间重制阶段 A+B 第 1 轮（结构未全 PASS）
 
 - **阶段 A**：锁定培训设备；`Protected_Equipment_Anchors.md` + JSON 快照；`Store_Layout_Remaster_Plan.md`（室内 EST 6.0×7.2，深>宽）
