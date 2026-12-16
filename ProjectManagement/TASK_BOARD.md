@@ -40,9 +40,9 @@
 | **子任务** | T-46 审计 → T-47 模型 → T-48 空间 → T-49 材质灯 → T-50 UI → T-51 验收 |
 | **依赖** | StoreReference / Bible / 布局分析；单一场景写入者 |
 | **验收** | 空盒/0.2 倍缩小/半透明方框 UI 均不算过；须看运行画面 |
-| **测试状态** | T-46 **B FAIL**；T-50/48/49 **B×3 轮后 BLOCKED**；T-51 **诚实 FAIL（未 PASS）** |
-| **状态** | **In Progress / BLOCKED（视觉）** |
-| **报告** | `Reports/Scene_Visual_Optimization_Report.md`；截图 `Reports/T50_T48_Screenshots/Round{1,2,3}/` |
+| **测试状态** | P0 结构 PASS；P1 可读性改善；**P2 VD-12 FX NULL PASS**；产品视觉仍 **诚实 FAIL**；→P3 UI |
+| **状态** | **In Progress**（P2 材质门过 VD-12 → 进入 P3 UI） |
+| **报告** | `Reports/P0_…`；`Reports/P1_…`；`Reports/P2_Materials_FX_20261214/`；`Reports/Scene_Visual_Optimization_Report.md` |
 
 ### VISUAL-004 — 后厨半写实材质灯光（T-27）
 
@@ -366,3 +366,14 @@
 | 字段 | 内容 |
 |------|------|
 | **状态** | **Done** |
+
+### AUDIT-FULL — 全项目交付只读审计（T-52）
+
+| 字段 | 内容 |
+|------|------|
+| **目标** | READ-ONLY 全量交付审计：环境/Git/场景 Hierarchy/Transform/外壳穿模/材质/门店对照/三模块逻辑/UI/截图/路线图 |
+| **依赖** | 既有 StoreReference、Reports、整合场景 |
+| **验收** | 报告目录齐套；未改正式场景/脚本/Prefab/模型/材质/原片；未 commit/push |
+| **测试状态** | 等级 **B**（度量+Play 截图）；Console Error=0 |
+| **状态** | **Done**（2026-12-14，只读） |
+| **报告** | `Reports/Full_Project_Delivery_Audit_20261214_114758/FULL_PROJECT_DELIVERY_AUDIT.md` |

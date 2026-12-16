@@ -1,10 +1,10 @@
 # 场景视觉优化进度报告（T-45～T-51）
 
-- **日期**：2026-12-10
-- **分支**：`cursor/store-visual-quality-24e6` → PR #15 base=`feature/full-workflow-development`
+- **日期**：2026-12-14（增量）
+- **分支**：`cursor/store-p0-shell-remaster-f844`（base `cursor/store-visual-quality-24e6`）
 - **场景**：`Assets/Scenes/Integration/KitchenFullWorkflow_IntegrationPrototype.unity`
-- **视觉总判定**：**未 PASS（保持 BLOCKED）**
-- **本轮**：解锁尝试（≥1k 灯箱衍生物 / 室外景+反射 / 白块遮罩）+ Play 截图 `T50_T48_Screenshots/Unlock/`
+- **视觉总判定**：**产品级仍未 PASS**；**P0 结构门禁 PASS**
+- **本轮**：P0 `StoreShell_Unique_V02` 唯一外壳 + 窄长开间 + 开放厨房玻璃柜；截图 `Reports/P0_Shell_Remaster_20261214/Screenshots/`
 
 ---
 
@@ -13,10 +13,12 @@
 | 任务 | 状态 | 测试等级 | 说明 |
 |------|------|----------|------|
 | T-46/T-47 | **Done** | B | 既有 |
-| T-48 壳层 | **BLOCKED** | B | 有室外景四边形+门洞；教学开间/白块未清完 |
-| T-49 材质灯 | **BLOCKED** | B | 玻璃可透+可见室外贴图/反射高光；未达产品级 |
-| T-50 UI | **部分** | B | 对比度已抬；与场景一体感仍弱 |
-| T-51 | **诚实 FAIL** | A–B | **不得写 PASS** |
+| T-48 / P0 壳层 | **结构 PASS** | B | Unique_V02；KE 渲染关闭；D>W；玻璃隔断；详见 P0 报告 |
+| P1 可读性 | **改善 / 产品未 PASS** | B | 灯贴顶、外廊几何、TMP 去拖影、柜台 Prefab；详见 P1 报告 |
+| P2 材质 FX | **VD-12 PASS / 产品未 PASS** | B | FX NULL 已修；不锈钢/墙地部分；详见 P2 报告 |
+| T-49 材质灯 | **部分并入 P2** | B | 余量转抛光 |
+| T-50 UI | **部分** | B | 转 P3（PlayCraft 需重载） |
+| T-51 | **诚实 FAIL** | A–B | **不得写产品 PASS** |
 
 ---
 
