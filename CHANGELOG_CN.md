@@ -1,5 +1,11 @@
 # 更新日志（中文）
 
+## 2026-12-16 — 见青 ye4 门外招牌/街景（画面仍 FAIL）
+
+- 招牌贴图纠正为清晰「蒙自源」（去乱字网格）；绿圆标保留（实拍有）；Blender 5.2.5 街景 FBX 入库
+- 清除 ye3 复制灰模块；人行道+沥青覆盖；对面不同门面；堵草地地平线；指纹 `ALL_UNCHANGED_OK`；煮面/高汤 AutoTest PASSED
+- 截图 `*_ye4.png`；验证 **FAIL**；报告 `Reports/Ye4_Outdoor_20261216/`；店内未重铺
+
 ## 2026-12-16 — 见青 ye3 玻璃门头（画面仍 FAIL）
 
 - Blender 5.2.5 建 `Ye3_Storefront_Facade`（STORE-IMG-051/052：玻璃立面+fascia+蒙自源字+骑楼）；指纹 `ALL_UNCHANGED_OK`；煮面/高汤 AutoTest PASSED
