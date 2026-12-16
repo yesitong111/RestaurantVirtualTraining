@@ -1,5 +1,10 @@
 # 更新日志（中文）
 
+## 2026-12-16 — 见青 ye3 玻璃门头（画面仍 FAIL）
+
+- Blender 5.2.5 建 `Ye3_Storefront_Facade`（STORE-IMG-051/052：玻璃立面+fascia+蒙自源字+骑楼）；指纹 `ALL_UNCHANGED_OK`；煮面/高汤 AutoTest PASSED
+- 截图 `*_ye3.png`（含门外店面特写）；验证 **FAIL**；报告 `Reports/Ye3_Storefront_20261216/`
+
 ## 2026-12-16 — 见青 ye2 实锤修复（画面仍 FAIL）
 
 - 相对 `72f3d47`：连续卡座+台柱桌、碗架承托、移除 FP 卡通手、门头 fascia、不锈钢去菱纹提亮、墙漆+细砖；指纹 `ALL_UNCHANGED_OK`；桌椅穿模 0
