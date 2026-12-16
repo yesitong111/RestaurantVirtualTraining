@@ -1,5 +1,11 @@
 # 更新日志（中文）
 
+## 2026-12-16 — 见青否决重做（画面仍 FAIL）
+
+- 锁定设备指纹 `ALL_UNCHANGED_OK`；仅恢复不锈钢材质观感（ChickenBroth/工位等）；未改 Transform/FSM；未跑 P4
+- 扩壳 V04（估算 7.2×9.6×3.1 m）、厚玻璃隔断、Poly Haven CC0 桌凳 + Blender 卡座、kloppenheim_06 天空、FP 手表现层、UGUI 产品条
+- 截图 `*_ye.png`；验证 **FAIL（仍偏灰盒）**；报告 `Reports/YeVeto_Remaster_20261216/`
+
 ## 2026-12-14 — 外壳 Prefab 家具替换（观感仍 FAIL）
 
 - 见青 Ye：用已验收 `StoreTable` / `StoreBanquette` / `StoreStool` 替换方块桌凳卡座；沿右墙摆放；锁定设备指纹 `ALL_UNCHANGED_OK`

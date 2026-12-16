@@ -1,0 +1,13 @@
+Poly Haven assets used in Ye veto remaster (2026-12-16)
+
+License: CC0 1.0 Universal (public domain dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Assets:
+- wooden_table_02  https://polyhaven.com/a/wooden_table_02
+- wooden_stool_02  https://polyhaven.com/a/wooden_stool_02
+- brown_leather    https://polyhaven.com/a/brown_leather
+- wood_table_001   https://polyhaven.com/a/wood_table_001
+- kloppenheim_06   https://polyhaven.com/a/kloppenheim_06
+
+Attribution is not required under CC0; project records sources for provenance.

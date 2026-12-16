@@ -1,13 +1,13 @@
-﻿# 空间布局验证（外壳 Prefab 家具替换）
+﻿# 空间布局验证（见青 Ye 否决重做）
 
 | 字段 | 值 |
 |------|-----|
-| 日期 | 2026-12-14 |
-| 工具 | `StoreShellPrefabFurnitureApplier` |
-| 快照 | `ProtectedEquipment_PostPrefab_Verify.txt` → **ALL_UNCHANGED_OK** |
+| 日期 | 2026-12-16 |
+| 工具 | `StoreYeVetoRemasterApplier` |
+| 快照 | `ProtectedEquipment_PostYeVeto_Verify.txt` → **ALL_UNCHANGED_OK** |
 
-> 完整正文：Agent Store `docs/Spatial_Layout_Validation.md`。截图 `media/spatial-remaster/*_prefab.png`。
+> 完整正文与 6 张图：`Reports/YeVeto_Remaster_20261216/`；Agent Store `docs/` + `media/spatial-remaster/*_ye.png`。
 
 ### 总判
 
-**FAIL（壳层仍偏灰盒；FOH 已换已验收家具 Prefab）。不得标结构 PASS。** 指纹 OK。未进阶段 C / 未跑 P4 / 未改状态机。
+**FAIL（画面仍未达产品级）。不得标结构 PASS。** 指纹 OK。不锈钢/扩壳/厚玻璃/新家具/HDRI/FP手/UI 已落地。
