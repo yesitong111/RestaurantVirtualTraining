@@ -1,5 +1,10 @@
 # 更新日志（中文）
 
+## 2026-12-16 — 见青 ye2 实锤修复（画面仍 FAIL）
+
+- 相对 `72f3d47`：连续卡座+台柱桌、碗架承托、移除 FP 卡通手、门头 fascia、不锈钢去菱纹提亮、墙漆+细砖；指纹 `ALL_UNCHANGED_OK`；桌椅穿模 0
+- 截图 `*_ye2.png`；验证 **FAIL**；报告 `Reports/Ye2_VisualFix_20261216/`
+
 ## 2026-12-16 — 见青否决重做（画面仍 FAIL）
 
 - 锁定设备指纹 `ALL_UNCHANGED_OK`；仅恢复不锈钢材质观感（ChickenBroth/工位等）；未改 Transform/FSM；未跑 P4
