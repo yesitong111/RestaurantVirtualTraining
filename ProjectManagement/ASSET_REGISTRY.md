@@ -55,6 +55,9 @@
 | MeatSlice_Pork 猪肉片 | 项目 | 自制薄片 | 2026-12-09 | FBX/Prefab | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Food/Ingredients/MeatSlice_Pork.fbx` | `.../MeatSlice_Pork.prefab` | Art Export 同名 | 待验收（**STORE-006** Sm=0.28） |
 | MeatSlice_Chicken 鸡肉片 | 项目 | 自制薄片 | 2026-12-09 | FBX/Prefab | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Food/Ingredients/MeatSlice_Chicken.fbx` | `.../MeatSlice_Chicken.prefab` | Art Export 同名 | 待验收（**STORE-006** Sm=0.28） |
 | SeasoningPack×3 料包 | 项目 | 自制简化袋 | 2026-12-09 | FBX/Prefab | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Food/Ingredients/SeasoningPack_*.fbx` | `.../SeasoningPack_*.prefab` | Art Export 同名 | 待验收 |
+| YeBroth CookedChickenChunks | 项目 | Blender 5.2.5 自制熟鸡块 | 2026-12-16 | FBX | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Food/YeBroth/CookedChickenChunks.fbx` | — | Art: `Export_FBX/Food/YeBroth/` | 草案（表现层） |
+| YeBroth AromaticBox_Hinged | 项目 | Blender 5.2.5 香料盒+铰链盖 | 2026-12-16 | FBX | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Food/YeBroth/AromaticBox_Hinged.fbx` | — | Art: 同上 | 草案（表现层） |
+| YeBroth SeasoningSachet×3 | 项目 | Blender 5.2.5 方便面式料包+撕口 | 2026-12-16 | FBX | 项目自有 | 是 | 是 | 否 | 否 | `Assets/Art/Models/Food/YeBroth/SeasoningSachet_*.fbx` | — | Art: 同上 | 草案（表现层；旧 SeasoningPack_* 仍保留） |
 | Poly Haven Wooden Spoon | Ronnie Barter / Poly Haven | polyhaven.com/a/wooden_spoon | 2026-12-09 | glTF 1k | CC0 | 是 | 是 | 是 | 非必须 | Art 仅本地：`Source_Downloads/.../PolyHaven_WoodenSpoon/` | — | 未作汤勺；不入库 Unity | 暂不入库 |
 | Kenney cabbage 归档 | Kenney | Food Kit | 2026-12-09 | FBX | CC0 | 是 | 是 | 是 | 非必须 | Art：`Export_FBX/Food/Ingredients/_archive/Cabbage_Kenney.fbx` | — | Greens 主用 Lettuce | 暂不入库 |
 | TomatoWhole_Grab3D | Grab3D | grab3d.com/models/food/tomato | 2026-12-09 | FBX/Prefab/PNG | CC0 | 是 | 是 | 是 | 非必须 | `Assets/Art/Models/Food/Ingredients/TomatoWhole_Grab3D.fbx` | `.../TomatoWhole_Grab3D.prefab` | Art：`Source_Downloads/VisualRemaster_2026-12-09/Grab3D_Tomato/` | 待验收（已接线；**STORE-006** 去金属化 Metallic=0/Sm=0.35） |
