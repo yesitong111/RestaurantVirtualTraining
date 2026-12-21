@@ -1,0 +1,9 @@
+V4d bounds scan after accessory reseat
+floor-standing equipment bottoms at y=0.050
+Hood bottom y=2.000, suspended under ceiling
+Banquette seat bottom y=0.390 is the seat surface above its base, not a floating prop
+No OUTSIDE hits for listed equipment against interior x -2.40..4.28, z -8.40..3.20
+No BOUNDS_OVERLAP reported among the scanned equipment and furniture roots
+This scan compares renderer bounds, not mesh triangles. Structural contact was not reclassified as penetration.
+ServingCounter renderer query returned NOBOUNDS in the scan script; ServingCounter bounds from the pose dump are min (-0.125, 0.000, -6.385) max (0.525, 0.840, -5.835)
+SeasoningPacks restored to y=0.060 after the pot lift. BrothLadle_Station and SharedToppingsStation keep the pre-V4d pivot heights y=-0.040, matching the pre snapshot.

@@ -1,0 +1,19 @@
+Spatial Remaster V04d photo-estimated topology
+shell interior 6.68 x 11.60
+placed NoodleBoiler_AxisCorrected_TEST -> (0.180, 0.050, -7.050) yaw=90.0
+placed Ye2_BowlShelf -> (0.220, 0.000, -6.050) yaw=90.0
+placed BrothPot_Station -> (0.200, 0.890, -5.050) yaw=90.0
+placed ChickenBrothMachine -> (0.180, 0.050, -4.000) yaw=90.0
+gate children followed chicken
+aromatics snapped to chicken basket
+snapped Ye2_BowlShelf bounds center z by 0.520
+FOH counter, glass, banquette and dining built
+RiceNoodle_Workstation moved to the auxiliary wall behind the staff aisle
+BOH auxiliary row behind employee; wash and fridge on employee left. Handwash and water heater models still missing.
+lifted Shelf_Steel onto raised floor
+broth accessories reseated on pot (0.200, 0.970, -5.050)
+storefront recentered on the customer door
+player and employee stand placed
+brand set to 米线大王
+stock water fallback snapped to moved anchor (0.310, 0.810, -4.052)
+world-locked YeBroth visuals retargeted to current pose
