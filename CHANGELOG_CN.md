@@ -1,6 +1,15 @@
 # 更新日志（中文）
 
+## 2026-12-21 — Visual Remediation v2 第一阶段
+
+- 鸡汤步骤道具显隐：Empty 显示备料整鸡，隐藏双成品碗与锅内熟鸡块；入锅后不再重复显示整鸡；复位回到初始显示
+- 主菜单与训练 HUD 分离：替换烘焙了训练 HUD 的厨房背景图；菜单态关闭训练 HUD 绘制
+- 主菜单标题/副标题分层，主次按钮对比度与间距修正
+- 锁定设备指纹 `ALL_UNCHANGED_OK`；ChickenStock / Broth / Noodle / Order AutoTest 串行 PASSED
+- 截图与报告：`Reports/Visual_Remediation_Phase_A/`
+
 ## 2026-12-16 — 见青 ye5 上层建筑+厚街（画面仍 FAIL）
+
 
 - Blender 5.2.5：骑楼/上层墙窗檐口有厚度；厚人行道+路牙+车行道；对面三家不同门面几何
 - 指纹 `ALL_UNCHANGED_OK`；煮面/高汤 AutoTest PASSED；店内未重铺

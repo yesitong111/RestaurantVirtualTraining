@@ -62,7 +62,8 @@ namespace RestaurantVirtualTraining.UI
 
             if (pauseHintPanel != null)
             {
-                pauseHintPanel.SetActive(!isLocked);
+                bool gameplay = playerController == null || playerController.GameplayEnabled;
+                pauseHintPanel.SetActive(!isLocked && gameplay);
             }
         }
 

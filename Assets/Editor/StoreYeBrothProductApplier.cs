@@ -74,6 +74,7 @@ namespace RestaurantVirtualTraining.EditorTools
             report.AppendLine(ApplySeasoningPacks(root.transform));
             report.AppendLine(ApplyPotAndShowcase(root.transform));
             report.AppendLine(ApplyProductPanel());
+            report.AppendLine(EnsureStepVisibility(root.transform));
 
             var after = CaptureProtected();
             report.AppendLine(CompareProtected(before, after));
@@ -88,7 +89,7 @@ namespace RestaurantVirtualTraining.EditorTools
         static string ApplyChicken(Transform root)
         {
             var whole = FindByName("WholeChicken_Blockout_01");
-            if (whole != null) DisableRenderers(whole);
+            if (whole != null) EnableRenderers(whole);
 
             // 锅内装鸡点（不跟 staging，避免穿侧板）
             var load = FindByName("ChickenLoadTarget");
@@ -107,9 +108,10 @@ namespace RestaurantVirtualTraining.EditorTools
             PaintYeBroth(holder.transform);
 
             var follow = holder.AddComponent<YeBrothFollowVisual>();
-            // 始终显示在锅内装鸡点，缩小以免穿出汤槽侧壁
+            // 跟随锅内装鸡点；显隐由 YeBrothStepVisibility 按状态门控，Empty 不提前出现
             follow.Configure(load.transform, new Vector3(0f, 0.015f, 0.02f), Vector3.zero, false, false);
             follow.SnapNow();
+            holder.SetActive(false);
             return "chicken: cut chunks in pot at ChickenLoadTarget";
         }
 
@@ -147,8 +149,9 @@ namespace RestaurantVirtualTraining.EditorTools
             var machine = FindByName("ChickenBrothMachine");
             Transform hideFollow = machine != null ? machine.transform : followT;
             // FBX 轴向：沿用此前篮筐 270/180，使盒口朝上、盖子铰链可掀
-            follow.ConfigureWorldPose(hideFollow, new Vector3(2.48f, 1.04f, -0.48f), new Vector3(270f, 180f, 0f), false);
+            follow.ConfigureWorldPose(hideFollow, new Vector3(2.48f, 1.130f, -0.48f), new Vector3(270f, 180f, 0f), false);
             follow.SnapNow();
+            holder.SetActive(false);
             return "aromatic: hinged box on side counter + scallion/ginger/garlic";
         }
 
@@ -282,17 +285,22 @@ namespace RestaurantVirtualTraining.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            // 双碗：固定世界位，避开设备遮挡，便于入镜
+            // 成品展示碗默认隐藏，禁止钉在玻璃前常亮；落点跟随出餐碗锚点，仅作收纳
             var show = new GameObject("Visual_BowlVariants");
             show.transform.SetParent(root, false);
-            show.transform.position = new Vector3(0.95f, 0.95f, -0.55f);
+            var serving = FindByName("ServingBowl_Root");
+            if (serving != null)
+                show.transform.position = serving.transform.position + new Vector3(0.28f, 0.02f, -0.18f);
+            else
+                show.transform.position = new Vector3(0.80f, 0.86f, -0.26f);
 
-            BuildBowlVariant(show.transform, "Bowl_TomatoBeef", new Vector3(-0.22f, 0f, 0f),
+            BuildBowlVariant(show.transform, "Bowl_TomatoBeef", new Vector3(-0.16f, 0f, 0f),
                 new Color(0.78f, 0.28f, 0.18f, 0.92f), true, false);
-            BuildBowlVariant(show.transform, "Bowl_ChickenStock", new Vector3(0.22f, 0f, 0f),
+            BuildBowlVariant(show.transform, "Bowl_ChickenStock", new Vector3(0.16f, 0f, 0f),
                 new Color(0.82f, 0.62f, 0.28f, 0.85f), false, true);
+            show.SetActive(false);
 
-            return "pot+showcase: readable toppings + 2 bowls at counter";
+            return "pot+showcase: readable toppings + hidden bowl variants";
         }
 
         static GameObject MakeReadableTopping(Transform parent, string name, Vector3 localPos, Color c, PrimitiveType type, float size)
@@ -680,6 +688,51 @@ namespace RestaurantVirtualTraining.EditorTools
             if (go == null) return;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
                 r.enabled = false;
+        }
+
+        static void EnableRenderers(GameObject go)
+        {
+            if (go == null) return;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                r.enabled = true;
+        }
+
+        static string EnsureStepVisibility(Transform root)
+        {
+            var vis = root.GetComponent<YeBrothStepVisibility>();
+            if (vis == null) vis = root.gameObject.AddComponent<YeBrothStepVisibility>();
+
+            var prep = root.Find("ChickenPrepVisualAnchor");
+            if (prep == null)
+            {
+                var prepGo = new GameObject("ChickenPrepVisualAnchor");
+                prepGo.transform.SetParent(root, false);
+                prep = prepGo.transform;
+            }
+
+            // 切配备料台，玩家通道可见；不改锁定 ChickenStagingPoint。
+            prep.position = new Vector3(2.18f, 1.057f, -0.36f);
+            prep.rotation = Quaternion.Euler(0f, 180f, 0f);
+
+            var bowls = FindByName("Visual_BowlVariants");
+            var serving = FindByName("ServingBowl_Root");
+            if (bowls != null)
+            {
+                if (serving != null)
+                    bowls.transform.position = serving.transform.position + new Vector3(0.28f, 0.02f, -0.18f);
+                bowls.SetActive(false);
+            }
+
+            vis.Configure(
+                Object.FindAnyObjectByType<ChickenStockPreparationControllerV2>(),
+                FindByName("WholeChicken_Blockout_01"),
+                FindByName("Visual_CookedChickenChunks"),
+                bowls,
+                FindByName("Visual_AromaticBox_Hinged"),
+                FindByName("ChickenStagingPoint") != null ? FindByName("ChickenStagingPoint").transform : null,
+                FindByName("ChickenLoadTarget") != null ? FindByName("ChickenLoadTarget").transform : null,
+                prep);
+            return "visibility: YeBrothStepVisibility wired";
         }
 
         static void StripColliders(GameObject go)

@@ -32,8 +32,12 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             {
                 controller.OnStateChanged += OnState;
                 controller.OnTrainingReset += OnReset;
+                OnState(controller.State);
             }
-            Snap(false);
+            else
+            {
+                Snap(false);
+            }
         }
 
         private void OnDisable()
@@ -56,6 +60,17 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         private void AnimateTo(bool open)
         {
             if (_open == open && _anim == null) return;
+            if (!isActiveAndEnabled)
+            {
+                if (_anim != null)
+                {
+                    StopCoroutine(_anim);
+                    _anim = null;
+                }
+                Snap(open);
+                return;
+            }
+
             _open = open;
             if (_anim != null) StopCoroutine(_anim);
             _anim = StartCoroutine(AnimRoutine(open));

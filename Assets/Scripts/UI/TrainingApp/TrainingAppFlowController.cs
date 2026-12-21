@@ -51,6 +51,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         [Tooltip("菜单打开时隐藏旧 HUD 提示条，避免与培训 UI 叠字")]
         [SerializeField] private bool hideLegacyHudDuringMenus = true;
         [SerializeField] private GameObject legacyHudRoot;
+        private CanvasGroup _trainingHudGroup;
+        private Canvas _legacyHudCanvas;
+        private GameObject _crosshairOverlayCanvas;
 
         private TrainingUiScreen _screen = TrainingUiScreen.None;
         private TrainingModuleId _module = TrainingModuleId.None;
@@ -542,8 +545,48 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             SetActive(resultPanel, screen == TrainingUiScreen.Result);
             SetActive(ingredientKnowledgePanel, screen == TrainingUiScreen.IngredientKnowledge);
             SetActive(instructionsPanel, screen == TrainingUiScreen.Instructions);
+            bool showTrainingHud = screen == TrainingUiScreen.TrainingHud || screen == TrainingUiScreen.Pause;
+            ApplyTrainingHudCanvas(showTrainingHud);
             UpdateLegacyHudVisibility(screen);
             OnScreenChanged?.Invoke(screen);
+        }
+
+        private void ApplyTrainingHudCanvas(bool visible)
+        {
+            if (trainingHudPanel == null) return;
+            if (_trainingHudGroup == null)
+                _trainingHudGroup = trainingHudPanel.GetComponent<CanvasGroup>();
+            if (_trainingHudGroup == null)
+                _trainingHudGroup = trainingHudPanel.AddComponent<CanvasGroup>();
+
+            _trainingHudGroup.alpha = visible ? 1f : 0f;
+            _trainingHudGroup.interactable = visible;
+            _trainingHudGroup.blocksRaycasts = visible;
+
+            // 独立 Canvas：菜单态关闭绘制，避免 Overlay 残留训练条。
+            var hudCanvas = trainingHudPanel.GetComponent<Canvas>();
+            if (hudCanvas == null)
+            {
+                hudCanvas = trainingHudPanel.AddComponent<Canvas>();
+                hudCanvas.overrideSorting = true;
+                hudCanvas.sortingOrder = 40;
+                if (trainingHudPanel.GetComponent<UnityEngine.UI.GraphicRaycaster>() == null)
+                    trainingHudPanel.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+            }
+
+            hudCanvas.enabled = visible;
+
+            var nested = trainingHudPanel.GetComponentsInChildren<Canvas>(true);
+            for (int i = 0; i < nested.Length; i++)
+            {
+                if (nested[i] != null) nested[i].enabled = visible;
+            }
+
+            var renderers = trainingHudPanel.GetComponentsInChildren<CanvasRenderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null) renderers[i].cull = !visible;
+            }
         }
 
         private void UpdateLegacyHudVisibility(TrainingUiScreen screen)
@@ -555,24 +598,33 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 if (canvas != null) legacyHudRoot = canvas;
             }
 
-            if (legacyHudRoot == null) return;
-
             bool inGameplayHud = screen == TrainingUiScreen.TrainingHud;
-            bool inMenuOverlay = screen == TrainingUiScreen.MainMenu ||
-                                 screen == TrainingUiScreen.ModuleSelect ||
-                                 screen == TrainingUiScreen.OrderSelect ||
-                                 screen == TrainingUiScreen.Pause ||
-                                 screen == TrainingUiScreen.Result ||
-                                 screen == TrainingUiScreen.IngredientKnowledge ||
-                                 screen == TrainingUiScreen.Instructions;
 
-            // 菜单层：隐藏旧提示避免叠字；训练中：保留准星与交互提示，关掉旧 StepGuide/Controls
-            Transform root = legacyHudRoot.transform;
-            SetChildActive(root, "StepGuidePanel", false);
-            SetChildActive(root, "ControlsHintPanel", !inMenuOverlay);
-            SetChildActive(root, "PauseHintPanel", !inMenuOverlay);
-            SetChildActive(root, "Crosshair", inGameplayHud || !inMenuOverlay);
-            SetChildActive(root, "InteractionPrompt", inGameplayHud);
+            if (legacyHudRoot != null)
+            {
+                if (_legacyHudCanvas == null)
+                    _legacyHudCanvas = legacyHudRoot.GetComponent<Canvas>();
+                if (_legacyHudCanvas != null)
+                    _legacyHudCanvas.enabled = false;
+
+                // 菜单层：隐藏旧提示避免叠字；训练中：保留交互提示，关掉旧 StepGuide/Controls
+                Transform root = legacyHudRoot.transform;
+                SetChildActive(root, "StepGuidePanel", false);
+                SetChildActive(root, "ControlsHintPanel", false);
+                SetChildActive(root, "PauseHintPanel", false);
+                SetChildActive(root, "Crosshair", inGameplayHud);
+                SetChildActive(root, "InteractionPrompt", inGameplayHud);
+            }
+
+            if (_crosshairOverlayCanvas == null)
+                _crosshairOverlayCanvas = GameObject.Find("CrosshairOverlayCanvas");
+            if (_crosshairOverlayCanvas != null)
+            {
+                var overlayCanvas = _crosshairOverlayCanvas.GetComponent<Canvas>();
+                if (overlayCanvas != null) overlayCanvas.enabled = inGameplayHud;
+                var visible = _crosshairOverlayCanvas.transform.Find("VisibleCrosshair");
+                if (visible != null) SetActive(visible.gameObject, inGameplayHud);
+            }
         }
 
         private static void SetChildActive(Transform root, string childName, bool active)
