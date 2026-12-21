@@ -1,5 +1,14 @@
 # 更新日志（中文）
 
+## 2026-12-21 — V0.3.0 米线门店前厅与后厨空间重建
+
+- 整合场景扩大室内进深，前厅改为左服务柜台、中央顾客过道、右侧长卡座与 5 桌 5 凳
+- 后场改为上玻下柜，左端留员工门洞与绿帘；旧横贯隔断和旧 3 桌卡座停用未删
+- 后厨补双槽、直立冰柜、切配台、货架、烟罩；锁定设备 Transform 未改
+- 四项 FlowAutoTest 串行 PASSED；指纹 `ALL_UNCHANGED_OK`
+- 空间视觉验收 **FAIL**：柜台仍是盒体，卡座从入口右侧辨识偏弱，桌面不是实拍浅黄色。不宣称 1:1
+- 报告：`Reports/Store_Spatial_Remaster_Phase_C.md`、`Reports/Spatial_Layout_Validation_v3.md`
+
 ## 2026-12-21 — Visual Remediation v2 第一阶段
 
 - 鸡汤步骤道具显隐：Empty 显示备料整鸡，隐藏双成品碗与锅内熟鸡块；入锅后不再重复显示整鸡；复位回到初始显示
