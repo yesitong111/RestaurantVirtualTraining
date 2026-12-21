@@ -10,6 +10,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
     /// 熬汤+加料产品面板：复用 TrainingUI_Canvas / StepGuidePanel 区域，UGUI+TMP，不另开 Canvas。
     /// 显示鸡汤工位与汤底工位步骤轨、当前动作与进度。
     /// </summary>
+    [ExecuteAlways]
     public class BrothStockProductPanelUI : MonoBehaviour
     {
         [SerializeField] private ChickenStockPreparationControllerV2 stock;
@@ -103,48 +104,71 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void Refresh()
         {
-            bool stockFocus = stock != null && !stock.IsStockReady;
-            bool brothFocus = broth != null && stock != null && stock.IsStockReady;
+            if (stock == null) stock = FindAnyObjectByType<ChickenStockPreparationControllerV2>();
+            if (broth == null) broth = FindAnyObjectByType<BrothPreparationController>();
+
+            bool stockReady = stock != null && stock.IsStockReady;
+            bool stockFocus = stock != null && !stockReady;
+            bool brothFocus = broth != null && stockReady;
 
             if (titleText != null)
                 titleText.text = "米线汤底工位";
 
             if (stockFocus)
             {
-                if (stationText != null) stationText.text = "工位 · 鸡汤熬制";
-                if (stepText != null) stepText.text = stock.GetStepHintText();
+                int idx = StockIndex(stock.State);
+                string stage = StockLabels[Mathf.Clamp(idx, 0, StockLabels.Length - 1)];
+                string hint = stock.GetStepHintText();
+                if (string.IsNullOrWhiteSpace(hint)) hint = $"请完成「{stage}」";
+                if (stationText != null) stationText.text = $"岗位：鸡汤熬制 · {stage}";
+                if (stepText != null)
+                    stepText.text = $"步骤 {idx + 1}/9：{hint}";
                 if (detailText != null)
-                    detailText.text = "流程：切块熟鸡 → 葱姜蒜香料盒 → 注水通电 → 文火熬制";
+                    detailText.text =
+                        "熬汤流程：\n1 切块熟鸡入锅  2 葱姜蒜香料盒  3 香料篮入槽\n4 注水  5 通电  6 文火  7 熬制  8 出汤";
                 float p = stock.IsCooking ? stock.CookingProgress : StockProgress01(stock.State);
                 SetProgress(p);
-                PaintDots(StockIndex(stock.State), StockLabels.Length, stock.IsStockReady);
+                PaintDots(idx, StockLabels.Length, false);
             }
-            else if (brothFocus || (broth != null && stock != null && stock.IsStockReady))
+            else if (brothFocus)
             {
-                if (stationText != null) stationText.text = "工位 · 米线汤底";
-                if (stepText != null) stepText.text = broth != null ? broth.GetStepHintText() : "—";
-                if (detailText != null && broth != null && broth.ActiveOrder != null)
+                int idx = BrothIndex(broth.State);
+                string stage = BrothLabels[Mathf.Clamp(idx, 0, BrothLabels.Length - 1)];
+                string hint = broth.GetStepHintText();
+                if (string.IsNullOrWhiteSpace(hint)) hint = $"请完成「{stage}」";
+                if (stationText != null) stationText.text = $"岗位：米线汤底 · {stage}";
+                if (stepText != null)
+                    stepText.text = $"步骤 {idx + 1}/9：{hint}";
+                if (detailText != null)
                 {
-                    var o = broth.ActiveOrder;
-                    detailText.text =
-                        $"订单：{o.DisplayName}\n底汤：现熬鸡汤  ·  料包：{o.FlavorLabel}  ·  主料：{o.MeatLabel}\n公共配菜：青菜 · 木耳丝 · 鹌鹑蛋 · 番茄";
+                    if (broth.ActiveOrder != null)
+                    {
+                        var o = broth.ActiveOrder;
+                        detailText.text =
+                            $"订单：{o.DisplayName}\n底汤：现熬鸡汤 · 料包：{o.FlavorLabel} · 主料：{o.MeatLabel}\n公共配菜：青菜 · 木耳丝 · 鹌鹑蛋 · 番茄×2";
+                    }
+                    else
+                    {
+                        detailText.text =
+                            "汤底流程：舀鸡汤 → 撕开料包 → 公共配菜 → 主料 → 加热完成\n变体：番茄肥牛 / 土鸡米线（配菜相同）";
+                    }
                 }
-                else if (detailText != null)
-                    detailText.text = "舀取鸡汤 → 撕开料包 → 公共配菜 → 主料 → 加热";
-                float p = broth != null && broth.State == BrothPreparationState.Heating
+                float p = broth.State == BrothPreparationState.Heating
                     ? Mathf.Clamp01(broth.HeatProgress)
-                    : BrothProgress01(broth != null ? broth.State : BrothPreparationState.OrderShown);
+                    : BrothProgress01(broth.State);
                 SetProgress(p);
-                if (broth != null)
-                    PaintDots(BrothIndex(broth.State), BrothLabels.Length, broth.State == BrothPreparationState.BrothReady);
+                PaintDots(idx, BrothLabels.Length, broth.State == BrothPreparationState.BrothReady);
             }
             else
             {
-                if (stationText != null) stationText.text = "工位 · 待命";
-                if (stepText != null) stepText.text = "选择鸡汤或汤底工位开始";
-                if (detailText != null) detailText.text = "番茄肥牛 / 土鸡米线：配菜相同，主料与料包不同";
+                // 待命也给出可读中文，避免空岗位/空步骤
+                if (stationText != null) stationText.text = "岗位：鸡汤熬制 · 待开始";
+                if (stepText != null) stepText.text = "步骤 1/9：放入切块熟鸡（装鸡）";
+                if (detailText != null)
+                    detailText.text =
+                        "熬汤流程：切块熟鸡入锅 → 葱姜蒜香料盒 → 注水通电 → 文火熬制出汤\n随后进入汤底：番茄肥牛 / 土鸡米线";
                 SetProgress(0f);
-                PaintDots(-1, 9, false);
+                PaintDots(0, 9, false);
             }
         }
 

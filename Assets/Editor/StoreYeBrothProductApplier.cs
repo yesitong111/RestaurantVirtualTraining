@@ -27,6 +27,13 @@ namespace RestaurantVirtualTraining.EditorTools
         const string PackOrigFbx = DirYe + "/SeasoningSachet_Original.fbx";
         const string PackTomatoFbx = DirYe + "/SeasoningSachet_Tomato.fbx";
         const string PackSpicyFbx = DirYe + "/SeasoningSachet_Spicy.fbx";
+        const string GreensFbx = DirYe + "/Topping_Greens.fbx";
+        const string WoodEarFbx = DirYe + "/Topping_WoodEar.fbx";
+        const string QuailEggFbx = DirYe + "/Topping_QuailEgg.fbx";
+        const string TomatoFbx = DirYe + "/Topping_TomatoSlices.fbx";
+        const string BeefFbx = DirYe + "/Meat_BeefSlices.fbx";
+        const string BowlTomatoFbx = DirYe + "/NoodleBowl_Tomato.fbx";
+        const string BowlChickenFbx = DirYe + "/NoodleBowl_Chicken.fbx";
 
         static readonly string[] ProtectedRoots =
         {
@@ -81,8 +88,11 @@ namespace RestaurantVirtualTraining.EditorTools
         static string ApplyChicken(Transform root)
         {
             var whole = FindByName("WholeChicken_Blockout_01");
-            if (whole == null) return "chicken: MISS WholeChicken_Blockout_01";
-            DisableRenderers(whole);
+            if (whole != null) DisableRenderers(whole);
+
+            // 锅内装鸡点（不跟 staging，避免穿侧板）
+            var load = FindByName("ChickenLoadTarget");
+            if (load == null) return "chicken: MISS ChickenLoadTarget";
 
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ChickenFbx);
             if (prefab == null) return "chicken: MISS " + ChickenFbx;
@@ -93,12 +103,14 @@ namespace RestaurantVirtualTraining.EditorTools
             inst.transform.SetParent(holder.transform, false);
             inst.name = "CookedChickenChunks";
             StripColliders(holder);
-            FitLocal(holder.transform, inst.transform, 0.22f);
+            FitLocal(holder.transform, inst.transform, 0.16f);
             PaintYeBroth(holder.transform);
 
             var follow = holder.AddComponent<YeBrothFollowVisual>();
-            follow.Configure(whole.transform, new Vector3(0f, 0.08f, 0.12f), Vector3.zero, false);
-            return "chicken: CookedChickenChunks follow WholeChicken (blockout MR off)";
+            // 始终显示在锅内装鸡点，缩小以免穿出汤槽侧壁
+            follow.Configure(load.transform, new Vector3(0f, 0.015f, 0.02f), Vector3.zero, false, false);
+            follow.SnapNow();
+            return "chicken: cut chunks in pot at ChickenLoadTarget";
         }
 
         static string ApplyAromaticBox(Transform root)
@@ -120,17 +132,24 @@ namespace RestaurantVirtualTraining.EditorTools
             inst.transform.SetParent(holder.transform, false);
             inst.name = "AromaticBox_Hinged";
             StripColliders(holder);
-            FitLocal(holder.transform, inst.transform, 0.20f);
+            FitLocal(holder.transform, inst.transform, 0.18f);
             PaintYeBroth(holder.transform);
+            EnlargeAromatics(holder.transform);
 
             var hinge = FindChildRecursive(holder.transform, "Lid_Hinge");
+            if (hinge != null) hinge.localRotation = Quaternion.Euler(-110f, 0f, 0f);
             var presenter = holder.AddComponent<AromaticBoxHingePresenter>();
             var stock = Object.FindAnyObjectByType<ChickenStockPreparationControllerV2>();
             presenter.Configure(stock, hinge);
 
             var follow = holder.AddComponent<YeBrothFollowVisual>();
-            follow.Configure(followT, new Vector3(0f, 0.08f, 0f), Vector3.zero, false);
-            return "aromatic: hinged box + AromaticBoxHingePresenter";
+            // 放到鸡汤锅槽外侧台面，避免盒子坐进汤槽挡住鸡块
+            var machine = FindByName("ChickenBrothMachine");
+            Transform hideFollow = machine != null ? machine.transform : followT;
+            // FBX 轴向：沿用此前篮筐 270/180，使盒口朝上、盖子铰链可掀
+            follow.ConfigureWorldPose(hideFollow, new Vector3(2.48f, 1.04f, -0.48f), new Vector3(270f, 180f, 0f), false);
+            follow.SnapNow();
+            return "aromatic: hinged box on side counter + scallion/ginger/garlic";
         }
 
         static string ApplySeasoningPacks(Transform root)
@@ -173,31 +192,31 @@ namespace RestaurantVirtualTraining.EditorTools
             inst.transform.SetParent(holder.transform, false);
             PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             StripColliders(holder);
+            // 方便面酱包体量（约 12cm）
             FitLocal(holder.transform, inst.transform, 0.11f);
             PaintYeBroth(holder.transform);
+            ApplyPackLabel(holder.transform, flavor);
+            AttachPackCaption(holder.transform, flavor);
 
             var flap = FindChildRecursive(holder.transform, "TearFlap_Hinge");
-            // content: Pack_Content or powder spheres — group under a content root
             var contentRoot = FindChildRecursive(holder.transform, "Pack_Content");
-            GameObject contentGo = null;
-            if (contentRoot != null) contentGo = contentRoot.gameObject;
-            else
+            GameObject contentGo = contentRoot != null ? contentRoot.gameObject : null;
+            if (contentGo == null)
             {
                 contentGo = new GameObject("Pack_ContentReveal");
                 contentGo.transform.SetParent(holder.transform, false);
-                foreach (var t in holder.GetComponentsInChildren<Transform>(true))
-                {
-                    if (t.name.StartsWith("Pack_Powder"))
-                        t.SetParent(contentGo.transform, true);
-                }
                 contentGo.SetActive(false);
             }
+            else contentGo.SetActive(false);
 
             var tear = holder.AddComponent<SeasoningPackTearPresenter>();
             tear.Configure(flap, contentGo, broth);
 
             var follow = holder.AddComponent<YeBrothFollowVisual>();
-            follow.Configure(pack.transform, Vector3.zero, Vector3.zero, false);
+            // 略抬高，避免贴进台面/设备
+            // 标签朝向镜头（相机通常从 -Z 看向台面）
+            follow.Configure(pack.transform, new Vector3(0f, 0.012f, 0f), new Vector3(-18f, 180f, 0f), false, false);
+            follow.SnapNow();
 
             var interactable = pack.GetComponent<BrothSeasoningPackInteractable>();
             if (interactable != null)
@@ -218,7 +237,6 @@ namespace RestaurantVirtualTraining.EditorTools
             var potStation = FindByName("BrothPot_Station");
             Transform potAnchor = potStation != null ? potStation.transform : root;
 
-            // Disable old topping/meat mesh renderers under pot (keep GOs for fingerprint bounds)
             string[] hideNames =
             {
                 "Topping_Greens", "Topping_Tomato", "Topping_QuailEgg", "Topping_WoodEar",
@@ -234,26 +252,19 @@ namespace RestaurantVirtualTraining.EditorTools
             var potRoot = new GameObject("Visual_PotIngredients");
             potRoot.transform.SetParent(root, false);
             var follow = potRoot.AddComponent<YeBrothFollowVisual>();
-            follow.Configure(potAnchor, new Vector3(0f, 0.12f, 0f), Vector3.zero, false);
+            follow.Configure(potAnchor, new Vector3(0f, 0.14f, 0f), Vector3.zero, false, false);
+            follow.SnapNow();
 
-            GameObject greens = SpawnIngredient(potRoot.transform, "Assets/Art/Models/Food/Ingredients/Greens.prefab", "Topping_Greens_Ye", new Vector3(-0.06f, 0f, 0.02f), 0.45f);
-            GameObject tomato = SpawnIngredient(potRoot.transform, "Assets/Art/Models/Food/Ingredients/TomatoDiced.prefab", "Topping_Tomato_Ye", new Vector3(0.05f, 0f, 0.02f), 0.4f);
-            GameObject quail = SpawnIngredient(potRoot.transform, "Assets/Art/Models/Food/Ingredients/QuailEgg.prefab", "Topping_QuailEgg_Ye", new Vector3(0.0f, 0.01f, -0.04f), 0.55f);
-            GameObject wood = SpawnIngredient(potRoot.transform, "Assets/Art/Models/Food/Ingredients/WoodEar.prefab", "Topping_WoodEar_Ye", new Vector3(-0.02f, 0.01f, -0.05f), 0.5f);
-            GameObject beef = SpawnIngredient(potRoot.transform, "Assets/Art/Models/Food/Ingredients/MeatSlice_Beef.prefab", "Meat_Beef_Ye", new Vector3(0.04f, 0.02f, 0.05f), 0.55f);
-            GameObject pork = SpawnIngredient(potRoot.transform, "Assets/Art/Models/Food/Ingredients/MeatSlice_Pork.prefab", "Meat_Pork_Ye", new Vector3(0.04f, 0.02f, 0.05f), 0.55f);
-            GameObject chicken = SpawnIngredient(potRoot.transform, "Assets/Art/Models/Food/Ingredients/MeatSlice_Chicken.prefab", "Meat_Chicken_Ye", new Vector3(0.04f, 0.02f, 0.05f), 0.55f);
-            // also chicken chunks as alternate chicken look
-            var chickenChunks = AssetDatabase.LoadAssetAtPath<GameObject>(ChickenFbx);
-            if (chickenChunks != null && chicken != null)
-            {
-                var extra = (GameObject)PrefabUtility.InstantiatePrefab(chickenChunks);
-                extra.name = "Meat_ChickenChunks_Ye";
-                extra.transform.SetParent(chicken.transform, false);
-                extra.transform.localPosition = Vector3.zero;
-                extra.transform.localScale = Vector3.one * 0.7f;
-                StripColliders(extra);
-            }
+            GameObject greens = SpawnYeFbx(potRoot.transform, GreensFbx, "Topping_Greens_Ye", new Vector3(-0.07f, 0.01f, 0.03f), 0.11f);
+            if (greens != null) greens.transform.localRotation = Quaternion.Euler(0f, 25f, 0f);
+            GameObject tomato = SpawnYeFbx(potRoot.transform, TomatoFbx, "Topping_Tomato_Ye", new Vector3(0.07f, 0.01f, 0.02f), 0.10f);
+            if (tomato != null) tomato.transform.localRotation = Quaternion.Euler(90f, 18f, 0f);
+            GameObject quail = SpawnYeFbx(potRoot.transform, QuailEggFbx, "Topping_QuailEgg_Ye", new Vector3(0.00f, 0.012f, -0.05f), 0.05f);
+            GameObject wood = SpawnYeFbx(potRoot.transform, WoodEarFbx, "Topping_WoodEar_Ye", new Vector3(-0.03f, 0.012f, -0.04f), 0.10f);
+            GameObject beef = SpawnYeFbx(potRoot.transform, BeefFbx, "Meat_Beef_Ye", new Vector3(0.04f, 0.014f, 0.05f), 0.08f);
+            GameObject pork = MakeReadableTopping(potRoot.transform, "Meat_Pork_Ye", new Vector3(0.05f, 0.03f, 0.06f), new Color(0.85f, 0.55f, 0.50f), PrimitiveType.Cube, 0.06f);
+            if (pork != null) pork.transform.localScale = new Vector3(0.07f, 0.015f, 0.045f);
+            GameObject chicken = SpawnYeFbx(potRoot.transform, ChickenFbx, "Meat_Chicken_Ye", new Vector3(0.04f, 0.014f, 0.05f), 0.07f);
 
             foreach (var g in new[] { greens, tomato, quail, wood, beef, pork, chicken })
                 if (g != null) g.SetActive(false);
@@ -271,68 +282,139 @@ namespace RestaurantVirtualTraining.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            // Two bowl product showcase: tomato-beef vs chicken — same toppings, different main+broth tint
+            // 双碗：固定世界位，避开设备遮挡，便于入镜
             var show = new GameObject("Visual_BowlVariants");
             show.transform.SetParent(root, false);
-            var serve = FindByName("ServingBowl_Root");
-            if (serve != null)
-            {
-                var sf = show.AddComponent<YeBrothFollowVisual>();
-                sf.Configure(serve.transform, new Vector3(0.55f, 0.05f, 0.15f), Vector3.zero, false);
-            }
-            else
-            {
-                show.transform.position = potAnchor.position + new Vector3(0.8f, 0.1f, 0.2f);
-            }
+            show.transform.position = new Vector3(0.95f, 0.95f, -0.55f);
 
-            BuildBowlVariant(show.transform, "Bowl_TomatoBeef", new Vector3(-0.18f, 0f, 0f),
+            BuildBowlVariant(show.transform, "Bowl_TomatoBeef", new Vector3(-0.22f, 0f, 0f),
                 new Color(0.78f, 0.28f, 0.18f, 0.92f), true, false);
-            BuildBowlVariant(show.transform, "Bowl_ChickenStock", new Vector3(0.18f, 0f, 0f),
+            BuildBowlVariant(show.transform, "Bowl_ChickenStock", new Vector3(0.22f, 0f, 0f),
                 new Color(0.82f, 0.62f, 0.28f, 0.85f), false, true);
 
-            return "pot+showcase: toppings rewired + 2 bowl variants";
+            return "pot+showcase: readable toppings + 2 bowls at counter";
+        }
+
+        static GameObject MakeReadableTopping(Transform parent, string name, Vector3 localPos, Color c, PrimitiveType type, float size)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localScale = Vector3.one * size;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            SetColor(go, c);
+            return go;
+        }
+
+        static void AttachPackCaption(Transform packRoot, BrothFlavorType flavor)
+        {
+            string text = flavor switch
+            {
+                BrothFlavorType.Tomato => "番茄",
+                BrothFlavorType.Spicy => "土鸡",
+                _ => "原味"
+            };
+            var existing = FindChildRecursive(packRoot, "Pack_Caption");
+            if (existing != null) Object.DestroyImmediate(existing.gameObject);
+            var go = new GameObject("Pack_Caption");
+            go.transform.SetParent(packRoot, false);
+            go.transform.localPosition = new Vector3(0f, 0.012f, -0.02f);
+            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            go.transform.localScale = Vector3.one * 0.012f;
+            var tmp = go.AddComponent<TextMeshPro>();
+            tmp.text = text;
+            tmp.fontSize = 22f;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = flavor == BrothFlavorType.Tomato ? Color.white : new Color(0.15f, 0.1f, 0.05f);
+            tmp.rectTransform.sizeDelta = new Vector2(8f, 3f);
+            foreach (var t in Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include))
+            {
+                if (t.font != null) { tmp.font = t.font; break; }
+            }
+        }
+
+        static void ApplyPackLabel(Transform packRoot, BrothFlavorType flavor)
+        {
+            string texPath = flavor switch
+            {
+                BrothFlavorType.Tomato => "Assets/Art/Textures/Food/YeBroth/Label_Tomato.png",
+                BrothFlavorType.Spicy => "Assets/Art/Textures/Food/YeBroth/Label_Chicken.png",
+                _ => "Assets/Art/Textures/Food/YeBroth/Label_Original.png"
+            };
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            var label = FindChildRecursive(packRoot, "Pack_Label");
+            if (label == null || tex == null) return;
+            var r = label.GetComponent<Renderer>();
+            if (r == null) return;
+            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            var m = new Material(shader);
+            m.SetTexture("_BaseMap", tex);
+            if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", tex);
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white);
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.35f);
+            r.sharedMaterial = m;
         }
 
         static void BuildBowlVariant(Transform parent, string name, Vector3 localPos, Color broth, bool beef, bool chicken)
         {
-            var bowl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            bowl.name = name;
-            bowl.transform.SetParent(parent, false);
-            bowl.transform.localPosition = localPos;
-            bowl.transform.localScale = new Vector3(0.22f, 0.04f, 0.22f);
-            Object.DestroyImmediate(bowl.GetComponent<Collider>());
-            SetColor(bowl, new Color(0.92f, 0.92f, 0.90f));
-
-            var liquid = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            liquid.name = "Broth";
-            liquid.transform.SetParent(bowl.transform, false);
-            liquid.transform.localPosition = new Vector3(0f, 1.1f, 0f);
-            liquid.transform.localScale = new Vector3(0.85f, 0.35f, 0.85f);
-            Object.DestroyImmediate(liquid.GetComponent<Collider>());
-            SetColor(liquid, broth);
-
-            void topping(string n, Vector3 lp, Color c, float s)
+            string fbx = beef ? BowlTomatoFbx : BowlChickenFbx;
+            var bowl = SpawnYeFbx(parent, fbx, name, localPos, 0.28f);
+            if (bowl == null)
             {
-                var g = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                g.name = n;
-                g.transform.SetParent(bowl.transform, false);
-                g.transform.localPosition = lp;
-                g.transform.localScale = Vector3.one * s;
-                Object.DestroyImmediate(g.GetComponent<Collider>());
-                SetColor(g, c);
+                bowl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                bowl.name = name;
+                bowl.transform.SetParent(parent, false);
+                bowl.transform.localPosition = localPos;
+                bowl.transform.localScale = new Vector3(0.26f, 0.05f, 0.26f);
+                Object.DestroyImmediate(bowl.GetComponent<Collider>());
+                SetColor(bowl, new Color(0.94f, 0.94f, 0.92f));
             }
 
-            // shared toppings
-            topping("Greens", new Vector3(-0.25f, 1.6f, 0.1f), new Color(0.35f, 0.65f, 0.25f), 0.35f);
-            topping("WoodEar", new Vector3(0.2f, 1.55f, -0.15f), new Color(0.12f, 0.08f, 0.08f), 0.28f);
-            topping("QuailEgg", new Vector3(0.05f, 1.7f, 0.2f), new Color(0.95f, 0.9f, 0.75f), 0.3f);
-            topping("Tomato", new Vector3(-0.1f, 1.65f, -0.2f), new Color(0.85f, 0.25f, 0.18f), 0.32f);
-            topping("Tomato2", new Vector3(0.15f, 1.6f, 0.25f), new Color(0.85f, 0.25f, 0.18f), 0.28f);
+            var liquid = FindChildRecursive(bowl.transform, "Broth");
+            if (liquid != null)
+            {
+                var lr = liquid.GetComponent<Renderer>();
+                if (lr != null) SetColor(liquid.gameObject, broth);
+            }
 
-            if (beef)
-                topping("Beef", new Vector3(0.0f, 1.75f, 0.0f), new Color(0.55f, 0.2f, 0.15f), 0.4f);
-            if (chicken)
-                topping("Chicken", new Vector3(0.0f, 1.75f, 0.0f), new Color(0.78f, 0.58f, 0.32f), 0.42f);
+            var g = SpawnYeFbx(bowl.transform, GreensFbx, "Greens", new Vector3(-0.055f, 0.105f, 0.025f), 0.10f);
+            if (g != null) g.transform.localRotation = Quaternion.Euler(0f, 20f, 0f);
+            SpawnYeFbx(bowl.transform, WoodEarFbx, "WoodEar", new Vector3(0.05f, 0.105f, 0.02f), 0.09f);
+            SpawnYeFbx(bowl.transform, QuailEggFbx, "QuailEgg", new Vector3(0.035f, 0.108f, -0.04f), 0.05f);
+            var tom = SpawnYeFbx(bowl.transform, TomatoFbx, "TomatoSlices", new Vector3(-0.02f, 0.108f, -0.045f), 0.12f);
+            if (tom != null) tom.transform.localRotation = Quaternion.Euler(90f, 12f, 0f);
+            if (beef) SpawnYeFbx(bowl.transform, BeefFbx, "Beef", new Vector3(0.0f, 0.11f, 0.0f), 0.10f);
+            if (chicken) SpawnYeFbx(bowl.transform, ChickenFbx, "Chicken", new Vector3(0.0f, 0.11f, 0.0f), 0.09f);
+        }
+
+        static void EnlargeAromatics(Transform root)
+        {
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name.StartsWith("Aromatic_Ginger") || t.name.StartsWith("Aromatic_Garlic"))
+                    t.localScale *= 1.55f;
+                if (t.name.StartsWith("Aromatic_Scallion"))
+                    t.localScale *= 1.25f;
+            }
+        }
+
+        static GameObject SpawnYeFbx(Transform parent, string path, string name, Vector3 localPos, float targetSize)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null) return null;
+            var holder = new GameObject(name);
+            holder.transform.SetParent(parent, false);
+            holder.transform.localPosition = localPos;
+            holder.transform.localRotation = Quaternion.identity;
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            inst.transform.SetParent(holder.transform, false);
+            inst.name = name + "_Mesh";
+            StripColliders(holder);
+            FitLocal(holder.transform, inst.transform, targetSize);
+            PaintYeBroth(holder.transform);
+            return holder;
         }
 
         static string ApplyProductPanel()
@@ -380,10 +462,10 @@ namespace RestaurantVirtualTraining.EditorTools
                 return tmp;
             }
 
-            var title = MakeText("Title", "米线汤底工位", 0.92f, 0.82f, 22f, FontStyles.Bold);
-            var station = MakeText("Station", "工位 · 待命", 0.82f, 0.74f, 16f, FontStyles.Normal);
-            var step = MakeText("Step", "步骤", 0.74f, 0.58f, 15f, FontStyles.Normal);
-            var detail = MakeText("Detail", "详情", 0.58f, 0.28f, 13f, FontStyles.Normal);
+            var title = MakeText("Title", "米线汤底工位", 0.94f, 0.84f, 26f, FontStyles.Bold);
+            var station = MakeText("Station", "岗位：鸡汤熬制 · 待开始", 0.84f, 0.74f, 18f, FontStyles.Normal);
+            var step = MakeText("Step", "步骤 1/9：放入整鸡（装鸡）", 0.74f, 0.58f, 18f, FontStyles.Normal);
+            var detail = MakeText("Detail", "熬汤流程：切块熟鸡入锅 → 葱姜蒜香料盒 → 注水通电 → 文火熬制出汤", 0.58f, 0.28f, 15f, FontStyles.Normal);
             detail.color = new Color(0.85f, 0.88f, 0.9f, 1f);
 
             // progress
@@ -533,6 +615,7 @@ namespace RestaurantVirtualTraining.EditorTools
             if (m.HasProperty("_Color")) m.SetColor("_Color", c);
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
+            if (m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f);
             if (existing == null) AssetDatabase.CreateAsset(m, path);
             else EditorUtility.SetDirty(m);
             return m;
@@ -558,17 +641,34 @@ namespace RestaurantVirtualTraining.EditorTools
             {
                 var n = r.gameObject.name;
                 Material m = box;
-                if (n.Contains("Breast") || n.Contains("Bone") || n.Contains("Chunk_")) m = n.Contains("Breast") || n.Contains("Bone") ? chicken : skin;
+                if (n.Contains("Breast") || n.Contains("Bone") || n.Contains("Chunk_") || n.Contains("Drum") || n.Contains("Wing") || n.Contains("Knob") || n.Contains("Fat"))
+                    m = n.Contains("Bone") || n.Contains("Knob") ? YeMat("M_Ye_ChickenBone", new Color(0.93f, 0.89f, 0.78f), 0.4f)
+                        : (n.Contains("Breast") || n.Contains("Fat") ? chicken : skin);
                 if (n.Contains("Lid")) m = lid;
                 if (n.Contains("Ginger")) m = ginger;
                 if (n.Contains("Garlic")) m = garlic;
-                if (n.Contains("Scallion")) m = scallion;
+                if (n.Contains("Scallion")) m = n.Contains("ScallionW") ? YeMat("M_Ye_ScallionWhite", new Color(0.90f, 0.94f, 0.84f)) : scallion;
+                if (n.Contains("Leaf") || n.Contains("Greens")) m = YeMat("M_Ye_Greens", new Color(0.28f, 0.58f, 0.20f));
+                if (n.Contains("Stem")) m = YeMat("M_Ye_GreensStem", new Color(0.55f, 0.72f, 0.32f));
+                if (n.Contains("WoodEar")) m = YeMat("M_Ye_WoodEar", new Color(0.34f, 0.20f, 0.14f), 0.45f);
+                if (n.Contains("QuailEgg") && !n.Contains("Speck")) m = YeMat("M_Ye_QuailEgg", new Color(0.95f, 0.91f, 0.78f), 0.35f);
+                if (n.Contains("Speck")) m = YeMat("M_Ye_QuailSpeck", new Color(0.45f, 0.32f, 0.18f));
+                if (n.Contains("TomatoSlice") && !n.Contains("Inner")) m = YeMat("M_Ye_Tomato", new Color(0.82f, 0.16f, 0.12f));
+                if (n.Contains("TomatoSliceInner") || n.Contains("Inner") && n.Contains("Tomato")) m = YeMat("M_Ye_TomatoInner", new Color(0.90f, 0.38f, 0.28f));
+                if (n.Contains("Beef")) m = YeMat("M_Ye_Beef", new Color(0.48f, 0.16f, 0.14f));
+                if (n.Contains("NoodleBowl") || n.Contains("BowlCeramic")) m = YeMat("M_Ye_Bowl", new Color(0.93f, 0.92f, 0.88f), 0.28f);
+                if (n == "Broth" && root.name.Contains("Tomato")) m = YeMat("M_Ye_BrothTomato", new Color(0.78f, 0.28f, 0.16f), 0.22f);
+                if (n == "Broth" && root.name.Contains("Chicken")) m = YeMat("M_Ye_BrothChicken", new Color(0.82f, 0.62f, 0.28f), 0.22f);
                 if (n.Contains("Powder") || n.Contains("Content")) m = powder;
                 if (root.name.Contains("Tomato") && (n.Contains("Content") || n.Contains("Pack_"))) m = n.Contains("Content") ? sauce : packT;
-                if (root.name.Contains("Spicy") && (n.Contains("Content") || n.Contains("Pack_") || n.Contains("Tear"))) m = n.Contains("Content") ? sauce : packS;
+                if (root.name.Contains("Spicy") && (n.Contains("Content") || n.Contains("Pack_") || n.Contains("Tear"))) m = n.Contains("Content") ? sauce : YeMat("M_Ye_PackChicken", new Color(0.95f, 0.82f, 0.40f));
+                if (n.Contains("TearFlap") && root.name.Contains("Tomato")) m = packT;
+                if (n.Contains("TearFlap") && root.name.Contains("Original")) m = packO;
                 if (root.name.Contains("Original") && (n.Contains("Pack_") || n.Contains("Tear") || n.Contains("Label"))) m = n.Contains("Powder") ? powder : (n.Contains("Label") ? inner : packO);
                 if (n.Contains("Label") || n.Contains("Inner")) m = n.Contains("Inner") && !n.Contains("Pack") ? box : inner;
-                if (root.name.Contains("Chicken") || root.name.Contains("Cooked")) m = n.Contains("Breast") || n.Contains("Bone") ? chicken : skin;
+                if (root.name.Contains("CookedChicken") || root.name.Contains("Meat_Chicken") || root.name == "Chicken")
+                    m = n.Contains("Bone") || n.Contains("Knob") ? YeMat("M_Ye_ChickenBone", new Color(0.93f, 0.89f, 0.78f), 0.4f)
+                        : (n.Contains("Breast") || n.Contains("Fat") ? chicken : skin);
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++) mats[i] = m;
                 r.sharedMaterials = mats;

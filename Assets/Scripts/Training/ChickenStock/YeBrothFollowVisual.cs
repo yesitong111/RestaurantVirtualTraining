@@ -8,29 +8,55 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
     public class YeBrothFollowVisual : MonoBehaviour
     {
         [SerializeField] private Transform followTarget;
-        [SerializeField] private bool matchScale = false;
+        [SerializeField] private bool matchScale;
         [SerializeField] private bool hideWhenTargetInactive = true;
         [SerializeField] private Vector3 localOffset;
         [SerializeField] private Vector3 localEulerOffset;
+        [SerializeField] private bool lockWorldPose;
+        [SerializeField] private Vector3 lockedWorldPosition;
+        [SerializeField] private Vector3 lockedWorldEuler;
 
-        public void Configure(Transform target, Vector3 offset, Vector3 eulerOffset, bool scale = false)
+        public Transform FollowTarget => followTarget;
+
+        public void Configure(Transform target, Vector3 offset, Vector3 eulerOffset, bool scale = false, bool hideIfInactive = true)
         {
             followTarget = target;
             localOffset = offset;
             localEulerOffset = eulerOffset;
             matchScale = scale;
+            hideWhenTargetInactive = hideIfInactive;
+            lockWorldPose = false;
         }
 
-        private void LateUpdate()
+        /// <summary>表现物锁在世界位，避免跟到锅槽里；仍可随目标显隐，不改目标 Transform。</summary>
+        public void ConfigureWorldPose(Transform target, Vector3 worldPosition, Vector3 worldEuler, bool hideIfInactive = false)
         {
-            if (followTarget == null) return;
-            bool show = !hideWhenTargetInactive || followTarget.gameObject.activeInHierarchy;
+            followTarget = target;
+            lockWorldPose = true;
+            lockedWorldPosition = worldPosition;
+            lockedWorldEuler = worldEuler;
+            hideWhenTargetInactive = hideIfInactive;
+            matchScale = false;
+        }
+
+        public void SnapNow()
+        {
+            bool show = followTarget == null
+                ? true
+                : (!hideWhenTargetInactive || followTarget.gameObject.activeInHierarchy);
             if (gameObject.activeSelf != show) gameObject.SetActive(show);
             if (!show) return;
-
+            if (lockWorldPose)
+            {
+                transform.SetPositionAndRotation(lockedWorldPosition, Quaternion.Euler(lockedWorldEuler));
+                return;
+            }
+            if (followTarget == null) return;
             var rot = followTarget.rotation * Quaternion.Euler(localEulerOffset);
             transform.SetPositionAndRotation(followTarget.TransformPoint(localOffset), rot);
             if (matchScale) transform.localScale = followTarget.lossyScale;
         }
+
+        private void LateUpdate() => SnapNow();
     }
 }

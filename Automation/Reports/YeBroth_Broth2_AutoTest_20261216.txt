@@ -1,0 +1,9 @@
+YeBroth broth2 AutoTest 2026-12-16
+Branch: cursor/store-p0-shell-remaster-f844
+Console Error: 0
+
+BrothFlowAutoTest PASSED
+NoodleFlowAutoTest PASSED 18/18
+ChickenStockFlowAutoTestV2 PASSED
+
+Visual: FAIL (see Spatial_Layout_Validation.md)
