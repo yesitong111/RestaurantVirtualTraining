@@ -111,20 +111,18 @@ namespace RestaurantVirtualTraining.UI
             _overlayRoot.anchorMax = new Vector2(0.5f, 0.5f);
             _overlayRoot.pivot = new Vector2(0.5f, 0.5f);
             _overlayRoot.anchoredPosition = Vector2.zero;
-            _overlayRoot.sizeDelta = new Vector2(160f, 160f);
+            _overlayRoot.sizeDelta = new Vector2(48f, 48f);
             _overlayRoot.localScale = Vector3.one;
 
-            // 固定像素尺寸：1280 截图里十字跨度约 120px，粗臂+黑边，浅色玻璃上也能一眼看到。
-            CreateBar("OutlineL", new Vector2(52f, 18f), new Vector2(-46f, 0f), OutlineColor);
-            CreateBar("OutlineR", new Vector2(52f, 18f), new Vector2(46f, 0f), OutlineColor);
-            CreateBar("OutlineU", new Vector2(18f, 52f), new Vector2(0f, 46f), OutlineColor);
-            CreateBar("OutlineD", new Vector2(18f, 52f), new Vector2(0f, -46f), OutlineColor);
-            CreateBar("ArmL", new Vector2(44f, 10f), new Vector2(-46f, 0f), FillColor);
-            CreateBar("ArmR", new Vector2(44f, 10f), new Vector2(46f, 0f), FillColor);
-            CreateBar("ArmU", new Vector2(10f, 44f), new Vector2(0f, 46f), FillColor);
-            CreateBar("ArmD", new Vector2(10f, 44f), new Vector2(0f, -46f), FillColor);
-            CreateBar("DotOutline", new Vector2(16f, 16f), Vector2.zero, OutlineColor);
-            CreateBar("Dot", new Vector2(8f, 8f), Vector2.zero, FillColor);
+            // 常见第一人称尺寸：细线、中间留空，黑边保证浅色玻璃上仍能看清，不挡工位。
+            CreateBar("OutlineL", new Vector2(14f, 4f), new Vector2(-12f, 0f), OutlineColor);
+            CreateBar("OutlineR", new Vector2(14f, 4f), new Vector2(12f, 0f), OutlineColor);
+            CreateBar("OutlineU", new Vector2(4f, 14f), new Vector2(0f, 12f), OutlineColor);
+            CreateBar("OutlineD", new Vector2(4f, 14f), new Vector2(0f, -12f), OutlineColor);
+            CreateBar("ArmL", new Vector2(12f, 2f), new Vector2(-12f, 0f), FillColor);
+            CreateBar("ArmR", new Vector2(12f, 2f), new Vector2(12f, 0f), FillColor);
+            CreateBar("ArmU", new Vector2(2f, 12f), new Vector2(0f, 12f), FillColor);
+            CreateBar("ArmD", new Vector2(2f, 12f), new Vector2(0f, -12f), FillColor);
 
             _built = true;
             RefreshOverlayVisible();
