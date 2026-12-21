@@ -355,6 +355,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (!_sessionActive || _paused) return;
             _paused = true;
             ShowScreen(TrainingUiScreen.Pause);
+            PauseMenuReadability.ApplyIfPresent();
             SetGameplayForMenu(true);
         }
 
