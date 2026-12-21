@@ -15,11 +15,12 @@ namespace RestaurantVirtualTraining.UI
         [SerializeField] private GameObject pauseHintPanel;
 
         [Header("Visual Settings")]
-        [SerializeField] private Color normalColor = new Color(1f, 1f, 1f, 0.95f);
-        [SerializeField] private Color outlineColor = new Color(0.05f, 0.06f, 0.07f, 0.92f);
+        [SerializeField] private Color normalColor = new Color(1f, 1f, 1f, 1f);
+        [SerializeField] private Color outlineColor = new Color(0.02f, 0.02f, 0.02f, 1f);
 
         private RectTransform _crosshairRoot;
         private bool _built;
+        private static Sprite _whiteSprite;
 
         private void Awake()
         {
@@ -71,38 +72,68 @@ namespace RestaurantVirtualTraining.UI
             if (crosshairImage == null) return;
 
             _crosshairRoot = crosshairImage.rectTransform;
-            _crosshairRoot.sizeDelta = new Vector2(22f, 22f);
+            _crosshairRoot.sizeDelta = new Vector2(96f, 96f);
             crosshairImage.color = new Color(1f, 1f, 1f, 0f);
             crosshairImage.raycastTarget = false;
-            crosshairImage.enabled = true;
+            crosshairImage.enabled = false;
 
-            CreateBar("OutlineH", new Vector2(18f, 4f), outlineColor);
-            CreateBar("OutlineV", new Vector2(4f, 18f), outlineColor);
-            CreateBar("ArmH", new Vector2(16f, 2f), normalColor);
-            CreateBar("ArmV", new Vector2(2f, 16f), normalColor);
-            CreateBar("Dot", new Vector2(3f, 3f), normalColor);
+            // 1920 参考分辨率下也要够粗，Game View 缩到 1280 后仍能看清十字。
+            CreateBar("OutlineL", new Vector2(30f, 12f), new Vector2(-27f, 0f), outlineColor);
+            CreateBar("OutlineR", new Vector2(30f, 12f), new Vector2(27f, 0f), outlineColor);
+            CreateBar("OutlineU", new Vector2(12f, 30f), new Vector2(0f, 27f), outlineColor);
+            CreateBar("OutlineD", new Vector2(12f, 30f), new Vector2(0f, -27f), outlineColor);
+            CreateBar("ArmL", new Vector2(26f, 6f), new Vector2(-27f, 0f), normalColor);
+            CreateBar("ArmR", new Vector2(26f, 6f), new Vector2(27f, 0f), normalColor);
+            CreateBar("ArmU", new Vector2(6f, 26f), new Vector2(0f, 27f), normalColor);
+            CreateBar("ArmD", new Vector2(6f, 26f), new Vector2(0f, -27f), normalColor);
+            CreateBar("DotOutline", new Vector2(12f, 12f), Vector2.zero, outlineColor);
+            CreateBar("Dot", new Vector2(6f, 6f), Vector2.zero, normalColor);
             _built = true;
         }
 
-        private void CreateBar(string name, Vector2 size, Color color)
+        private void CreateBar(string name, Vector2 size, Vector2 anchoredPos, Color color)
         {
             Transform existing = _crosshairRoot.Find(name);
             GameObject go = existing != null ? existing.gameObject : new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             go.layer = _crosshairRoot.gameObject.layer;
+            go.SetActive(true);
             RectTransform rt = go.GetComponent<RectTransform>();
             rt.SetParent(_crosshairRoot, false);
+            rt.SetAsLastSibling();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = Vector2.zero;
+            rt.anchoredPosition = anchoredPos;
             rt.sizeDelta = size;
             rt.localScale = Vector3.one;
             rt.localRotation = Quaternion.identity;
 
             Image image = go.GetComponent<Image>();
+            image.sprite = WhiteSprite();
+            image.type = Image.Type.Simple;
             image.color = color;
             image.raycastTarget = false;
-            image.sprite = null;
+            image.maskable = false;
+
+            CanvasRenderer renderer = go.GetComponent<CanvasRenderer>();
+            if (renderer != null)
+            {
+                renderer.cullTransparentMesh = false;
+            }
+        }
+
+        private static Sprite WhiteSprite()
+        {
+            if (_whiteSprite != null) return _whiteSprite;
+
+            Texture2D tex = Texture2D.whiteTexture;
+            _whiteSprite = Sprite.Create(
+                tex,
+                new Rect(0f, 0f, tex.width, tex.height),
+                new Vector2(0.5f, 0.5f),
+                100f);
+            _whiteSprite.name = "CrosshairWhite";
+            return _whiteSprite;
         }
     }
 }
