@@ -5,8 +5,8 @@ using UnityEngine.InputSystem;
 namespace RestaurantVirtualTraining.Player
 {
     /// <summary>
-    /// 职业仿真培训用第一人称玩家控制器（基于 CharacterController 与 Unity New Input System）。
-    /// 支持 WASD 移动、Shift 可选加速、鼠标视角旋转、重力贴地以及 ESC 释放/点击锁定鼠标。
+    /// 商业餐厅模拟手感的第一人称控制器：镜头朝向决定 WASD，鼠标锁定观察，
+    /// 俯仰限位；菜单/暂停时释放鼠标并停住视角。不改 Time.timeScale。
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class FirstPersonController : MonoBehaviour
@@ -19,24 +19,27 @@ namespace RestaurantVirtualTraining.Player
         [SerializeField] private InputActionAsset inputActions;
 
         [Header("Movement Settings")]
-        [Tooltip("厨房场景自然步行速度 (m/s)")]
-        [SerializeField] private float walkSpeed = 2.4f;
+        [Tooltip("店内步行速度 (m/s)")]
+        [SerializeField] private float walkSpeed = 3.2f;
 
         [Tooltip("按住 Shift 时的加速移动速度 (m/s)")]
-        [SerializeField] private float sprintSpeed = 3.8f;
+        [SerializeField] private float sprintSpeed = 5.0f;
 
         [Tooltip("重力加速度 (m/s^2)")]
         [SerializeField] private float gravity = -18.0f;
 
         [Header("Look Settings")]
-        [Tooltip("鼠标视角灵敏度")]
-        [SerializeField] private float mouseSensitivity = 0.12f;
+        [Tooltip("鼠标视角灵敏度（Pointer delta 像素）")]
+        [SerializeField] private float mouseSensitivity = 0.10f;
 
         [Tooltip("俯仰角下限（度）")]
         [SerializeField] private float minPitch = -80.0f;
 
         [Tooltip("俯仰角上限（度）")]
         [SerializeField] private float maxPitch = 80.0f;
+
+        [Tooltip("眼睛高度（米），Play 时把镜头收回角色头部")]
+        [SerializeField] private float eyeHeight = 1.65f;
 
         [Header("Cursor Settings")]
         [Tooltip("启动时是否自动锁定鼠标")]
@@ -51,6 +54,7 @@ namespace RestaurantVirtualTraining.Player
         private float _verticalVelocity;
         private bool _isCursorLocked;
         private bool _gameplayEnabled = true;
+        private int _suppressLookFrames;
 
         /// <summary>当前鼠标是否处于锁定观察状态。</summary>
         public bool IsCursorLocked => _isCursorLocked;
@@ -74,11 +78,14 @@ namespace RestaurantVirtualTraining.Player
                 }
             }
 
+            RecenterCameraRig();
+
             if (cameraPivot != null)
             {
                 float initialX = cameraPivot.localEulerAngles.x;
                 if (initialX > 180f) initialX -= 360f;
                 _pitch = Mathf.Clamp(initialX, minPitch, maxPitch);
+                cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
             }
 
             BindInputActions();
@@ -100,7 +107,8 @@ namespace RestaurantVirtualTraining.Player
 
         private void Start()
         {
-            SetCursorLock(lockCursorOnStart);
+            RecenterCameraRig();
+            SetCursorLock(lockCursorOnStart && _gameplayEnabled);
         }
 
         private void Update()
@@ -108,6 +116,7 @@ namespace RestaurantVirtualTraining.Player
             if (!_gameplayEnabled)
             {
                 ApplyGravityOnly();
+                EnforceCursorForUi();
                 return;
             }
 
@@ -131,7 +140,10 @@ namespace RestaurantVirtualTraining.Player
         {
             _gameplayEnabled = enabled;
             if (!enabled)
+            {
                 SetCursorLock(false);
+                _suppressLookFrames = 0;
+            }
         }
 
         public void SetLockCursorOnStart(bool lockOnStart)
@@ -149,6 +161,16 @@ namespace RestaurantVirtualTraining.Player
             _moveAction = playerMap.FindAction("Move", false);
             _lookAction = playerMap.FindAction("Look", false);
             _sprintAction = playerMap.FindAction("Sprint", false);
+        }
+
+        private void RecenterCameraRig()
+        {
+            if (cameraPivot == null) return;
+
+            // 镜头必须在角色头部：偏移会让 WASD 与视线脱节，并造成绕角色公转。
+            cameraPivot.localPosition = new Vector3(0f, eyeHeight, 0f);
+            Vector3 localEuler = cameraPivot.localEulerAngles;
+            cameraPivot.localRotation = Quaternion.Euler(localEuler.x > 180f ? localEuler.x - 360f : localEuler.x, 0f, 0f);
         }
 
         private void HandleCursorToggle()
@@ -172,23 +194,38 @@ namespace RestaurantVirtualTraining.Player
         {
             if (cameraPivot == null) return;
 
-            Vector2 lookDelta = Vector2.zero;
-            if (_lookAction != null)
+            if (_suppressLookFrames > 0)
             {
-                lookDelta = _lookAction.ReadValue<Vector2>();
+                _suppressLookFrames--;
+                return;
             }
-            else if (Mouse.current != null)
-            {
-                lookDelta = Mouse.current.delta.ReadValue();
-            }
+
+            Vector2 lookDelta = ReadLookDelta();
+            if (lookDelta.sqrMagnitude < 0.0001f) return;
 
             float yawDelta = lookDelta.x * mouseSensitivity;
             float pitchDelta = lookDelta.y * mouseSensitivity;
 
-            transform.Rotate(Vector3.up, yawDelta, Space.Self);
+            transform.Rotate(Vector3.up, yawDelta, Space.World);
 
+            // Pointer delta Y 向上为正；相机 local X 增大为低头，故取减号，俯仰不反转。
             _pitch = Mathf.Clamp(_pitch - pitchDelta, minPitch, maxPitch);
             cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+        }
+
+        private Vector2 ReadLookDelta()
+        {
+            if (_lookAction != null)
+            {
+                return _lookAction.ReadValue<Vector2>();
+            }
+
+            if (Mouse.current != null)
+            {
+                return Mouse.current.delta.ReadValue();
+            }
+
+            return Vector2.zero;
         }
 
         private void HandleMovement()
@@ -199,7 +236,8 @@ namespace RestaurantVirtualTraining.Player
             bool isSprinting = ReadSprintInput();
             float speed = isSprinting ? sprintSpeed : walkSpeed;
 
-            Vector3 horizontalMove = (transform.right * moveInput.x + transform.forward * moveInput.y);
+            GetPlanarLookAxes(out Vector3 planarForward, out Vector3 planarRight);
+            Vector3 horizontalMove = planarRight * moveInput.x + planarForward * moveInput.y;
             if (horizontalMove.sqrMagnitude > 1f)
             {
                 horizontalMove.Normalize();
@@ -209,6 +247,28 @@ namespace RestaurantVirtualTraining.Player
 
             Vector3 velocity = horizontalMove * speed + Vector3.up * _verticalVelocity;
             _controller.Move(velocity * Time.deltaTime);
+        }
+
+        private void GetPlanarLookAxes(out Vector3 planarForward, out Vector3 planarRight)
+        {
+            Transform look = cameraPivot != null ? cameraPivot : transform;
+            planarForward = look.forward;
+            planarForward.y = 0f;
+            if (planarForward.sqrMagnitude < 0.0001f)
+            {
+                planarForward = transform.forward;
+                planarForward.y = 0f;
+            }
+            planarForward.Normalize();
+
+            planarRight = look.right;
+            planarRight.y = 0f;
+            if (planarRight.sqrMagnitude < 0.0001f)
+            {
+                planarRight = transform.right;
+                planarRight.y = 0f;
+            }
+            planarRight.Normalize();
         }
 
         private void ApplyGravityOnly()
@@ -257,12 +317,30 @@ namespace RestaurantVirtualTraining.Player
             return kb != null && kb.leftShiftKey.isPressed;
         }
 
+        private void EnforceCursorForUi()
+        {
+            if (_isCursorLocked || Cursor.lockState != CursorLockMode.None || !Cursor.visible)
+            {
+                SetCursorLock(false);
+            }
+        }
+
         /// <summary>设置鼠标锁定状态并通知 UI。</summary>
         public void SetCursorLock(bool locked)
         {
+            if (locked && !_gameplayEnabled)
+            {
+                locked = false;
+            }
+
+            bool becameLocked = locked && !_isCursorLocked;
             _isCursorLocked = locked;
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;
+            if (becameLocked)
+            {
+                _suppressLookFrames = 3;
+            }
             OnCursorLockChanged?.Invoke(_isCursorLocked);
         }
     }
