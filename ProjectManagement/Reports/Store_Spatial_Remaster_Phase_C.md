@@ -130,4 +130,7 @@ Play Mode 实走：顾客过道尽头被隔断挡住；员工从过道绕到门�
 
 ## 9. Git
 
-见提交记录。只暂存本阶段场景、方案、报告、截图、指纹和中文日志。开工前已脏的 YeBroth 材质、Ye5 材质和 TMP 字体不纳入本次提交。
+- Commit：`54a4fb5cd31fb60409ce43053a824bf86463c14a`
+- 说明：`feat(scene): 重建真实门店前厅后厨与员工通道布局`
+- 只暂存本阶段场景、方案、报告、截图、指纹和中文日志。开工前已脏的 YeBroth 材质、Ye5 材质和 TMP 字体不纳入本次提交。
+- Push：成功，`9f4a70a..54a4fb5` 到 `origin/cursor/store-p0-shell-remaster-f844`。
