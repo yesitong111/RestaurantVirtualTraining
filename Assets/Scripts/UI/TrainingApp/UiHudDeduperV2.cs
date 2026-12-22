@@ -13,6 +13,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         [SerializeField] private TMP_Text stationStepText;
         [SerializeField] private GameObject stationPanel;
         [SerializeField] private TrainingAppFlowController flow;
+        [SerializeField] private RectTransform objectiveCard;
 
         private void LateUpdate()
         {
@@ -28,6 +29,14 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                                     && !string.IsNullOrWhiteSpace(stationStepText.text);
             if (hudStepText.gameObject.activeSelf == stationShowsStep)
                 hudStepText.gameObject.SetActive(!stationShowsStep);
+
+            if (objectiveCard == null) objectiveCard = hudStepText.transform.parent as RectTransform;
+            if (objectiveCard != null)
+            {
+                float height = stationShowsStep ? 132f : 176f;
+                if (!Mathf.Approximately(objectiveCard.sizeDelta.y, height))
+                    objectiveCard.sizeDelta = new Vector2(objectiveCard.sizeDelta.x, height);
+            }
         }
     }
 }

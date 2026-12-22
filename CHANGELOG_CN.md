@@ -6,6 +6,7 @@
 - 主菜单增加食材设备认知、米线制作实训、岗位考核三张模块卡；开始培训后的工位选择改为带场景图的三张工位卡
 - 训练 HUD 改为顶栏、左侧目标卡、底部操作提示和右侧工位进度，米线模块不再叠显示汤底工位步骤
 - 暂停页和成绩报告按同一套纸面、强调色、圆角和按钮状态重做。报告读取现有结算摘要，不另算分数
+- 训练 HUD 的工位文字改为分行排版，状态枚举在界面上显示为中文；成绩报告拆成完成情况、正确步骤、错误步骤和扣分原因
 - 按钮补齐悬停、按下、焦点和禁用反馈。1920×1080、1280×720 和 16:10 主菜单已截图检查
 - 四项 FlowAutoTest 通过。空间比例和设备布局未改，空间视觉验收仍为 FAIL
 - 报告：`ProjectManagement/Reports/UI_Product_Quality_Acceptance_v2.md`、`ProjectManagement/UI_Design/UI_Design_System_v2.md`、`ProjectManagement/UI_Design/UI_Reference_Study_v2.md`

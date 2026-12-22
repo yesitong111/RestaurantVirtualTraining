@@ -58,7 +58,7 @@ namespace RestaurantVirtualTraining.EditorTools
             var scene = EditorSceneManager.GetActiveScene();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            return "OK UI Product V2f";
+            return "OK UI Product V2g";
         }
 
         static void StyleMainMenu(Transform menu, TMP_FontAsset font, Sprite round16, Sprite round12)
@@ -371,8 +371,8 @@ namespace RestaurantVirtualTraining.EditorTools
             var card = panel.Find("ResultCard");
             if (card == null) return;
             var rt = card as RectTransform;
-            rt.anchorMin = new Vector2(0.08f, 0.08f);
-            rt.anchorMax = new Vector2(0.92f, 0.92f);
+            rt.anchorMin = new Vector2(0.10f, 0.08f);
+            rt.anchorMax = new Vector2(0.90f, 0.92f);
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
             Paint(card, round16, Paper);
@@ -390,42 +390,42 @@ namespace RestaurantVirtualTraining.EditorTools
             if (plate != null)
             {
                 var prt = plate as RectTransform;
-                prt.anchorMin = new Vector2(0.04f, 0.58f);
+                prt.anchorMin = new Vector2(0.05f, 0.36f);
                 prt.anchorMax = new Vector2(0.34f, 0.86f);
                 prt.offsetMin = Vector2.zero;
                 prt.offsetMax = Vector2.zero;
                 Paint(plate, round12, HudGlass);
             }
 
-            var score = EnsureText(card, "ScoreValue", font, "—", 56, Paper, FontStyles.Bold);
-            Place(score.rectTransform, new Vector2(0.06f, 0.66f), new Vector2(0.32f, 0.84f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var score = EnsureText(card, "ScoreValue", font, "—", 64, Paper, FontStyles.Bold);
+            Place(score.rectTransform, new Vector2(0.06f, 0.58f), new Vector2(0.33f, 0.82f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             score.alignment = TextAlignmentOptions.Center;
-            var caption = EnsureText(card, "ScoreCaption", font, "完成度", 16, Gold, FontStyles.Normal);
-            Place(caption.rectTransform, new Vector2(0.06f, 0.60f), new Vector2(0.32f, 0.66f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var caption = EnsureText(card, "ScoreCaption", font, "完成度", 18, Gold, FontStyles.Normal);
+            Place(caption.rectTransform, new Vector2(0.06f, 0.50f), new Vector2(0.33f, 0.58f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             caption.alignment = TextAlignmentOptions.Center;
 
             var fillBg = EnsureImage(card, "ScoreTrack", round8);
             var fbrt = fillBg.rectTransform;
-            fbrt.anchorMin = new Vector2(0.07f, 0.545f);
-            fbrt.anchorMax = new Vector2(0.31f, 0.575f);
+            fbrt.anchorMin = new Vector2(0.08f, 0.42f);
+            fbrt.anchorMax = new Vector2(0.31f, 0.455f);
             fbrt.offsetMin = Vector2.zero;
             fbrt.offsetMax = Vector2.zero;
-            fillBg.color = new Color(1f, 1f, 1f, 0.18f);
+            fillBg.color = new Color(1f, 1f, 1f, 0.22f);
             fillBg.raycastTarget = false;
             var fill = EnsureImage(card, "ScoreFill", round8);
             var frt = fill.rectTransform;
-            frt.anchorMin = new Vector2(0.07f, 0.545f);
-            frt.anchorMax = new Vector2(0.31f, 0.575f);
+            frt.anchorMin = new Vector2(0.08f, 0.42f);
+            frt.anchorMax = new Vector2(0.31f, 0.455f);
             frt.offsetMin = Vector2.zero;
             frt.offsetMax = Vector2.zero;
             fill.color = Gold;
             fill.type = Image.Type.Filled;
             fill.fillMethod = Image.FillMethod.Horizontal;
-            fill.fillAmount = 0.4f;
+            fill.fillAmount = 0f;
             fill.raycastTarget = false;
 
-            var verdict = EnsureText(card, "VerdictText", font, "—", 22, Ink, FontStyles.Bold);
-            Place(verdict.rectTransform, new Vector2(0.38f, 0.74f), new Vector2(0.94f, 0.84f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
+            var verdict = EnsureText(card, "VerdictText", font, "—", 28, Ink, FontStyles.Bold);
+            Place(verdict.rectTransform, new Vector2(0.38f, 0.78f), new Vector2(0.95f, 0.88f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
 
             var summary = card.Find("Summary")?.GetComponent<TMP_Text>();
             if (summary != null)
@@ -434,21 +434,17 @@ namespace RestaurantVirtualTraining.EditorTools
                 summary.raycastTarget = false;
             }
 
-            var evidence = EnsureText(card, "EvidenceText", font, "", 18, Ink, FontStyles.Normal);
-            evidence.lineSpacing = 6f;
-            evidence.textWrappingMode = TextWrappingModes.Normal;
-            evidence.alignment = TextAlignmentOptions.TopLeft;
-            var ert = evidence.rectTransform;
-            ert.anchorMin = new Vector2(0.38f, 0.28f);
-            ert.anchorMax = new Vector2(0.94f, 0.74f);
-            ert.offsetMin = Vector2.zero;
-            ert.offsetMax = Vector2.zero;
+            var evidence = EnsureSection(card, "EvidenceText", font, 0.38f, 0.60f, 0.95f, 0.78f);
+            var correct = EnsureSection(card, "CorrectText", font, 0.38f, 0.50f, 0.95f, 0.60f);
+            var errors = EnsureSection(card, "ErrorStepsText", font, 0.38f, 0.40f, 0.95f, 0.50f);
+            var deduction = EnsureSection(card, "DeductionText", font, 0.38f, 0.30f, 0.95f, 0.40f);
 
-            var advice = EnsureText(card, "AdviceText", font, "", 16, Jade, FontStyles.Normal);
+            var advice = EnsureText(card, "AdviceText", font, "", 18, Jade, FontStyles.Normal);
             advice.textWrappingMode = TextWrappingModes.Normal;
+            advice.alignment = TextAlignmentOptions.TopLeft;
             var art = advice.rectTransform;
-            art.anchorMin = new Vector2(0.04f, 0.22f);
-            art.anchorMax = new Vector2(0.34f, 0.52f);
+            art.anchorMin = new Vector2(0.05f, 0.16f);
+            art.anchorMax = new Vector2(0.95f, 0.27f);
             art.offsetMin = Vector2.zero;
             art.offsetMax = Vector2.zero;
 
@@ -484,6 +480,9 @@ namespace RestaurantVirtualTraining.EditorTools
             so.FindProperty("scoreCaption").objectReferenceValue = caption;
             so.FindProperty("verdictText").objectReferenceValue = verdict;
             so.FindProperty("evidenceText").objectReferenceValue = evidence;
+            so.FindProperty("correctText").objectReferenceValue = correct;
+            so.FindProperty("errorStepsText").objectReferenceValue = errors;
+            so.FindProperty("deductionText").objectReferenceValue = deduction;
             so.FindProperty("adviceText").objectReferenceValue = advice;
             so.FindProperty("scoreFill").objectReferenceValue = fill;
             so.FindProperty("retryButton").objectReferenceValue = card.Find("Btn_Retry")?.GetComponent<Button>();
@@ -555,10 +554,11 @@ namespace RestaurantVirtualTraining.EditorTools
                 brt.anchorMin = new Vector2(0.5f, 0f);
                 brt.anchorMax = new Vector2(0.5f, 0f);
                 brt.pivot = new Vector2(0.5f, 0f);
-                brt.anchoredPosition = new Vector2(0f, 28f);
-                brt.sizeDelta = new Vector2(640f, 64f);
+                brt.anchoredPosition = new Vector2(0f, 24f);
+                brt.sizeDelta = new Vector2(920f, 72f);
                 Paint(bottom, round12, HudGlass);
-                PlaceHudLine(bottom.Find("PromptText"), font, 0.04f, 0.15f, 0.62f, 0.85f, 16, Paper);
+                PlaceHudLine(bottom.Find("PromptText"), font, 0.03f, 0.12f, 0.78f, 0.88f, 16, Paper);
+                StyleProgress(objective.Find("Progress"));
                 var finish = bottom.Find("Btn_Finish") as RectTransform;
                 if (finish != null)
                 {
@@ -577,20 +577,38 @@ namespace RestaurantVirtualTraining.EditorTools
                 srt.anchorMin = srt.anchorMax = new Vector2(1f, 1f);
                 srt.pivot = new Vector2(1f, 1f);
                 srt.anchoredPosition = new Vector2(-24f, -92f);
-                srt.sizeDelta = new Vector2(440f, 210f);
+                srt.sizeDelta = new Vector2(460f, 196f);
                 Paint(station, round12, HudGlass);
-                foreach (var tmp in station.GetComponentsInChildren<TMP_Text>(true))
-                {
-                    if (font != null) tmp.font = font;
-                    tmp.textWrappingMode = TextWrappingModes.Normal;
-                    tmp.overflowMode = TextOverflowModes.Overflow;
-                    tmp.color = Paper;
-                    if (tmp.fontSize > 22f) tmp.fontSize = 22f;
-                }
+                PlaceHudLine(station.Find("Title"), font, 0.06f, 0.78f, 0.94f, 0.96f, 18, Gold);
+                PlaceHudLine(station.Find("Station"), font, 0.06f, 0.62f, 0.94f, 0.78f, 16, Paper);
+                PlaceHudLine(station.Find("Step"), font, 0.06f, 0.40f, 0.94f, 0.62f, 16, Paper);
                 var step = station.Find("Step");
-                if (step != null) step.gameObject.SetActive(true);
+                if (step != null)
+                {
+                    step.gameObject.SetActive(true);
+                    var stepTmp = step.GetComponent<TMP_Text>();
+                    if (stepTmp != null) stepTmp.overflowMode = TextOverflowModes.Ellipsis;
+                }
                 var detail = station.Find("Detail");
                 if (detail != null) detail.gameObject.SetActive(false);
+                var stationProgress = station.Find("Progress") as RectTransform;
+                if (stationProgress != null)
+                {
+                    stationProgress.anchorMin = new Vector2(0.06f, 0.24f);
+                    stationProgress.anchorMax = new Vector2(0.74f, 0.36f);
+                    stationProgress.offsetMin = Vector2.zero;
+                    stationProgress.offsetMax = Vector2.zero;
+                    StyleProgress(stationProgress);
+                }
+                PlaceHudLine(station.Find("ProgressLabel"), font, 0.76f, 0.22f, 0.94f, 0.38f, 16, Gold);
+                var dots = station.Find("StepDots") as RectTransform;
+                if (dots != null)
+                {
+                    dots.anchorMin = new Vector2(0.06f, 0.06f);
+                    dots.anchorMax = new Vector2(0.94f, 0.20f);
+                    dots.offsetMin = Vector2.zero;
+                    dots.offsetMax = Vector2.zero;
+                }
             }
 
             var strip = hud.Find("ProductOpStrip");
@@ -603,7 +621,16 @@ namespace RestaurantVirtualTraining.EditorTools
             so.FindProperty("stationStepText").objectReferenceValue = station != null ? station.Find("Step")?.GetComponent<TMP_Text>() : null;
             so.FindProperty("stationPanel").objectReferenceValue = station != null ? station.gameObject : null;
             so.FindProperty("flow").objectReferenceValue = Object.FindAnyObjectByType<TrainingAppFlowController>();
+            so.FindProperty("objectiveCard").objectReferenceValue = objective;
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            var copy = hud.GetComponent<UiHudCopyV2>();
+            if (copy == null) copy = hud.gameObject.AddComponent<UiHudCopyV2>();
+            var copySo = new SerializedObject(copy);
+            copySo.FindProperty("taskText").objectReferenceValue = objective.Find("TaskText")?.GetComponent<TMP_Text>();
+            copySo.FindProperty("stepText").objectReferenceValue = objective.Find("StepText")?.GetComponent<TMP_Text>();
+            copySo.FindProperty("promptText").objectReferenceValue = hud.Find("BottomBar/PromptText")?.GetComponent<TMP_Text>();
+            copySo.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void StyleSimpleCard(Transform panel, string cardName, string titleText, TMP_FontAsset font, Sprite round16, Sprite round12)
@@ -778,6 +805,29 @@ namespace RestaurantVirtualTraining.EditorTools
                 iconImg.raycastTarget = false;
             }
             EnsureShadow(button.gameObject, primary ? 0.28f : 0.16f, new Vector2(0f, -4f));
+        }
+
+        static TMP_Text EnsureSection(Transform card, string name, TMP_FontAsset font, float x0, float y0, float x1, float y1)
+        {
+            var tmp = EnsureText(card, name, font, "", 18, Ink, FontStyles.Normal);
+            tmp.lineSpacing = 4f;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
+            tmp.alignment = TextAlignmentOptions.TopLeft;
+            var rt = tmp.rectTransform;
+            rt.anchorMin = new Vector2(x0, y0);
+            rt.anchorMax = new Vector2(x1, y1);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            return tmp;
+        }
+
+        static void StyleProgress(Transform progress)
+        {
+            if (progress == null) return;
+            var bg = progress.Find("Background")?.GetComponent<Image>();
+            if (bg != null) bg.color = new Color(1f, 1f, 1f, 0.16f);
+            var fill = progress.Find("Fill Area/Fill")?.GetComponent<Image>();
+            if (fill != null) fill.color = Gold;
         }
 
         static void StyleHudText(Transform t, TMP_FontAsset font, float size, Color color)

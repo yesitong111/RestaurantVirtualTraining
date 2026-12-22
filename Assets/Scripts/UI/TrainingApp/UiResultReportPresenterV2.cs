@@ -16,6 +16,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         [SerializeField] private TMP_Text scoreCaption;
         [SerializeField] private TMP_Text verdictText;
         [SerializeField] private TMP_Text evidenceText;
+        [SerializeField] private TMP_Text correctText;
+        [SerializeField] private TMP_Text errorStepsText;
+        [SerializeField] private TMP_Text deductionText;
         [SerializeField] private TMP_Text adviceText;
         [SerializeField] private Image scoreFill;
         [SerializeField] private Button retryButton;
@@ -76,11 +79,14 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 titleText.text = flow.CurrentMode == TrainingSessionMode.Assessment ? "考核报告" : "培训成绩报告";
 
             string total = ReadField(summary, "总分：");
+            if (string.IsNullOrEmpty(total)) total = ReadInline(summary, "总分：");
             string progress = ReadField(summary, "进度：");
             string errors = ReadField(summary, "错误：");
             if (string.IsNullOrEmpty(errors)) errors = ReadInline(summary, "错误：");
             string time = ReadField(summary, "用时：");
+            string order = ReadField(summary, "订单：");
             string result = ReadField(summary, "结果：");
+            string modeLine = FirstLine(summary);
             bool passed = flow.LastPassed;
 
             float fill = 0f;
@@ -103,13 +109,25 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (verdictText != null)
                 verdictText.text = string.IsNullOrEmpty(result) ? (passed ? "通过" : "未通过") : result;
 
-            if (evidenceText != null)
+            string completion = BuildCompletion(summary, modeLine, order, time, errors, progress, total);
+            string correct = passed ? "关键节点已达到本次结算条件。" : "关键节点尚未全部达到结算条件。";
+            string errorLine = string.IsNullOrEmpty(errors) ? "本次摘要未单列错误步骤。" : "累计错误 " + errors.Trim() + " 次。";
+            string deduction = BuildDeduction(summary, errors, passed);
+
+            if (correctText != null && errorStepsText != null && deductionText != null)
+            {
+                if (evidenceText != null) evidenceText.text = "完成情况\n" + completion;
+                correctText.text = "正确步骤\n" + correct;
+                errorStepsText.text = "错误步骤\n" + errorLine;
+                deductionText.text = "扣分原因\n" + deduction;
+            }
+            else if (evidenceText != null)
             {
                 evidenceText.text =
-                    "完成情况\n" + (string.IsNullOrEmpty(summary) ? "本次训练已结束。" : summary) +
-                    "\n\n正确步骤\n" + (passed ? "关键节点已达到本次结算条件。" : "关键节点尚未全部达到结算条件。") +
-                    "\n\n错误步骤\n" + (string.IsNullOrEmpty(errors) ? "本次摘要未单列错误步骤。" : "累计错误 " + errors + " 次。") +
-                    "\n\n扣分原因\n" + BuildDeduction(summary, errors, passed);
+                    "完成情况\n" + completion +
+                    "\n\n正确步骤\n" + correct +
+                    "\n\n错误步骤\n" + errorLine +
+                    "\n\n扣分原因\n" + deduction;
             }
 
             if (adviceText != null)
@@ -134,6 +152,26 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (!string.IsNullOrEmpty(time))
                 return "改进建议\n按工位顺序完成鸡汤、汤底和装碗，确认订单完成后再结算。";
             return "改进建议\n重新训练，并按当前任务提示逐步完成。";
+        }
+
+        private static string BuildCompletion(string summary, string modeLine, string order, string time, string errors, string progress, string total)
+        {
+            if (string.IsNullOrEmpty(summary)) return "本次训练已结束。";
+            var sb = new System.Text.StringBuilder();
+            if (!string.IsNullOrEmpty(modeLine)) sb.AppendLine(modeLine);
+            sb.Append("订单：").Append(string.IsNullOrEmpty(order) ? "—" : order).Append('\n');
+            if (!string.IsNullOrEmpty(time)) sb.Append("用时：").Append(time).Append('\n');
+            if (!string.IsNullOrEmpty(errors)) sb.Append("错误：").Append(errors.Trim()).Append('\n');
+            if (!string.IsNullOrEmpty(progress)) sb.Append("进度：").Append(progress).Append('\n');
+            if (!string.IsNullOrEmpty(total)) sb.Append("总分：").Append(total.Trim()).Append('\n');
+            return sb.ToString().TrimEnd();
+        }
+
+        private static string FirstLine(string summary)
+        {
+            if (string.IsNullOrEmpty(summary)) return string.Empty;
+            int end = summary.IndexOf('\n');
+            return (end < 0 ? summary : summary.Substring(0, end)).Trim();
         }
 
         private static string ReadField(string summary, string key)
