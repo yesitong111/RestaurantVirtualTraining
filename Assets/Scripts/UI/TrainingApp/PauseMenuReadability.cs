@@ -5,13 +5,13 @@ using UnityEngine.UI;
 namespace RestaurantVirtualTraining.UI.TrainingApp
 {
     /// <summary>
-    /// 暂停菜单次要按钮：纠正深色 ColorTint 把浅底乘成黑条、字看不清的问题。
+    /// 暂停菜单可读性。产品化按钮由 UiButtonStateV2 负责状态色，这里只保证字和图标可读。
     /// </summary>
     public class PauseMenuReadability : MonoBehaviour
     {
-        private static readonly Color Paper = new Color(0.957f, 0.941f, 0.910f, 1f);
-        private static readonly Color Ink = new Color(0.125f, 0.157f, 0.169f, 1f);
-        private static readonly Color Accent = new Color(0.780f, 0.353f, 0.227f, 1f);
+        private static readonly Color Paper = new Color(0.965f, 0.945f, 0.910f, 1f);
+        private static readonly Color Ink = new Color(0.110f, 0.141f, 0.133f, 1f);
+        private static readonly Color Accent = new Color(0.769f, 0.318f, 0.173f, 1f);
         private static Transform _cachedCard;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -34,7 +34,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
             StylePrimary(pause.Find("Btn_Resume"), "继续培训");
             StyleReadable(pause.Find("Btn_Restart"), "重新开始", Paper, Ink);
-            StyleReadable(pause.Find("Btn_PauseToMenu"), "返回主界面", new Color(0.93f, 0.90f, 0.86f, 1f), Ink);
+            StyleReadable(pause.Find("Btn_PauseToMenu"), "返回主界面", new Color(0.906f, 0.875f, 0.824f, 1f), Ink);
         }
 
         private static Transform FindPauseCard()
@@ -59,8 +59,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private static void StylePrimary(Transform button, string label)
         {
             if (button == null) return;
+            bool product = button.GetComponent<UiButtonStateV2>() != null;
             Image image = button.GetComponent<Image>();
-            if (image != null) image.color = Accent;
+            if (image != null && !product) image.color = Accent;
             ResetButtonTint(button.GetComponent<Button>());
             StyleLabel(button, label, Paper, 20);
         }
@@ -68,20 +69,24 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private static void StyleReadable(Transform button, string label, Color fill, Color text)
         {
             if (button == null) return;
+            bool product = button.GetComponent<UiButtonStateV2>() != null;
             Image image = button.GetComponent<Image>();
             if (image != null)
             {
-                image.color = fill;
+                if (!product) image.color = fill;
                 image.enabled = true;
             }
 
             ResetButtonTint(button.GetComponent<Button>());
             StyleLabel(button, label, text, 20);
 
-            Outline outline = button.GetComponent<Outline>();
-            if (outline == null) outline = button.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(Ink.r, Ink.g, Ink.b, 0.35f);
-            outline.effectDistance = new Vector2(1.2f, -1.2f);
+            if (!product)
+            {
+                Outline outline = button.GetComponent<Outline>();
+                if (outline == null) outline = button.gameObject.AddComponent<Outline>();
+                outline.effectColor = new Color(Ink.r, Ink.g, Ink.b, 0.35f);
+                outline.effectDistance = new Vector2(1.2f, -1.2f);
+            }
         }
 
         private static void ResetButtonTint(Button button)
@@ -89,17 +94,20 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (button == null) return;
             ColorBlock colors = button.colors;
             colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1f, 0.96f, 0.90f, 1f);
-            colors.pressedColor = new Color(0.90f, 0.86f, 0.80f, 1f);
-            colors.selectedColor = new Color(1f, 0.96f, 0.90f, 1f);
-            colors.disabledColor = new Color(0.75f, 0.75f, 0.75f, 0.55f);
+            colors.highlightedColor = Color.white;
+            colors.pressedColor = Color.white;
+            colors.selectedColor = Color.white;
+            colors.disabledColor = new Color(1f, 1f, 1f, 0.45f);
             colors.colorMultiplier = 1f;
             button.colors = colors;
         }
 
         private static void StyleLabel(Transform button, string label, Color color, float size)
         {
-            TMP_Text tmp = button.GetComponentInChildren<TMP_Text>(true);
+            TMP_Text tmp = null;
+            var labelTf = button.Find("Label");
+            if (labelTf != null) tmp = labelTf.GetComponent<TMP_Text>();
+            if (tmp == null) tmp = button.GetComponentInChildren<TMP_Text>(true);
             if (tmp == null) return;
             tmp.text = label;
             tmp.color = color;
@@ -107,9 +115,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             tmp.fontStyle = FontStyles.Bold;
             tmp.enabled = true;
             if (tmp.font != null)
-            {
                 tmp.font.TryAddCharacters(label);
-            }
             tmp.ForceMeshUpdate();
         }
     }
