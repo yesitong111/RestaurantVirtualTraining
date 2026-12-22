@@ -1,5 +1,15 @@
 # 更新日志（中文）
 
+## 2026-12-22 — V0.4.2 原始设备恢复与后厨操作方向校准
+
+- 汤底制作恢复为原始 AI 工作站 `RiceNoodle_Workstation`，停用电磁炉柜替代模型，没有用方块重做设备
+- 员工主走廊改到后厨中线并面向设备操作面。煮面、放碗、汤底、鸡汤按真实操作顺序沿柜台内侧排列
+- 切配、案板和炸炉放在员工身后；冰箱、双槽和货架放在员工左侧。热水器和独立洗手池因无合格模型只登记缺口
+- 停用当前场景中的周边商铺、邻楼和多余街景，只保留本店、入口过渡和天空背景
+- 吊灯收回室内，最高点低于天花。Scene View 近裁剪和导航叠加已复查，Main Camera 未改成观察机位
+- 四项 FlowAutoTest 通过。UI V0.4.1 保持不动
+- 报告：`ProjectManagement/Reports/Visual_Remediation_V042_Report.md`、`SceneView_Camera_and_Geometry_Audit.md`、`Original_Equipment_Asset_Recovery.md`、`Employee_Workstation_Layout_Report.md`
+
 ## 2026-12-22 — V0.4.1 米线大王餐饮培训系统 UI 产品化
 
 - 主菜单改为实时三维门店背景加左侧品牌轨，使用专用菜单摄像机，菜单态不显示训练 HUD
