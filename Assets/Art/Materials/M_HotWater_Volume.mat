@@ -29,7 +29,7 @@ Material:
     - _RippleSpeed: 0.4
     - _RippleStrength: 0
     m_Colors:
-    - _BaseColor: {r: 0.56, g: 0.68, b: 0.73, a: 0.24}
+    - _BaseColor: {r: 0.52, g: 0.66, b: 0.72, a: 0.28}
     - _HighlightColor: {r: 0.75, g: 0.84, b: 0.88, a: 0.1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

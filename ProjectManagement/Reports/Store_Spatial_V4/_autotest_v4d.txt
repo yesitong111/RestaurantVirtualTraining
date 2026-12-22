@@ -1,0 +1,10 @@
+Rerun after V4d reapply and broth accessory reseat. 2026-12-21
+
+ChickenStockFlowAutoTestV2 PASSED
+BrothFlowAutoTest PASSED
+NoodleFlowAutoTest PASSED
+OrderCompletionAutoTest PASSED
+
+scene KitchenFullWorkflow_IntegrationPrototype.unity
+console groundTruth consoleErrors=0
+spatial visual acceptance remains FAIL and is separate from these flow tests.

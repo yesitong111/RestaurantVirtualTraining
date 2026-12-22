@@ -156,10 +156,11 @@ IMG-029 背景可见客区与门面玻璃 → 该岛在空间上**靠近前厅�
 ### 4.4 与现有整合场景（T-46 实测更新）
 
 - 真店窄长快餐铺 ≠ 宽敞教学灰盒。  
-- **当前整合场景** `KitchenFullWorkflow_IntegrationPrototype`：地板壳约 **7.44 × 4.84 m** 矩形盒；`StoreRestore_Root` 已挂 FOH 桌椅卡座与部分 BOH 设备，但壳层仍是 Cube 墙地天花。  
-- **运行画面问题（置信：高）**：门洞无门；墙/木/天花材质 Metallic=1；`_TempStationLabels` 大字挡视野；客区在部分机位几乎不可读。  
+- **当前整合场景** `KitchenFullWorkflow_IntegrationPrototype`：`n  - **P0 / V0.2.0（2026-12-14）**：视觉唯一外壳 `StoreShell_Unique_V02` ≈ **5.6 × 9.0 m**（进深>面宽）；`KitchenEnvironment` 仅保留 Collider；开放厨房上玻下柜；FOH 右墙卡座+桌。  
+  - 教学壳旧尺度 7.44×4.84 仍作碰撞包络，**不再作为可见外壳**。  
+- **仍待 P1+**：室外骑楼几何、灯箱精修、右墙木纹气质、柜台 Prefab 替换 ServingCounter 可视。  
 - **缺** `ScaleReference_Human`（目标 1.70 m）。  
-- T-48 起由单一场景写入者按区码加密/校准；**不得**覆盖已验收 Prototype 场景充当整合。
+- **不得**覆盖已验收 Prototype 场景充当整合。
 
 ### 4.5 区码落位置信（相对真店）
 

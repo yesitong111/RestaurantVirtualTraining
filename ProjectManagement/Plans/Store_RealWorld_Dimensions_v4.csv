@@ -1,0 +1,33 @@
+item,value,unit,reference_id,calibration_basis,confidence,error_range,needs_manual_measure,value_kind
+unity_unit_scale,1,m_per_unit,PROJECT,统一规定 Unity 1 Unit = 现实 1 米,high,0,no,definition
+store_interior_width,6.68,m,STORE-VID-001-F002|STORE-VID-002-T08|STORE-VID-002-T16|STORE-VID-002-T32,无尺量。V4d 施工净宽 x -2.40..4.28。左后厨通道要同时容纳操作台、员工站位和身后辅助设备，因此宽于旧 3.67 m 估算。照片只能确认窄长铺和左柜台右卡座，不能确认 6.68 m 就是真店面宽,low,±0.80,yes,estimated
+store_interior_depth,11.60,m,STORE-VID-001-F002|STORE-VID-002-T08|STORE-VID-002-T16|STORE-VID-002-T28,无尺量。按入口、一线桌、后墙转角桌和后厨进深估算。不沿用旧 11.70 作为实测值,medium,±0.80,yes,estimated
+store_clear_height,3.05,m,STORE-VID-001-F002|STORE-IMG-027,无尺量。对照天花和可站立净高估算,low,±0.20,yes,estimated
+door_clear_width,1.45,m,STORE-IMG-051|STORE-VID-002-T00,门洞净宽未见尺。施工门洞 z 向开口 x 1.18..2.63，净宽 1.45 m,low,±0.20,yes,estimated
+door_clear_height,2.10,m,STORE-IMG-051|STORE-VID-002-T00,门洞净高未见尺。门头下沿按估算落在约 2.25 m,low,±0.15,yes,estimated
+service_counter_height,0.93,m,STORE-IMG-010|STORE-VID-002-T20,白台面相对成人站姿估算。施工 CounterTop 顶面 y=0.95,medium,±0.06,yes,estimated
+service_counter_depth,0.72,m,STORE-IMG-010|STORE-VID-002-T20,柜台进深估算。施工台面进深 0.72 m,medium,±0.08,yes,estimated
+glass_partition_height,2.36,m,STORE-IMG-010|STORE-IMG-026|STORE-VID-002-T20,上玻下柜。玻璃顶框 y=2.38，玻璃高约 1.28 m，下柜约 0.90 m,medium,±0.12,yes,estimated
+customer_aisle_width,1.20,m,STORE-VID-001-F002|STORE-VID-002-T08|STORE-VID-002-T16,柜台右缘约 x=1.48，方凳左缘约 x=2.52，过道约 1.04 m。照片显示过道可通行，宽度未尺量,low,±0.25,yes,estimated
+staff_aisle_width,0.70,m,STORE-IMG-016|STORE-VID-002-T32,员工站位 x=-0.88，煮面左缘约 x=-0.19，站位到设备约 0.69 m。炸炉右缘 x=-1.46，到站位约 0.58 m。偏紧，未尺量,low,±0.15,yes,estimated
+staff_door_clear_width,1.00,m,STORE-IMG-010|STORE-VID-002-T20|STORE-VID-002-T32,绿帘门洞施工框 z -3.25..-2.25，净宽约 1.00 m。真店缺口宽度未尺量,low,±0.12,yes,estimated
+staff_door_clear_height,2.10,m,STORE-VID-002-T32,员工门洞净高估算。施工门框顶 y=2.12,low,±0.15,yes,estimated
+banquette_length,8.16,m,STORE-IMG-007|STORE-VID-002-T16,12 段模块，每段 0.68 m。真店卡座沿右墙延伸，长度未尺量。当前外形是木条盒体，不是实拍软包卡座,low,±0.50,yes,estimated
+banquette_seat_height,0.45,m,STORE-IMG-007|STORE-VID-002-T16,座面顶 y=0.45。真店未尺量,low,±0.04,yes,estimated
+banquette_seat_depth,0.48,m,STORE-IMG-007|STORE-VID-002-T16,座面进深施工 0.48 m。真店软包坐深未尺量,low,±0.06,yes,estimated
+banquette_back_height,0.95,m,STORE-IMG-007|STORE-VID-002-T16,靠背约到 y=1.07。实拍为木墙裙加软包靠背，当前是条纹木板,low,±0.08,yes,estimated
+square_table_size,0.71,m,PREFAB|STORE-IMG-004|STORE-VID-002-T16,StoreTable_SquarePedestal 网格 0.710×0.750×0.710。真店桌面未尺量，照片比例接近该模型,medium,±0.05,yes,model_measured_prefab
+square_table_height,0.75,m,PREFAB|STORE-VID-002-T16,Prefab 桌面高 0.750 m。真店未尺量,medium,±0.04,yes,model_measured_prefab
+stool_height,0.48,m,PREFAB|STORE-VID-002-T08,Prefab 坐高 0.480 m。真店未尺量,medium,±0.04,yes,model_measured_prefab
+noodle_boiler_size,0.81x1.24x0.50,m,SCENE_MESH|STORE-IMG-031,当前培训煮面设备世界 Bounds 0.812×1.241×0.502，根对象均匀缩放 1.15。真店为嵌入圆槽煮面组，外形不同,medium,±0.08,yes,model_measured_unity
+serving_bowl_station,0.65x0.84x0.55,m,SCENE_MESH|STORE-IMG-023|STORE-VID-002-T20,ServingCounter 世界尺寸约 0.650×0.840×0.550，根对象已有非均匀缩放 0.550/0.840/0.650，本轮未再拉伸。真店是柜台上一摞白碗,medium,±0.08,yes,model_measured_unity
+broth_induction_station,0.79x0.90x0.81,m,PREFAB|STORE-IMG-025|STORE-IMG-026,StoreInductionRange_Cabinet 网格约 0.789×0.900×0.808。汤锅 Bounds 约 0.486×0.166×0.263。真店是双头电磁炉加大锅,medium,±0.10,yes,model_measured_prefab
+chicken_stock_machine,0.75x1.25x0.77,m,SCENE_MESH,机身 Bounds 0.745×1.253×0.773，根对象均匀缩放 1.30。实拍不能确认同款独立鸡汤机,low,unknown,yes,model_measured_unity
+sink_double,1.23x0.95x0.51,m,PREFAB|STORE-IMG-046|STORE-IMG-047,StoreSink_Double 网格 1.229×0.950×0.513。真店双槽未尺量,medium,±0.08,yes,model_measured_prefab
+fridge_upright,2.24x1.90x0.65,m,PREFAB|STORE-IMG-014|STORE-IMG-045|STORE-VID-002-T32,StoreReachInFridge 场景 Bounds 2.241×1.900×0.650。登记为四门折中模型，Game View 仍不像实拍四门不锈钢冰柜,medium,±0.10,yes,model_measured_unity
+water_heater,unknown,m,STORE-IMG-034|STORE-VID-002-T34,实拍有墙挂热水器和层架。本轮没有合格模型，未放入场景,low,unknown,yes,unknown
+fryer,0.79x1.02x0.80,m,SCENE_MESH|STORE-IMG-032,Fryer_VisualKit 使用 StoreNoodleBoiler_VisualKit 并关闭 NB_ 子件，Bounds 0.785×1.020×0.800。实拍是不锈钢双缸炸炉，当前外形仍像白色双槽,low,±0.12,yes,model_measured_unity
+prep_table,1.08x0.90x0.63,m,PREFAB|STORE-IMG-041,StorePrepTable_Stainless 网格 1.080×0.900×0.629。真店未尺量,medium,±0.08,yes,model_measured_prefab
+handwash_sink,unknown,m,STORE-IMG-044,独立洗手池可见，无可靠尺寸，且无专用 Prefab，未用方块冒充,low,unknown,yes,unknown
+undercounter_fridge,unknown,m,STORE-IMG-010|STORE-VID-002-T20,柜台下冷藏柜可见，未尺量，场景柜台下没有对应冷柜,low,unknown,yes,unknown
+floor_tile_module,unknown,m,STORE-VID-001-F002|STORE-VID-002-T08,真店为大方浅灰地砖，边长未确认。禁止把常见 600/800 写成该店实测。当前地面是较小的米黄砖,low,unknown,yes,unknown

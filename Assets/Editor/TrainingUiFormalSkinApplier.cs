@@ -241,10 +241,10 @@ namespace RestaurantVirtualTraining.EditorTools
                     if (fl) { fl.color = Paper; fl.fontSize = 16; }
                 }
 
-                // Re-anchor texts for narrower dock
-                SetStretch(bottom.Find("TaskText") as RectTransform, 0.04f, 0.04f, 0.62f, 0.95f);
-                SetStretch(bottom.Find("StepText") as RectTransform, 0.04f, 0.04f, 0.32f, 0.62f);
-                SetStretch(bottom.Find("PromptText") as RectTransform, 0.04f, 0.04f, 0.04f, 0.30f);
+                // Re-anchor texts for narrower dock (xmin, xmax, ymin, ymax)
+                SetStretch(bottom.Find("TaskText") as RectTransform, 0.04f, 0.92f, 0.70f, 0.95f);
+                SetStretch(bottom.Find("StepText") as RectTransform, 0.04f, 0.92f, 0.40f, 0.68f);
+                SetStretch(bottom.Find("PromptText") as RectTransform, 0.04f, 0.92f, 0.08f, 0.36f);
             }
         }
 

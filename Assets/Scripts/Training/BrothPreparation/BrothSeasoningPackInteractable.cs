@@ -8,6 +8,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         [SerializeField] private string displayName = "调味料包";
         [SerializeField] private BrothFlavorType flavor = BrothFlavorType.Original;
         [SerializeField] private BrothPreparationController controller;
+        [SerializeField] private SeasoningPackTearPresenter tearPresenter;
 
         public BrothFlavorType Flavor => flavor;
 
@@ -16,6 +17,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             controller = prep;
             flavor = f;
             displayName = name;
+            if (tearPresenter == null) tearPresenter = GetComponent<SeasoningPackTearPresenter>();
         }
 
         public string GetTargetName() => displayName;
@@ -25,11 +27,15 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             if (controller == null) return string.Empty;
             if (controller.State != BrothPreparationState.AwaitSeasoning)
                 return $"{displayName}（等待选料步骤）";
+            if (tearPresenter != null && tearPresenter.IsBusy) return "撕开料包中…";
+            if (tearPresenter != null && !tearPresenter.IsTorn)
+                return $"[E] 撕开并加入{displayName}";
             return $"[E] 选择{displayName}";
         }
 
         public bool CanInteract()
         {
+            if (tearPresenter != null && tearPresenter.IsBusy) return false;
             return controller != null && !controller.IsBusy &&
                    controller.State == BrothPreparationState.AwaitSeasoning;
         }
@@ -37,6 +43,11 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         public void Interact()
         {
             if (controller == null) return;
+            if (tearPresenter != null && !tearPresenter.IsTorn)
+            {
+                tearPresenter.PlayTearThen(() => controller.TrySelectSeasoning(flavor));
+                return;
+            }
             controller.TrySelectSeasoning(flavor);
         }
 

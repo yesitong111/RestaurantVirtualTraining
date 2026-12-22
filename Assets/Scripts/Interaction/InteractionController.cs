@@ -106,21 +106,46 @@ namespace RestaurantVirtualTraining.Interaction
             }
 
             Ray ray = new Ray(rayOrigin.position, rayOrigin.forward);
-            if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance, interactableLayers, QueryTriggerInteraction.Collide))
+            RaycastHit[] hits = Physics.RaycastAll(ray, interactionDistance, interactableLayers, QueryTriggerInteraction.Collide);
+            if (hits != null && hits.Length > 1)
             {
-                // 支持 Collider 位于子物体、IInteractable 位于父物体的层级结构
-                IInteractable target = hit.collider.GetComponentInParent<IInteractable>();
-                if (target != null)
+                System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            }
+
+            if (hits != null)
+            {
+                for (int i = 0; i < hits.Length; i++)
                 {
-                    if (_currentTarget != target)
+                    Collider col = hits[i].collider;
+                    if (col == null) continue;
+                    // 镜头在角色头部时，CharacterController 会挡住准星射线。
+                    if (playerController != null &&
+                        (col.transform == playerController.transform || col.transform.IsChildOf(playerController.transform)))
                     {
-                        _currentTarget?.OnFocusExit();
-                        _currentTarget = target;
-                        _currentTarget.OnFocusEnter();
+                        continue;
                     }
 
-                    RefreshPrompt(target);
-                    return;
+                    // 支持 Collider 位于子物体、IInteractable 位于父物体的层级结构
+                    IInteractable target = col.GetComponentInParent<IInteractable>();
+                    if (target != null)
+                    {
+                        if (_currentTarget != target)
+                        {
+                            _currentTarget?.OnFocusExit();
+                            _currentTarget = target;
+                            _currentTarget.OnFocusEnter();
+                        }
+
+                        RefreshPrompt(target);
+                        return;
+                    }
+
+                    // 非交互实体挡住准星则停止，避免隔墙交互。
+                    if (!col.isTrigger)
+                    {
+                        ClearTarget();
+                        return;
+                    }
                 }
             }
 
