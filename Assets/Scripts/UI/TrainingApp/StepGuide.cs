@@ -208,16 +208,19 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (serving && serving.CanPourSoup) return ("ServingInteractZone","浇汤和配菜",false);
             if (module==TrainingModuleId.ChickenStock || (full && stock && !stock.IsStockReady))
                 return StockStep();
-            if (full && desk)
+            if ((full || flow.FrontOnly) && desk)
             {
                 if (desk.InDining) return desk.Dining.Guide;
                 switch (desk.State)
                 {
+                    case TicketDesk.Phase.Arriving: return ($"Table code {desk.Table}",desk.Next,true);
+                    case TicketDesk.Phase.Preparing: return ("Front ticket",desk.Next,true);
                     case TicketDesk.Phase.Waiting:
                         if (aim && aim.CurrentTarget is TicketPoint point && point.kind==TicketPoint.Kind.Customer)
                             return (point.name,point.table==0?"收银屏点单":"扫码点单",false);
                         return ("TouchDisplay","收银屏或桌码点单",false);
                     case TicketDesk.Phase.Printing: return ("Kitchen ticket","正在出票",true);
+                    case TicketDesk.Phase.Printed when flow.FrontOnly: return ("Front ticket","核对堂食小票",false);
                     case TicketDesk.Phase.Printed: return ("Kitchen ticket","取后厨小票",false);
                     case TicketDesk.Phase.InHand: return ("Ticket rail","挂上小票",false);
                     case TicketDesk.Phase.Ready: return ("Front ticket","前台核单",false);

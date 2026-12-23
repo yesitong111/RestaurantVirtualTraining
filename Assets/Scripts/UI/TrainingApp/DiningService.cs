@@ -10,12 +10,16 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
     {
         TicketDesk desk;
         Transform meal, rack, sink, stains, cloth, utensils;
-        Transform cameraView;
+        Transform cameraView, sticks;
+        public DiningGuest Guest { get; private set; }
+        public Vector3 TablePosition => tables[Table].position;
+        bool leaving;
+        float waitingTime;
         readonly Dictionary<int, Transform> tables = new();
         readonly List<(Transform part, Transform parent, Vector3 position, Quaternion rotation, Vector3 scale)> originals = new();
         readonly List<Transform> food = new();
         readonly Dictionary<Color, Material> materials = new();
-        readonly Color steel = new(.57f,.62f,.65f);
+        readonly Color steel = new(.78f,.8f,.82f);
         readonly Color wood = new(.32f,.14f,.045f);
         readonly Color china = new(.98f,.95f,.87f);
         readonly Vector3 counter = new(1.43f,.974f,-3.05f);
@@ -28,7 +32,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             Phase.SetSpoon => (meal.name,"放入汤勺，配好筷子",false),
             Phase.Pickup => (meal.name,$"出餐口取餐 · {Table:00} 桌",false),
             Phase.Deliver => (tables[Table].name,$"送餐至 {Table:00} 桌",false),
-            Phase.Eating => (meal.name,$"{Table:00} 桌用餐中",true),
+            Phase.Eating => (meal.name,leaving ? Guest.Message : $"{Table:00} 桌用餐中",true),
             Phase.Clear => (meal.name,$"收拾 {Table:00} 桌餐具",false),
             Phase.Return => (sink.name,"送回后厨洗碗槽",false),
             Phase.Wipe => (stains.name,$"擦净 {Table:00} 桌",false),
@@ -69,7 +73,17 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             body.center = Vector3.down*.27f;
             BuildSink();
             for (int i=0;i<2;i++)
-                Shape(rack,"Holder",new Vector3(i*.119f-.06f,.061f,0),new Vector3(.112f,.122f,.112f),steel);
+            {
+                float x = i*.119f-.06f;
+                Shape(rack,"Base",new Vector3(x,.006f,0),new Vector3(.115f,.012f,.116f),wood);
+                for (int side=-1;side<=1;side+=2)
+                {
+                    Shape(rack,"Fold",new Vector3(x,.066f,.054f*side),new Vector3(.11f,.117f,.004f),steel);
+                    for (int rib=-4;rib<=4;rib++)
+                        Shape(rack,"Slat",new Vector3(x+.053f*side,.067f,rib*.012f),new Vector3(.004f,.114f,.008f),steel);
+                    Shape(rack,"Rim",new Vector3(x+.053f*side,.123f,0),new Vector3(.007f,.009f,.114f),steel);
+                }
+            }
             for (int i=0;i<5;i++)
             {
                 Chopsticks(rack,new Vector3(-.086f+i*.014f,.124f,.012f*(i%2)));
@@ -86,6 +100,16 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 Shape(stains,"Soup drops",new Vector3(Mathf.Sin(i*4)*.094f,.001f,Mathf.Cos(i*4)*.082f),
                     new Vector3(.023f+i*.005f,.001f,.017f+i*.003f),new Color(.48f,.24f,.085f),PrimitiveType.Sphere);
             cloth = Shape(stains,"Cloth",Vector3.zero,new Vector3(.105f,.018f,.145f),new Color(.16f,.55f,.55f));
+            sticks = pair;
+            var mobile = new GameObject("QR phone").transform;
+            Shape(mobile,"Case",Vector3.zero,new Vector3(.076f,.148f,.01f),Color.black);
+            Shape(mobile,"Menu",Vector3.back*.006f,new Vector3(.068f,.136f,.003f),new Color(.21f,.68f,.72f));
+            for (int i=0;i<3;i++)
+                Shape(mobile,"Menu row",new Vector3(0,.032f-i*.025f,-.008f),new Vector3(.052f,.012f,.001f),china);
+            var strands = new GameObject("Noodles").transform;
+            for (int i=0;i<4;i++)
+                Shape(strands,"Strand",new Vector3(.003f*i,-.056f,0),new Vector3(.0022f,.112f,.0022f),china);
+            Guest = new DiningGuest(owner,mobile,strands);
             ResetMeal();
         }
 
@@ -115,8 +139,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (!materials.TryGetValue(color,out var material))
             {
                 material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = color };
-                material.SetFloat("_Metallic",color == steel ? .72f : 0);
-                material.SetFloat("_Smoothness",color == wood ? .28f : .64f);
+                material.SetFloat("_Metallic",color == steel ? .62f : 0);
+                material.SetFloat("_Smoothness",color == wood ? .28f : color == steel ? .79f : .64f);
                 materials.Add(color,material);
             }
             go.GetComponent<MeshRenderer>().sharedMaterial = material;
@@ -146,21 +170,53 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
             for (int i=-1;i<=1;i++)
                 Shape(sink,"Divider",new Vector3(0,.09f,.56f*i),new Vector3(.58f,.18f,.02f),steel);
+            for (int side=-1;side<=1;side+=2)
+            {
+                Shape(sink,"Rolled rim",new Vector3(side*.286f,.182f,0),new Vector3(.047f,.018f,1.16f),steel);
+                Shape(sink,"End cap",new Vector3(0,.182f,side*.55f),new Vector3(.57f,.018f,.06f),steel);
+                Shape(sink,"Strainer",new Vector3(-.10f,.016f,side*.27f),new Vector3(.092f,.004f,.092f),new Color(.13f,.16f,.18f),PrimitiveType.Cylinder);
+                for (int slot=-2;slot<=2;slot++)
+                    Shape(sink,"Grille",new Vector3(-.10f+slot*.013f,.021f,side*.27f),new Vector3(.006f,.003f,.064f),steel);
+                Shape(sink,"Brace",new Vector3(side*.26f,-.49f,0),new Vector3(.028f,.028f,1.05f),steel);
+            }
+            Shape(sink,"Splashback",new Vector3(-.297f,.25f,0),new Vector3(.014f,.18f,1.16f),steel);
+            Shape(sink,"Aerator",new Vector3(-.04f,.399f,0),new Vector3(.036f,.032f,.036f),steel,PrimitiveType.Cylinder);
+            Shape(sink,"Mixer",new Vector3(-.24f,.23f,0),new Vector3(.056f,.07f,.056f),steel,PrimitiveType.Cylinder);
+            Shape(sink,"Lever",new Vector3(-.24f,.273f,.055f),new Vector3(.024f,.018f,.115f),steel);
             Shape(sink,"Tap",new Vector3(-.24f,.27f,0),new Vector3(.033f,.35f,.033f),steel);
             Shape(sink,"Spout",new Vector3(-.14f,.43f,0),new Vector3(.22f,.032f,.032f),steel);
         }
 
-        public void Plate()
+        public void Plate(bool kitchenPrepared = false)
         {
             var source = desk.broth.PotVisual.transfer;
             var root = source.bowlSurface.parent;
             meal.position = root.position;
             meal.gameObject.SetActive(true);
             MovePart(root.Find("RiceNoodle_Bowl"),false);
+            if (kitchenPrepared)
+            {
+                root.Find("CookedNoodleAnchor/NoodlePortion_Cooked").gameObject.SetActive(true);
+                source.bowlSurface.gameObject.SetActive(true);
+                source.bowlSurface.position = root.position + Vector3.up*.058f;
+                source.bowlSurface.localScale = new Vector3(.16f,.001f,.16f);
+                var props = new MaterialPropertyBlock();
+                props.SetColor("_BaseColor",new Color(.85f,.18f,.055f,.8f));
+                source.bowlSurface.GetComponent<Renderer>().SetPropertyBlock(props);
+                for (int i=0;i<3;i++)
+                {
+                    var part = source.toppings[i];
+                    part.gameObject.SetActive(true);
+                    MovePart(part,true);
+                    part.localPosition = new Vector3(.031f*(i-1),.064f,.013f*(i%2));
+                    part.localScale *= .76f;
+                }
+            }
             MovePart(root.Find("CookedNoodleAnchor"),true);
             MovePart(source.bowlSurface,true);
-            foreach (var topping in source.toppings)
-                if (topping.gameObject.activeInHierarchy) MovePart(topping,true);
+            if (!kitchenPrepared)
+                foreach (var topping in source.toppings)
+                    if (topping.gameObject.activeInHierarchy) MovePart(topping,true);
             meal.position = counter;
         }
 
@@ -174,6 +230,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public void ResetMeal()
         {
             StopAllCoroutines();
+            Guest.Reset();
+            waitingTime = 0;
+            leaving = false;
             warningUntil = 0;
             foreach (var original in originals)
             {
@@ -184,6 +243,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
             originals.Clear();
             food.Clear();
+            sticks.SetLocalPositionAndRotation(new Vector3(.025f,-.024f,.002f),Quaternion.Euler(90,0,0));
             utensils.SetParent(null,false);
             utensils.gameObject.SetActive(false);
             meal.rotation = Quaternion.identity;
@@ -195,6 +255,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         void OnDestroy()
         {
+            Guest?.Dispose();
             foreach (var material in materials.Values) Destroy(material);
         }
 
@@ -226,8 +287,13 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                         desk.flow.NotifyError(warning);
                         return;
                     }
-                    var top = tables[Table].position;
-                    meal.SetPositionAndRotation(top + Vector3.left*.19f,Quaternion.identity);
+                    var offset = Table switch
+                    {
+                        7 or 8 => Vector3.back*.19f,
+                        9 => Vector3.right*.12f,
+                        _ => Vector3.left*.19f
+                    };
+                    meal.SetPositionAndRotation(TablePosition + offset,Quaternion.LookRotation(-offset));
                     meal.GetComponent<Collider>().enabled = true;
                     stains.position = meal.position;
                     desk.Advance(Phase.Eating);
@@ -251,7 +317,13 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         void LateUpdate()
         {
-            if (desk.InDining && !desk.flow.IsPaused) Carry();
+            if (!desk || Guest == null || desk.flow.IsPaused) return;
+            if (Table > 0 && State >= Phase.Printing && State <= Phase.Deliver)
+            {
+                waitingTime += Time.deltaTime;
+                Guest.Wait(waitingTime);
+            }
+            if (desk.InDining) Carry();
         }
 
         void Carry()
@@ -266,9 +338,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         IEnumerator Dine()
         {
-            // Compress the customer's meal into a short training interval.
+            var restPosition = sticks.localPosition;
+            var restRotation = sticks.localRotation;
             for (float t=0;t<6;t+=desk.flow.IsPaused ? 0 : Time.deltaTime)
             {
+                Guest.Eat(t,sticks,meal.position);
                 foreach (var item in food)
                 {
                     if (!desk.flow.IsPaused)
@@ -277,6 +351,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 yield return null;
             }
             foreach (var item in food) item.gameObject.SetActive(false);
+            sticks.SetLocalPositionAndRotation(restPosition,restRotation);
+            leaving = true;
+            yield return Guest.Leave();
             stains.gameObject.SetActive(true);
             desk.Advance(Phase.Clear);
         }

@@ -74,7 +74,7 @@ static void Shot(string name,float x,float z,float tx,float tz,float ty){
     Use("Table code 4",2.32f,-4.23f);
     Click("Btn_Order_1");
     f.OnSelectOrderIndex(2);
-    yield return new WaitForSeconds(1.3f);
+    for (float t=0;t<20 && d.State!=TicketDesk.Phase.Printed;t+=Time.deltaTime) yield return null;
     Log("issued "+d.State+" "+d.Summary+" both="+(d.front.gameObject.activeSelf&&d.kitchen.gameObject.activeSelf)+" stock="+s.IsStockReady+" earlyLadle="+b.TryPickupLadle());
     Use("Front ticket",.04f,-2.61f);
     Use("Kitchen ticket",-.55f,-4.45f);Log("take "+d.State);yield return null;
@@ -128,7 +128,7 @@ static void Shot(string name,float x,float z,float tx,float tz,float ty){
     yield return new WaitForSeconds(.3f);
     Shot("dining",2.56f,-4.22f,3.16f,-4.22f,.86f);
     Log("eating="+d.State);
-    yield return new WaitForSeconds(6.1f);
+    for (float t=0;t<25 && d.State!=TicketDesk.Phase.Clear;t+=Time.deltaTime) yield return null;
     Use("Dining bowl",2.32f,-4.22f);
     yield return null;
     Use("Dish return",-.85f,1.36f);

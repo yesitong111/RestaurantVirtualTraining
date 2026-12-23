@@ -118,6 +118,28 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             RefreshOrderLabels();
         }
 
+        Button frontService;
+
+        void BindFrontService()
+        {
+            if (!moduleFullWorkflowButton || !moduleBackButton) return;
+            if (!frontService)
+            {
+                frontService = Instantiate(moduleFullWorkflowButton, moduleFullWorkflowButton.transform.parent);
+                frontService.name = "Btn_Module_FrontService";
+                frontService.GetComponentInChildren<TMP_Text>(true).text = "前厅服务";
+                frontService.transform.SetSiblingIndex(moduleFullWorkflowButton.transform.GetSiblingIndex());
+                var actions = new[] { frontService, moduleFullWorkflowButton, moduleBackButton };
+                for (int i = 0; i < actions.Length; i++)
+                {
+                    var rect = (RectTransform)actions[i].transform;
+                    rect.anchorMin = new Vector2(.04f + .32f*i,.06f);
+                    rect.anchorMax = new Vector2(.32f + .32f*i,.06f);
+                }
+            }
+            Bind(frontService, () => flow.OnSelectModule(TrainingModuleId.FrontService));
+        }
+
         private void BindAll()
         {
             Bind(startTrainingButton, () => flow?.OnClickStartTraining());
@@ -131,6 +153,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             Bind(moduleBrothButton, () => flow?.OnSelectModule(TrainingModuleId.BrothPrep));
             Bind(moduleNoodleButton, () => flow?.OnSelectModule(TrainingModuleId.NoodleServing));
             Bind(moduleFullWorkflowButton, () => flow?.OnSelectModule(TrainingModuleId.FullWorkflow));
+            BindFrontService();
             Bind(moduleBackButton, () => flow?.OnClickBackFromModuleSelect());
 
             if (orderButtons != null)

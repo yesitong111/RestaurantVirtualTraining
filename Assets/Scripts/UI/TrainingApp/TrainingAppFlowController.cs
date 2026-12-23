@@ -62,7 +62,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private float _sessionStartTime;
         private bool _sessionActive;
         private TicketDesk desk;
-        private bool WithTickets => desk && (_module == TrainingModuleId.FullWorkflow || _module == TrainingModuleId.StationAssessment);
+        public bool FrontOnly => _module == TrainingModuleId.FrontService;
+        private bool WithTickets => desk && (FrontOnly || _module == TrainingModuleId.FullWorkflow || _module == TrainingModuleId.StationAssessment);
         public string Receipt => desk && desk.Active ? desk.Summary : null;
         public void ShowTicket(string text) => hud?.FlashError(text);
         private bool _paused;
@@ -346,6 +347,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             ShowScreen(TrainingUiScreen.TrainingHud);
             SetGameplayForMenu(false);
             if (player != null) player.SetCursorLock(true);
+            if (FrontOnly)
+            {
+                _order = availableOrders[1];
+                desk.StartFrontTraining(_order);
+            }
 
             hud?.RefreshFromFlow(this);
             OnSessionStarted?.Invoke();
@@ -481,6 +487,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 TrainingModuleId.ChickenStock => "鸡汤熬制",
                 TrainingModuleId.BrothPrep => "汤底调制",
                 TrainingModuleId.NoodleServing => "米线煮制与装碗",
+                TrainingModuleId.FrontService => "前厅服务",
                 TrainingModuleId.FullWorkflow => "全流程联训",
                 TrainingModuleId.StationAssessment => "岗位考核",
                 _ => "未选择"
@@ -520,7 +527,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             if (servingController && servingController.CanPourSoup) return "对准出餐碗按 [E] 浇汤";
             if (servingController && servingController.PouringSoup) return "等待汤锅复位";
-            if (desk && desk.Active && stockController.IsStockReady && desk.Next != null) return desk.Next;
+            if (desk && desk.Active && (FrontOnly || stockController.IsStockReady) && desk.Next != null) return desk.Next;
             if (stockController != null &&
                 (_module == TrainingModuleId.ChickenStock || _module == TrainingModuleId.FullWorkflow ||
                  _module == TrainingModuleId.StationAssessment) &&
@@ -563,6 +570,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     return BrothProgress01();
                 case TrainingModuleId.NoodleServing:
                     return NoodleProgress01();
+                case TrainingModuleId.FrontService:
+                    return Mathf.InverseLerp((int)TicketDesk.Phase.Waiting, (int)TicketDesk.Phase.Collected, (int)desk.State);
                 case TrainingModuleId.FullWorkflow:
                 case TrainingModuleId.StationAssessment:
                     return (StockProgress01() + BrothProgress01() + NoodleProgress01()) / 3f;
@@ -716,7 +725,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
 
             if (brothController != null &&
-                (_module == TrainingModuleId.BrothPrep || _module == TrainingModuleId.FullWorkflow ||
+                (FrontOnly || _module == TrainingModuleId.BrothPrep || _module == TrainingModuleId.FullWorkflow ||
                  _module == TrainingModuleId.StationAssessment || _module == TrainingModuleId.NoodleServing))
             {
                 if (_order != null && availableOrders != null)

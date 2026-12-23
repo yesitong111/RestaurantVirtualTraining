@@ -1,0 +1,27 @@
+module=FrontService
+ordered=Printed A005 · 04 桌 · 堂食 · 番茄肥牛米线 ×1
+guide=Front ticket next=Front ticket
+Front ticket -> Front ticket [E] 核对前台联 A005 · 04 桌 · 堂食 · 番茄肥牛米线 ×1
+guide=Front ticket next=Front ticket
+Front ticket -> Front ticket [E] 确认出餐 A005 · 04 桌 · 堂食 · 番茄肥牛米线 ×1
+guide=Utensil rack next=Utensil rack
+Utensil rack -> Utensil rack [E] 取一双筷子和汤勺
+guide=Dining bowl next=Dining bowl
+Dining bowl -> Dining bowl [E] 放入汤勺，配好筷子
+guide=Dining bowl next=Dining bowl
+Dining bowl -> Dining bowl [E] 出餐口取餐 · 04 桌
+guide=Table code 4 next=Table code 4
+Table code 4 -> Table code 4 [E] 送至 04 桌
+left=Clear
+guide=Dining bowl next=Dining bowl
+Dining bowl -> Dining bowl [E] 收拾 04 桌餐具
+guide=Dish return next=Dish return
+Dish return -> Dish return [E] 送回后厨洗碗槽
+guide=Table cleanup next=Table cleanup
+Table cleanup -> Table cleanup [E] 擦净 04 桌
+result=Result True 培训模式 · 前厅服务
+订单：番茄肥牛米线
+用时：00:29
+错误：0
+进度：100%
+结果：通过

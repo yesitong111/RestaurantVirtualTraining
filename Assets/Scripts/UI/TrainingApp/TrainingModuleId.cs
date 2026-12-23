@@ -8,7 +8,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         BrothPrep = 3,
         NoodleServing = 4,
         FullWorkflow = 5,
-        StationAssessment = 6
+        StationAssessment = 6,
+        FrontService = 7
     }
 
     public enum TrainingSessionMode

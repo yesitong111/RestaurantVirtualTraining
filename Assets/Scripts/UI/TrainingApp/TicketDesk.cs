@@ -10,7 +10,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
     // 一次实训对应一份订单。菜单打开期间保留开店熬出的鸡汤和训练计时。
     public class TicketDesk : MonoBehaviour
     {
-        public enum Phase { Off, Waiting, Selecting, Printing, Printed, InHand, Hung, Ready, Cutlery, SetSpoon, Pickup, Deliver, Eating, Clear, Return, Wipe, Cleaning, Collected }
+        public enum Phase { Off, Waiting, Selecting, Arriving, Printing, Printed, InHand, Hung, Preparing, Ready, Cutlery, SetSpoon, Pickup, Deliver, Eating, Clear, Return, Wipe, Cleaning, Collected }
         public TrainingAppFlowController flow;
         public BrothPreparationController broth;
         public ChickenStockPreparationControllerV2 stock;
@@ -24,6 +24,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public string Next => State switch
         {
             Phase.Waiting => stock.IsStockReady ? "对准桌码或顾客收银屏按 E 下单" : stock.GetStepHintText(),
+            Phase.Arriving => Dining.Guest.Message,
+            Phase.Preparing => "后厨正在备餐，请在出餐口等候",
+            Phase.Printed when flow.FrontOnly => "取前台联，核对桌号和菜品",
             Phase.Printing => "前台与后厨正在同步出票",
             Phase.Printed => "取下电磁炉旁的后厨小票",
             Phase.InHand => "把小票挂在电磁炉上方的票夹上",
@@ -79,6 +82,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public bool CanUse(TicketPoint.Kind kind, int number = 0)
         {
             if (!Active || !flow.IsSessionActive || flow.CurrentScreen != TrainingUiScreen.TrainingHud) return false;
+            if (flow.FrontOnly && State == Phase.Printed) return kind == TicketPoint.Kind.Front;
             if (InDining) return Dining.CanUse(kind, number);
             return kind switch
             {
@@ -122,6 +126,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     {
                         Advance(table == 0 ? Phase.Collected : Phase.Cutlery);
                     }
+                    else if (flow.FrontOnly && State == Phase.Printed)
+                    {
+                        State = Phase.Preparing;
+                        StartCoroutine(Prepare());
+                    }
                     else flow.ShowTicket(Summary);
                     break;
             }
@@ -158,16 +167,43 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             string body = $"{id}   {Place}\n─────────\n{item.DisplayName} ×1\n{item.FlavorLabel}料包\n{item.MeatLabel}\n标准配菜 · 番茄两片";
             frontText.text = "前台联\n" + body;
             kitchenText.text = "后厨联\n" + body;
-            State = Phase.Printing;
+            if (table > 0)
+            {
+                State = Phase.Arriving;
+                StartCoroutine(SeatCustomer());
+            }
+            else StartCoroutine(Print());
             UpdateGate();
-            StartCoroutine(Print());
+        }
+
+        public void StartFrontTraining(BrothOrderDefinition item)
+        {
+            table = 4;
+            counter = false;
+            Issue(item);
+        }
+
+        IEnumerator SeatCustomer()
+        {
+            yield return Dining.Guest.Enter(Dining.TablePosition, table, !counter);
+            yield return Print();
+        }
+
+        IEnumerator Prepare()
+        {
+            for (float t = 0; t < 4; t += flow.IsPaused ? 0 : Time.deltaTime)
+                yield return null;
+            Dining.Plate(true);
+            State = Phase.Ready;
+            UpdateGate();
         }
 
         private IEnumerator Print()
         {
+            State = Phase.Printing;
             front.gameObject.SetActive(true);
             kitchen.gameObject.SetActive(true);
-            for (float t = 0; t < 1; t += Time.deltaTime / .85f)
+            for (float t = 0; t < 1; t += flow.IsPaused ? 0 : Time.deltaTime / .85f)
             {
                 front.localScale = kitchen.localScale = new Vector3(1, Mathf.Lerp(.03f, 1, t), 1);
                 yield return null;
