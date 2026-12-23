@@ -50,7 +50,7 @@ static void Shot(string name,float x,float z,float tx,float tz,float ty){
     Log("Opening "+d.State+" order="+f.CurrentOrder+" earlyTicket="+d.CanUse(TicketPoint.Kind.Customer)+" earlyLadle="+b.TryPickupLadle());
     if(d.State!=TicketDesk.Phase.Waiting)yield break;
     yield return null;
-    Shot("start",-.35f,-5.341f,.31f,-5.342f,.97f);Shot("prep",-.315f,-6.849f,.31f,-6.82f,1.022f);
+    Shot("start",-.65f,-5.09f,.31f,-5.09f,1.07f);Shot("prep",-.315f,-6.849f,.31f,-6.82f,1.022f);
     Use("FaucetInteractZone",-.55f,-2.53f);yield return new WaitForSeconds(.6f);
     Log("Noodle "+fill.FillProgress);Use("FaucetInteractZone",-.55f,-2.53f);
     var water=fill.FillProgress;yield return new WaitForSeconds(.25f);
@@ -81,10 +81,11 @@ static void Shot(string name,float x,float z,float tx,float tz,float ty){
         bool prep=n.StartsWith("Tomato")||n=="VineTomato"||n.StartsWith("Shared");
         if(!Use(n,prep?-1.04f:-.56f,prep?-3.94f:n.StartsWith("Stock")?-6.34f:-5.2f))break;
         if(n.Contains("Scoop")){yield return new WaitForSeconds(.56f);Shot("scoop",-.24f,-6.40f,.45f,-6.41f,.86f);}
-        if(n.Contains("Pour")){yield return new WaitForSeconds(.75f);Shot("pour",-.32f,-5.54f,.29f,-5.55f,1.03f);}
+        if(n.Contains("Pour")){yield return new WaitForSeconds(.89f);Shot("pour",-.146f,-4.682f,.31f,-4.68f,1.014f);}
         yield return new WaitForSeconds(n=="Bin Tomato"?2.23f:n.StartsWith("Induction")?4.5f:n.Contains("Scoop")||n.Contains("Pour")?2.1f:1.19f);
         Log(b.State+" "+b.GetStepHintText());
     }
+    Shot("flavor",-.136f,-4.68f,.316f,-4.68f,.961f);
     Log("end "+b.State+" "+fill.CurrentState);
     if(b.State!=BrothPreparationState.BrothReady)yield break;
     var c=Object.FindAnyObjectByType<NoodleBasketCookingController>();
@@ -97,6 +98,13 @@ static void Shot(string name,float x,float z,float tx,float tz,float ty){
         Log("noodles "+c.CookState+" "+c.Basket.CurrentState);
     }
     Log("serve="+v.StartServing());yield return new WaitForSeconds(5f);
+    Log("noodles only: awaiting soup="+v.CanPourSoup+" served="+v.HasServedInBowl+" tracker="+f.OrderTracker.CanDeclareOrderCompleted);
+    Use("ServingInteractZone",-.47f,-3.59f);
+    yield return new WaitForSeconds(2.20f);
+    Shot("finish",.012f,-3.28f,.42f,-3.65f,1.02f);
+    Log("during pour: served="+v.HasServedInBowl+" tracker="+f.OrderTracker.CanDeclareOrderCompleted);
+    yield return new WaitForSeconds(3.5f);
+    Shot("meal",.18f,-3.58f,.42f,-3.58f,.91f);
     Log("pickup="+d.State+" tracker="+f.OrderTracker.CanDeclareOrderCompleted);
     Use("Front ticket",-.17f,-2.61f);
     Log("receipt "+f.CurrentScreen+" "+f.LastPassed+" "+f.LastResultSummary);
@@ -114,5 +122,3 @@ static void Shot(string name,float x,float z,float tx,float tz,float ty){
     Time.timeScale=3;s.StartCoroutine(RunSteps(s));return "started";
  }
 }
-
-

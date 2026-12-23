@@ -33,7 +33,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private static readonly string[] BrothLabels =
         {
-            "接单", "取勺", "舀汤", "倒入", "料包", "配菜", "主料", "加热", "完成"
+            "接单", "取勺", "舀汤", "倒入", "料包", "配菜", "主料", "加热", "浇汤"
         };
 
         public void Configure(

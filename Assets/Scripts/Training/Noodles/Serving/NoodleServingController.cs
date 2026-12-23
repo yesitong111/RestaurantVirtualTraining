@@ -60,16 +60,49 @@ namespace RestaurantVirtualTraining.Training.Noodles.Serving
         private Quaternion savedLocalRot;
         public void ResetForTraining()
         {
-            if (_isServing && cookingController && cookingController.Basket)
+            StopAllCoroutines();
+            _servingCoroutine = null;
+            if (Transfer) Transfer.Clear();
+            if (_isServing && !waitingSoup && cookingController && cookingController.Basket)
             {
-                StopAllCoroutines();
                 cookingController.Basket.transform.SetLocalPositionAndRotation(savedLocalPos, savedLocalRot);
                 cookingController.SetServingLocked(false);
             }
+            waitingSoup = false;
             _isServing = _hasServedInBowl = false;
             if (cookingController) cookingController.ResetAfterServing();
             if (pouringNoodleVisual) pouringNoodleVisual.SetActive(false);
             if (bowlCookedNoodleVisual) bowlCookedNoodleVisual.SetActive(false);
+        }
+
+        private bool waitingSoup;
+        private SoupTransfer Transfer => brothController && brothController.PotVisual ? brothController.PotVisual.transfer : null;
+        public bool CanPourSoup => waitingSoup && !_isServing && Transfer && IsBrothReadyAccepted;
+        public bool PouringSoup => waitingSoup && _isServing;
+
+        public void PreparePracticeBowl()
+        {
+            if (!Transfer || _isServing || _hasServedInBowl) return;
+            if (bowlCookedNoodleVisual) bowlCookedNoodleVisual.SetActive(true);
+            waitingSoup = true;
+        }
+
+        public bool PourSoup()
+        {
+            if (!CanPourSoup) return false;
+            _isServing = true;
+            _servingCoroutine = StartCoroutine(FinishSoup());
+            return true;
+        }
+
+        private IEnumerator FinishSoup()
+        {
+            brothController.PotVisual.StopHeating();
+            yield return Transfer.PourBowl(bowlRoot.position);
+            _hasServedInBowl = true;
+            waitingSoup = _isServing = false;
+            _servingCoroutine = null;
+            OnServingCompleted?.Invoke();
         }
 
         private bool _isServing;
@@ -88,7 +121,7 @@ namespace RestaurantVirtualTraining.Training.Noodles.Serving
             (brothController != null && brothController.State == BrothPreparationState.BrothReady);
 
         public bool CanStartServing =>
-            !_isServing &&
+            !_isServing && !waitingSoup && (!requireBrothReady || !_hasServedInBowl) &&
             cookingController != null &&
             cookingController.IsNoodleReady &&
             IsBrothReadyAccepted;
@@ -218,8 +251,6 @@ namespace RestaurantVirtualTraining.Training.Noodles.Serving
             {
                 bowlCookedNoodleVisual.SetActive(true);
             }
-            _hasServedInBowl = true;
-
             // ==================== 阶段 E：网篮回正并平稳返回设备原 Raised 位置 ====================
             yield return RotateSmooth(basketTransform, tiltedWorldRot, startWorldRot, untiltDuration);
             yield return MoveAlongArc(basketTransform, targetWorldPos, startWorldPos, transferArcHeight, returnDuration);
@@ -234,6 +265,12 @@ namespace RestaurantVirtualTraining.Training.Noodles.Serving
 
             _isServing = false;
             _servingCoroutine = null;
+            if (requireBrothReady && Transfer)
+            {
+                waitingSoup = true;
+                yield break;
+            }
+            _hasServedInBowl = true;
             OnServingCompleted?.Invoke();
         }
 

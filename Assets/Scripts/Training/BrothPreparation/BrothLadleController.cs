@@ -182,12 +182,19 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             if (pourPoseAnchor)
             {
                 yield return MoveTo(pourPoseAnchor.position, pourPoseAnchor.rotation);
-                yield return MoveTo(pourPoseAnchor.position, pourPoseAnchor.rotation * Quaternion.Euler(-65,0,0), false);
             }
-            SetLiquidVisible(false);
-            if (pourStream) pourStream.SetActive(true);
-            yield return new WaitForSeconds(.32f);
-            if (pourStream) pourStream.SetActive(false);
+            var pot = controller.PotVisual;
+            if (pot && pot.transfer && pourPoseAnchor)
+                yield return pot.transfer.LadlePour(pourPoseAnchor,pot.StockColor);
+            else
+            {
+                if (pourPoseAnchor)
+                    yield return MoveTo(pourPoseAnchor.position, pourPoseAnchor.rotation * Quaternion.Euler(-65,0,0), false);
+                SetLiquidVisible(false);
+                if (pourStream) pourStream.SetActive(true);
+                yield return new WaitForSeconds(.32f);
+                if (pourStream) pourStream.SetActive(false);
+            }
             ladleVisualRoot.SetParent(null,true);
             yield return MoveTo(_restPos,_restRot);
 

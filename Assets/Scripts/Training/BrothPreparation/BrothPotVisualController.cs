@@ -39,6 +39,15 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         [SerializeField] private float emptyLocalY = 0.02f;
         [SerializeField] private float filledLocalY = 0.09f;
 
+        public SoupTransfer transfer;
+        public Color StockColor => baseStockColor;
+
+        public void StopHeating()
+        {
+            StopFx(bubbleParticles);
+            StopFx(steamParticles);
+        }
+
         private MaterialPropertyBlock _mpb;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -80,6 +89,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
 
         public void ResetVisuals()
         {
+            if (transfer) transfer.Clear();
             SetIngredientActive(greensVisual, false);
             SetIngredientActive(tomatoVisual, false);
             SetIngredientActive(quailEggVisual, false);
@@ -128,7 +138,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         {
             var c = ColorForFlavor(_flavor);
             c = Color.Lerp(c, c + readyBoost, Mathf.Clamp01(progress01));
-            ApplyLiquid(c, 1f);
+            ApplyLiquid(c, 1f, 1f);
 
             if (bubbleParticles != null)
             {
@@ -142,7 +152,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             _flavor = flavor;
             var c = ColorForFlavor(flavor) + readyBoost;
             c.a = Mathf.Clamp01(ColorForFlavor(flavor).a + 0.03f);
-            ApplyLiquid(c, 1f);
+            ApplyLiquid(c, 1f, .48f);
             if (bubbleParticles != null)
             {
                 var emission = bubbleParticles.emission;
@@ -157,8 +167,13 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             _ => originalFlavorColor
         };
 
-        private void ApplyLiquid(Color color, float fill01)
+        private void ApplyLiquid(Color color, float fill01, float heat = .14f)
         {
+            if (transfer)
+            {
+                transfer.Fill(color,fill01,heat);
+                return;
+            }
             fill01 = Mathf.Clamp01(fill01);
             if (liquidSurface != null)
             {

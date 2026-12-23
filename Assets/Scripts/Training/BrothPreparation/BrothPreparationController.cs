@@ -175,10 +175,15 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 case BrothPreparationState.AwaitMeat:
                     return $"选择{_activeOrder.MeatLabel}。";
                 case BrothPreparationState.AwaitHeatStart:
-                    return "启动电磁炉加热。";
+                    return "启动左侧电磁炉加热。";
                 case BrothPreparationState.Heating:
                     return $"汤底加热中：{Mathf.RoundToInt(_heatProgress * 100f)}%";
                 case BrothPreparationState.BrothReady:
+                    if (potVisual && potVisual.transfer)
+                    {
+                        if (potVisual.transfer.Pouring) return "正在将汤底和配菜浇入碗中";
+                        if (!potVisual.transfer.Finished) return "左炉汤底已好，熟米线入碗后对准碗按 E 浇汤";
+                    }
                     return $"汤底调制完成：{_activeOrder.DisplayName}";
                 default:
                     return string.Empty;

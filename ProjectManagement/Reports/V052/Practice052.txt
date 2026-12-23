@@ -1,0 +1,28 @@
+PASS 土鸡汤米线 reset
+PASS stock
+PASS recipe
+PASS block early finish
+PASS single pour only
+PASS pour in progress
+PASS finish after return
+PASS 番茄肥牛米线 reset
+PASS stock
+PASS recipe
+PASS block early finish
+PASS single pour only
+PASS pour in progress
+PASS finish after return
+PASS 麻辣火锅米线 reset
+PASS stock
+PASS recipe
+PASS block early finish
+PASS single pour only
+PASS pour in progress
+PASS finish after return
+PASS 土鸡汤米线 reset
+PASS stock
+PASS recipe
+PASS block early finish
+PASS single pour only
+PASS pour in progress
+PASS restart during pour

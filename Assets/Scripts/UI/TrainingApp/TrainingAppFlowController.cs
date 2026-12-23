@@ -433,6 +433,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         /// </summary>
         public void RequestFinishFromHud()
         {
+            if (servingController && (servingController.CanPourSoup || servingController.PouringSoup))
+            {
+                hud?.FlashError("请完成浇汤后再结算");
+                return;
+            }
             if (desk && desk.Active && desk.State != TicketDesk.Phase.Collected)
             {
                 hud?.FlashError(desk.Next ?? "请按小票完成制作与前台核单");
@@ -492,6 +497,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public string GetCurrentTaskText()
         {
+            if (servingController && servingController.CanPourSoup) return "米线已装碗，浇入左炉汤底和配菜";
+            if (servingController && servingController.PouringSoup) return "正在浇汤并将汤锅放回左炉";
             if (desk && desk.Active && desk.Next != null) return desk.Next;
             if (desk && desk.Active && brothController.State == BrothPreparationState.BrothReady) return "煮米线并装碗";
             if (_module == TrainingModuleId.ChickenStock && stockController != null)
@@ -507,6 +514,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public string GetCurrentStepHint()
         {
+            if (servingController && servingController.CanPourSoup) return "对准出餐碗按 [E] 浇汤";
+            if (servingController && servingController.PouringSoup) return "等待汤锅复位";
             if (desk && desk.Active && stockController.IsStockReady && desk.Next != null) return desk.Next;
             if (stockController != null &&
                 (_module == TrainingModuleId.ChickenStock || _module == TrainingModuleId.FullWorkflow ||
@@ -725,7 +734,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             {
                 servingController.ResetForTraining();
                 servingController.SetBrothController(brothController);
-                servingController.SetRequireBrothReady(WithTickets || _mode == TrainingSessionMode.Assessment);
+                servingController.SetRequireBrothReady(WithTickets || _module == TrainingModuleId.BrothPrep || _mode == TrainingSessionMode.Assessment);
             }
         }
 
@@ -755,7 +764,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             {
                 TrainingModuleId.ChickenStock => stockController != null && stockController.IsStockReady,
                 TrainingModuleId.BrothPrep => brothController != null &&
-                                              brothController.State == BrothPreparationState.BrothReady,
+                                              brothController.State == BrothPreparationState.BrothReady &&
+                                              (!servingController || servingController.HasServedInBowl),
                 TrainingModuleId.NoodleServing => servingController != null && servingController.HasServedInBowl,
                 _ => GetProgress01() >= 0.99f || _sessionErrors == 0
             };
@@ -792,7 +802,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private float BrothProgress01()
         {
             if (brothController == null) return 0f;
-            if (brothController.State == BrothPreparationState.BrothReady) return 1f;
+            if (brothController.State == BrothPreparationState.BrothReady)
+                return _module == TrainingModuleId.BrothPrep && servingController && !servingController.HasServedInBowl ? .92f : 1f;
             if (brothController.State == BrothPreparationState.Heating)
                 return 0.75f + 0.2f * brothController.HeatProgress;
             return Mathf.Clamp01(((int)brothController.State) / 9f);
@@ -846,9 +857,12 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private void HandleBrothReady()
         {
             if (!_sessionActive || _paused) return;
-            // 阶段写入由 OrderCompletionTracker 轮询；单模块汤底可直接结算
             if (_module == TrainingModuleId.BrothPrep && !RequiresOrderCompletedGate())
-                CompleteSession(true, BuildResultSummary(true));
+            {
+                if (servingController && brothController.PotVisual && brothController.PotVisual.transfer)
+                    servingController.PreparePracticeBowl();
+                else CompleteSession(true, BuildResultSummary(true));
+            }
         }
 
         private void HandleStockReady()
@@ -861,7 +875,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private void HandleServingCompleted()
         {
             if (!_sessionActive || _paused) return;
-            if (_module == TrainingModuleId.NoodleServing && !RequiresOrderCompletedGate())
+            if ((_module == TrainingModuleId.NoodleServing || _module == TrainingModuleId.BrothPrep) && !RequiresOrderCompletedGate())
             {
                 CompleteSession(true, BuildResultSummary(true));
                 return;

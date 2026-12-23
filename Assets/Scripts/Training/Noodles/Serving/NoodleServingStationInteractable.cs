@@ -42,7 +42,7 @@ namespace RestaurantVirtualTraining.Training.Noodles.Serving
             if (guideMarker == null || servingController == null) return;
 
             // 仅在第一只网篮已煮熟并提起、等待倾倒装碗时亮起柔和引导标
-            bool showGuide = servingController.CanStartServing;
+            bool showGuide = servingController.CanStartServing || servingController.CanPourSoup;
             if (guideMarker.gameObject.activeSelf != showGuide)
             {
                 guideMarker.gameObject.SetActive(showGuide);
@@ -70,22 +70,24 @@ namespace RestaurantVirtualTraining.Training.Noodles.Serving
         {
             if (servingController == null) return string.Empty;
 
+            if (servingController.CanPourSoup) return "[E] 将左炉汤底和配菜倒入米线碗";
+            if (servingController.PouringSoup) return "正在浇汤…";
             if (servingController.IsServing)
             {
-                return "Pouring Noodles...";
+                return "米线装碗中…";
             }
 
             if (servingController.CanStartServing)
             {
-                return "[E] Pour Cooked Noodles into Bowl";
+                return "[E] 熟米线装碗";
             }
 
             if (servingController.HasServedInBowl)
             {
-                return "Noodles Served  (Cook & Lift Basket 01 for Next)";
+                return "装碗完成";
             }
 
-            return "Cook & Lift Basket 01 First";
+            return "请先煮熟米线并提篮";
         }
 
         public bool CanInteract()
@@ -96,6 +98,7 @@ namespace RestaurantVirtualTraining.Training.Noodles.Serving
 
         public void Interact()
         {
+            if (servingController && servingController.PourSoup()) return;
             if (servingController != null && servingController.CanStartServing)
             {
                 servingController.StartServing();
