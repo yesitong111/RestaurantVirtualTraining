@@ -20,6 +20,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         [SerializeField] private float moveDuration = 0.35f;
         [SerializeField] private Collider interactionCollider;
 
+        [SerializeField] private GameObject pourStream;
         private bool _animating;
         private Coroutine _moveRoutine;
         private Vector3 _restPos;
@@ -73,6 +74,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         {
             if (_moveRoutine != null) StopCoroutine(_moveRoutine);
             _animating = false;
+            if (pourStream) pourStream.SetActive(false);
             if (ladleVisualRoot != null)
             {
                 ladleVisualRoot.SetParent(null, true);
@@ -154,9 +156,13 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         {
             _animating = true;
             if (scoopPoseAnchor != null)
-                yield return MoveTo(scoopPoseAnchor.position, scoopPoseAnchor.rotation);
+            {
+                yield return MoveTo(scoopPoseAnchor.position + Vector3.up * .203f, scoopPoseAnchor.rotation);
+                yield return MoveTo(scoopPoseAnchor.position, scoopPoseAnchor.rotation, false);
+            }
             SetLiquidVisible(true);
-            yield return new WaitForSeconds(0.15f);
+            if (scoopPoseAnchor)
+                yield return MoveTo(scoopPoseAnchor.position + Vector3.up * .203f, scoopPoseAnchor.rotation, false);
             if (holdAnchor != null)
             {
                 yield return MoveTo(holdAnchor.position, holdAnchor.rotation);
@@ -173,10 +179,15 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         private IEnumerator PourRoutine(System.Action onCompleted)
         {
             _animating = true;
-            if (pourPoseAnchor != null)
-                yield return MoveTo(pourPoseAnchor.position, pourPoseAnchor.rotation * Quaternion.Euler(0f, 0f, 55f));
+            if (pourPoseAnchor)
+            {
+                yield return MoveTo(pourPoseAnchor.position, pourPoseAnchor.rotation);
+                yield return MoveTo(pourPoseAnchor.position, pourPoseAnchor.rotation * Quaternion.Euler(-65,0,0), false);
+            }
             SetLiquidVisible(false);
-            yield return new WaitForSeconds(0.2f);
+            if (pourStream) pourStream.SetActive(true);
+            yield return new WaitForSeconds(.32f);
+            if (pourStream) pourStream.SetActive(false);
             ladleVisualRoot.SetParent(null,true);
             yield return MoveTo(_restPos,_restRot);
 
@@ -185,7 +196,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             onCompleted?.Invoke();
         }
 
-        private IEnumerator MoveTo(Vector3 worldPos, Quaternion worldRot)
+        private IEnumerator MoveTo(Vector3 worldPos, Quaternion worldRot, bool arc = true)
         {
             if (ladleVisualRoot == null) yield break;
             ladleVisualRoot.SetParent(null, true);
@@ -198,7 +209,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 t += Time.deltaTime / dur;
                 float e = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));
                 ladleVisualRoot.SetPositionAndRotation(
-                    Vector3.Lerp(startPos, worldPos, e),
+                    Vector3.Lerp(startPos, worldPos, e) + Vector3.up * (arc ? .125f * Mathf.Sin(e * Mathf.PI) : 0),
                     Quaternion.Slerp(startRot, worldRot, e));
                 yield return null;
             }

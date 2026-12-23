@@ -162,6 +162,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 case BrothPreparationState.AwaitLadlePickup:
                     return $"订单：{_activeOrder.DisplayName}。拿起长柄汤勺。";
                 case BrothPreparationState.AwaitStockScoop:
+                    if (stockController && stockController.IsLidClosed && !debugStartWithStockReady) return "先开锅盖，再舀一勺鸡汤。";
                     return IsStockReady ? "对准鸡汤设备舀取鸡汤。" : "鸡汤尚未熬制完成，无法舀取。";
                 case BrothPreparationState.AwaitStockPour:
                     return "将鸡汤倒入汤底锅。";

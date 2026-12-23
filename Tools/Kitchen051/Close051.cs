@@ -2,6 +2,8 @@ using UnityEngine;
 using System.IO;
 public static class Close051 {
 public static string Run(){
+ Shot("tools",-.35f,-5.341f,.31f,-5.342f,.97f);
+ Shot("raw",-.315f,-6.849f,.31f,-6.82f,1.022f);
  Shot("cashier",1.68f,-2.26f,1.13f,-2.23f,1.23f);
  Shot("thermal",.171f,-4.48f,.43f,-4.47f,1.422f);
  Shot("meat",.072f,-5.438f,.57f,-5.41f,1.24f);

@@ -437,7 +437,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                 case ChickenStockStateV2.Empty:
                     return _faucetOpen ? $"正在加水 {WaterProgress:P0}" : "开店备汤：打开鸡汤机水龙头";
                 case ChickenStockStateV2.WaterFilled:
-                    return "将整鸡放入汤槽";
+                    return TrayClosed ? "打开整鸡备料盒" : "将整鸡放入汤槽";
                 case ChickenStockStateV2.ChickenLoaded:
                     return infuser ? infuser.Hint : "装入姜、蒜和大葱";
                 case ChickenStockStateV2.AromaticsPrepared:
@@ -461,6 +461,35 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         {
             _lastErrorMessage = message;
             _errorMessageTimer = errorMessageDuration;
+        }
+
+        [SerializeField] private Transform prepLid;
+        private bool trayOpen;
+        public bool TrayClosed => prepLid && !trayOpen;
+
+        public void OpenPrepTray()
+        {
+            if (!_isBusy && TrayClosed && _state == ChickenStockStateV2.WaterFilled)
+                StartTrackedRoutine(OpenTrayRoutine());
+        }
+
+        private IEnumerator OpenTrayRoutine()
+        {
+            _isBusy = true;
+            yield return TurnPrepLid(true);
+            _isBusy = false;
+            _activeRoutine = null;
+        }
+
+        private IEnumerator TurnPrepLid(bool open)
+        {
+            for (float t = 0; t < 1; t += Time.deltaTime / .36f)
+            {
+                prepLid.localRotation = Quaternion.Euler(-90 * Mathf.SmoothStep(0, 1, open ? t : 1 - t), 0, 0);
+                yield return null;
+            }
+            prepLid.localRotation = Quaternion.Euler(open ? -90 : 0, 0, 0);
+            trayOpen = open;
         }
 
         public bool TryLoadChicken()
@@ -704,6 +733,8 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
 
         public void ResetTraining()
         {
+            trayOpen = false;
+            if (prepLid) prepLid.localRotation = Quaternion.identity;
             if (_activeRoutine != null)
             {
                 StopCoroutine(_activeRoutine);
@@ -789,6 +820,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             _isBusy = false;
             _isCooking = false;
             _completionFired = false;
+            ApplyWaterLevel(1f);
             CompleteCooking();
         }
 
@@ -801,9 +833,21 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             OnCookingProgressChanged?.Invoke(_cookingProgress);
         }
 
+        // 先垂直提离备料盒，再越过槽沿。香料盒绕开水龙头。
+        private static Vector3 CarryAboveRim(Vector3 start, Vector3 end, float t, float height, float detour)
+        {
+            float travel = Mathf.InverseLerp(.27f, .68f, t);
+            Vector3 pose = Vector3.Lerp(start, end, travel);
+            pose.x -= detour * Mathf.Sin(Mathf.PI * travel);
+            pose.y = t < .27f ? Mathf.Lerp(start.y, height, t / .27f)
+                : Mathf.Lerp(height, end.y, Mathf.InverseLerp(.68f, 1f, t));
+            return pose;
+        }
+
         private IEnumerator LoadChickenRoutine()
         {
             _isBusy = true;
+            if (TrayClosed) yield return TurnPrepLid(true);
             if (wholeChicken != null)
             {
                 wholeChicken.gameObject.SetActive(true);
@@ -815,7 +859,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                     t += Time.deltaTime / Mathf.Max(0.05f, chickenMoveDuration);
                     float e = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));
                     wholeChicken.SetPositionAndRotation(
-                        Vector3.Lerp(startPos, _chickenLoadWorldPos, e) + Vector3.up * (.23f * Mathf.Sin(Mathf.PI * e)),
+                        CarryAboveRim(startPos, _chickenLoadWorldPos, e, 1.196f, 0f),
                         Quaternion.Slerp(startRot, _chickenLoadWorldRot, e));
                     yield return null;
                 }
@@ -823,6 +867,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                 wholeChicken.SetPositionAndRotation(_chickenLoadWorldPos, _chickenLoadWorldRot);
             }
 
+            if (prepLid && trayOpen) yield return TurnPrepLid(false);
             TryAdvanceTo(ChickenStockStateV2.ChickenLoaded);
             _isBusy = false;
             _activeRoutine = null;
@@ -843,7 +888,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                     t += Time.deltaTime / Mathf.Max(0.05f, basketMoveDuration);
                     float e = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));
                     aromaticsBasketRoot.SetPositionAndRotation(
-                        Vector3.Lerp(start, end, e),
+                        CarryAboveRim(start, end, e, 1.193f, .104f),
                         Quaternion.Slerp(startRot, endRot, e));
                     yield return null;
                 }
@@ -1035,13 +1080,15 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                     fullCenter = cavity.center;
                     // 限制在内胆，而非整机外壳。防止液体从水龙头底座或盖板后面穿出。
                     var basin = GameObject.Find("CookingTank");
-                    var liner = basin ? basin.GetComponentInChildren<MeshRenderer>() : null;
+                    var liner = basin ? basin.transform.Find("part_10")?.GetComponent<MeshRenderer>() : null;
                     if (liner && liner.bounds.size.z > .4f)
                     {
                         fullCenter.x = liner.bounds.center.x;
-                        fullCenter.z = liner.bounds.center.z;
+                        fullCenter.z = liner.bounds.center.z - .055f;
+                        bottomY = liner.bounds.min.y + .006f;
+                        topY = liner.bounds.max.y - .046f;
                     }
-                    fullH = Mathf.Max(0.16f, cavity.size.y);
+                    fullH = Mathf.Max(.08f, topY - bottomY);
                     xzX = Mathf.Clamp(cavity.size.x,.20f,.398f);
                     xzZ = Mathf.Clamp(cavity.size.z,.20f,.566f);
                 }
