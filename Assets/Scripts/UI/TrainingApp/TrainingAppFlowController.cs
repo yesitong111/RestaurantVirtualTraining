@@ -115,6 +115,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (player != null && unlockPlayerCursorForMenus)
                 player.SetLockCursorOnStart(false);
 
+            var sample = hud ? hud.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
+            gameObject.AddComponent<StepGuide>().Bind(this, stockController, brothController,
+                cookingController, servingController, sample ? sample.font : null);
+
             if (startAtMainMenu)
                 ShowMainMenu();
             else

@@ -24,6 +24,8 @@ static void Shot(string name,float x,float z,float tx,float tz,float ty){
 
  static void Log(string msg)=>File.AppendAllText("Temp/walk051.txt",msg+"\n");
  static bool Use(string name,float x,float z){
+    var guide=Object.FindAnyObjectByType<StepGuide>();
+    if(guide) Log("guide="+guide.TargetName+" next="+name);
     var t=GameObject.Find(name);if(!t){Log("missing "+name);return false;}
     var col=t.GetComponent<Collider>();
     var p=new Vector3(x,1.64f,z);
@@ -75,8 +77,8 @@ static void Shot(string name,float x,float z,float tx,float tz,float ty){
     yield return new WaitForSeconds(1.3f);
     Log("issued "+d.State+" "+d.Summary+" both="+(d.front.gameObject.activeSelf&&d.kitchen.gameObject.activeSelf)+" stock="+s.IsStockReady+" earlyLadle="+b.TryPickupLadle());
     Use("Front ticket",.04f,-2.61f);
-    Use("Kitchen ticket",-.55f,-4.45f);Log("take "+d.State);
-    Use("Ticket rail",-.53f,-5.43f);Log("hang "+d.State);
+    Use("Kitchen ticket",-.55f,-4.45f);Log("take "+d.State);yield return null;
+    Use("Ticket rail",-.53f,-5.43f);Log("hang "+d.State);yield return null;
     foreach(var n in new[]{"Ladle_InteractionTrigger","StockScoop_InteractionTrigger","BrothPot_PourTrigger","Bin Tomato","VineTomato","Tomato_WorkbenchBoard","Tomato_WorkbenchBoard","Tomato_GarnishContainer","SharedToppings_Trigger","BeefRolls","Induction_InteractTrigger"}){
         bool prep=n.StartsWith("Tomato")||n=="VineTomato"||n.StartsWith("Shared");
         if(!Use(n,prep?-1.04f:-.56f,prep?-3.94f:n.StartsWith("Stock")?-6.34f:-5.2f))break;
@@ -91,12 +93,14 @@ static void Shot(string name,float x,float z,float tx,float tz,float ty){
     var c=Object.FindAnyObjectByType<NoodleBasketCookingController>();
     var v=Object.FindAnyObjectByType<NoodleServingController>();
     for(int i=0;i<5 && !c.IsNoodleReady;i++){
+        Log("basket guide="+Object.FindAnyObjectByType<StepGuide>().TargetName);
         c.HandleCustomInteract();
         yield return new WaitForSeconds(1.7f);
         float stop=Time.time+30;
         while((!c.Basket.IsStationary()||c.CookState==NoodleBasketCookingController.NoodleCookState.Cooking)&&Time.time<stop)yield return null;
         Log("noodles "+c.CookState+" "+c.Basket.CurrentState);
     }
+    Log("guide before bowl="+Object.FindAnyObjectByType<StepGuide>().TargetName);
     Log("serve="+v.StartServing());yield return new WaitForSeconds(5f);
     Log("noodles only: awaiting soup="+v.CanPourSoup+" served="+v.HasServedInBowl+" tracker="+f.OrderTracker.CanDeclareOrderCompleted);
     Use("ServingInteractZone",-.47f,-3.59f);

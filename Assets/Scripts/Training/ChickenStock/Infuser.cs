@@ -33,6 +33,9 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             ginger.SetParent(gingerHome,true);garlic.SetParent(garlicHome,true);
             ginger.position=gingerStart; garlic.position=garlicStart;
         }
+        public Part NextPart => !open || moving ? Part.Lid :
+            !hasGinger ? Part.Ginger : !hasGarlic ? Part.Garlic : !hasScallion ? Part.Scallion : Part.Lid;
+
         public string Hint => !open ? "打开香料盒" : !hasGinger && !hasGarlic ? "分别装入姜、蒜和大葱" :
             !hasGinger ? "放入生姜" : !hasGarlic ? "放入大蒜" : !hasScallion ? "放入大葱" : "合上香料盒";
         public string GetTargetName()=>part==Part.Lid?"香料盒":part==Part.Ginger?"生姜":part==Part.Garlic?"大蒜":"大葱";

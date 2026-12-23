@@ -11,7 +11,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public const string InstructionsZh =
             "【操作总览】\n" +
             "• 移动：WASD　　视角：鼠标　　交互：对准高亮物体按 [E]\n" +
-            "• 暂停：Esc　　主菜单：结束训练或关闭说明后返回\n\n" +
+            "• H 显示或隐藏训练指引　　暂停：Esc　　主菜单：结束训练或关闭说明后返回\n\n" +
             "【推荐流程（全流程联训 / 岗位考核）】\n" +
             "1. 鸡汤机：注水 → 放整鸡 → 香料盒装姜、蒜、大葱 → 合盖浸入 → 开火熬汤\n" +
             "2. 桌码或收银屏按 E 点单 → 后厨取票挂单。汤底工位：用汤勺取鸡汤 → 撕包倒料 → 切番茄、放配菜 → 放对应肉类 → 加热\n" +
