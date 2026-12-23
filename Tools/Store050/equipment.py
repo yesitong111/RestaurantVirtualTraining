@@ -34,8 +34,8 @@ def shape(mat,x,y,z,w,h,d,b=.004,kind=None,axis='Z',tilt=0):
   bmesh.ops.create_cube(t,size=1)
   bmesh.ops.scale(t,vec=(w,d,h),verts=list(t.verts))
  else:
-  bmesh.ops.create_cone(t,cap_ends=True,cap_tris=False,segments=28,radius1=w/2,radius2=kind/2,depth=h)
- if b>0:bmesh.ops.bevel(t,geom=list(t.edges),offset=min(b,min(w,h,d)*.42),segments=3,affect='EDGES',clamp_overlap=True)
+  bmesh.ops.create_cone(t,cap_ends=True,cap_tris=False,segments=22,radius1=w/2,radius2=kind/2,depth=h)
+ if b>0:bmesh.ops.bevel(t,geom=[e for e in t.edges if e.calc_face_angle()>.4],offset=min(b,min(w,h,d)*.42),segments=2,affect='EDGES',clamp_overlap=True)
  rot=Matrix.Rotation(math.radians(tilt),3,'Y') @ Matrix.Rotation(math.pi/2 if axis!='Z' else 0,3,axis if axis!='Z' else 'X')
  vmap={v:bm.verts.new(rot@v.co+Vector((x,z,y))) for v in t.verts}
  if mat not in materials:materials.append(mat)
@@ -149,3 +149,4 @@ for i in range(4):
 finish()
 out.write_text(json.dumps(dict(items=parts),separators=(',',':')))
 print([p['name'] for p in parts],out.stat().st_size)
+
