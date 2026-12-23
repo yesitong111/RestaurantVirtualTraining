@@ -312,10 +312,12 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
 
             // 轻微内缩：贴合槽壁；提篮镂空框浸在水里属于正常，不再为躲框而缩小水面
             const float inset = 0.008f;
-            float minX = left.bounds.max.x + inset;
-            float maxX = right.bounds.min.x - inset;
-            float minZ = front.bounds.max.z + inset;
-            float maxZ = back.bounds.min.z - inset;
+            // 使用四面槽壁的实际边界，兼容整台设备绕 Y 轴旋转后的朝向。
+            var walls = new[] { left.bounds, right.bounds, front.bounds, back.bounds };
+            System.Array.Sort(walls, (a,b) => a.center.x.CompareTo(b.center.x));
+            float minX = walls[0].max.x + inset, maxX = walls[3].min.x - inset;
+            System.Array.Sort(walls, (a,b) => a.center.z.CompareTo(b.center.z));
+            float minZ = walls[0].max.z + inset, maxZ = walls[3].min.z - inset;
             if (maxX <= minX + 0.05f || maxZ <= minZ + 0.05f) return false;
 
             var tankGo = GameObject.Find("CookingTank_Collider");
@@ -828,7 +830,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                     t += Time.deltaTime / Mathf.Max(0.05f, chickenMoveDuration);
                     float e = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));
                     wholeChicken.SetPositionAndRotation(
-                        Vector3.Lerp(startPos, _chickenLoadWorldPos, e),
+                        Vector3.Lerp(startPos, _chickenLoadWorldPos, e) + Vector3.up * (.23f * Mathf.Sin(Mathf.PI * e)),
                         Quaternion.Slerp(startRot, _chickenLoadWorldRot, e));
                     yield return null;
                 }

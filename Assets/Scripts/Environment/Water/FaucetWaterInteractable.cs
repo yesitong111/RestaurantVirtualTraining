@@ -10,7 +10,7 @@ namespace RestaurantVirtualTraining.Environment.Water
     public class FaucetWaterInteractable : MonoBehaviour, IInteractable
     {
         [Header("Identity")]
-        [SerializeField] private string displayName = "Boiler Faucet";
+        [SerializeField] private string displayName = "煮面炉水龙头";
 
         [Header("References")]
         [SerializeField] private WaterFillController waterFillController;
@@ -50,6 +50,7 @@ namespace RestaurantVirtualTraining.Environment.Water
             if (waterFillController != null)
             {
                 waterFillController.OnWaterStateChanged += HandleWaterStateChanged;
+                HandleWaterStateChanged(waterFillController.CurrentState);
             }
         }
 
@@ -58,6 +59,8 @@ namespace RestaurantVirtualTraining.Environment.Water
             if (waterFillController != null)
             {
                 waterFillController.OnWaterStateChanged -= HandleWaterStateChanged;
+                waterFillController.StopFilling();
+                CloseFaucetVisualOnly();
             }
         }
 
@@ -97,10 +100,8 @@ namespace RestaurantVirtualTraining.Environment.Water
 
         private void HandleWaterStateChanged(WaterFillController.WaterState state)
         {
-            if (state == WaterFillController.WaterState.Ready)
-            {
-                CloseFaucetVisualOnly();
-            }
+            _isFaucetOpen = state == WaterFillController.WaterState.Filling;
+            SetStreamVisual(_isFaucetOpen);
         }
 
         public string GetTargetName()
@@ -112,20 +113,20 @@ namespace RestaurantVirtualTraining.Environment.Water
         {
             if (waterFillController == null)
             {
-                return _isFaucetOpen ? "[E] Close Faucet" : "[E] Open Faucet";
+                return _isFaucetOpen ? "[E] 关闭水龙头" : "[E] 打开水龙头";
             }
 
             if (_isFaucetOpen || waterFillController.CurrentState == WaterFillController.WaterState.Filling)
             {
-                return "[E] Close Faucet";
+                return "[E] 关闭水龙头";
             }
 
             if (waterFillController.CurrentState == WaterFillController.WaterState.Ready)
             {
-                return "[E] Drain Water";
+                return "水位已满，已自动关水";
             }
 
-            return "[E] Open Faucet (Fill Water)";
+            return "[E] 打开水龙头补水";
         }
 
         public bool CanInteract()
@@ -160,7 +161,7 @@ namespace RestaurantVirtualTraining.Environment.Water
             {
                 _isFaucetOpen = false;
                 SetStreamVisual(false);
-                waterFillController.StartDraining();
+                // 排水由训练重置或排水阀负责，满水后不能用进水龙头排空。
                 return;
             }
 

@@ -129,6 +129,8 @@ namespace RestaurantVirtualTraining.Interaction
                     IInteractable target = col.GetComponentInParent<IInteractable>();
                     if (target != null)
                     {
+                        // 交互区重叠时，未到步骤的触发器不能挡住后方可操作目标。
+                        if (col.isTrigger && !target.CanInteract()) continue;
                         if (_currentTarget != target)
                         {
                             _currentTarget?.OnFocusExit();
