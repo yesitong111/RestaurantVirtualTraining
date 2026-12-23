@@ -1,3 +1,7 @@
+using RestaurantVirtualTraining.UI.TrainingApp;
+using RestaurantVirtualTraining.Training.Noodles;
+using RestaurantVirtualTraining.Training.Noodles.Serving;
+using UnityEngine.UI;
 using UnityEngine;
 using System.Linq;
 using System.Collections;
@@ -22,10 +26,18 @@ public class Walk {
     }
     Log("blocked "+name);return false;
  }
+ static void Click(string n){
+    var g=GameObject.Find(n);
+    if(!g){Log("missing button "+n);return;}
+    g.GetComponent<Button>().onClick.Invoke();
+ }
  static IEnumerator RunSteps(ChickenStockPreparationControllerV2 s){
     var b=Object.FindAnyObjectByType<BrothPreparationController>();
     var fill=Object.FindAnyObjectByType<WaterFillController>();fill.SetWaterProgressImmediate(0);
-    s.ResetTraining();b.TrySelectOrderIndex(1);
+    var d=Object.FindAnyObjectByType<TicketDesk>();
+    var f=d.flow;f.ShowMainMenu();Click("Btn_StartTraining");Click("Btn_Module_FullWorkflow");
+    Log("Opening "+d.State+" order="+f.CurrentOrder+" earlyTicket="+d.CanUse(TicketPoint.Kind.Customer)+" earlyLadle="+b.TryPickupLadle());
+    if(d.State!=TicketDesk.Phase.Waiting)yield break;
     yield return null;
     Use("FaucetInteractZone",-.55f,-2.53f);yield return new WaitForSeconds(.6f);
     Log("Noodle "+fill.FillProgress);Use("FaucetInteractZone",-.55f,-2.53f);
@@ -38,13 +50,45 @@ public class Walk {
         Log(s.State+" "+s.GetStepHintText()+" closed="+s.IsLidClosed);
     }
     if(!s.IsStockReady){Log("failed stock");yield break;}
-    foreach(var n in new[]{"Ladle_InteractionTrigger","StockScoop_InteractionTrigger","BrothPot_PourTrigger","Bin Spicy","Bin Tomato","VineTomato","Tomato_WorkbenchBoard","Tomato_WorkbenchBoard","Tomato_GarnishContainer","SharedToppings_Trigger","BeefRolls","Induction_InteractTrigger"}){
+    Use("TouchDisplay",2.14f,-2.23f);
+    Log("POS "+d.State+" "+d.title.text);d.destination.onClick.Invoke();
+    Log("POS "+d.title.text);Click("Btn_Order_Back");
+    Log("cancel "+d.State+" stock="+s.IsStockReady);
+    Use("Table code 4",2.32f,-4.23f);
+    Click("Btn_Order_1");
+    f.OnSelectOrderIndex(2);
+    yield return new WaitForSeconds(1.3f);
+    Log("issued "+d.State+" "+d.Summary+" both="+(d.front.gameObject.activeSelf&&d.kitchen.gameObject.activeSelf)+" stock="+s.IsStockReady+" earlyLadle="+b.TryPickupLadle());
+    Use("Front ticket",.04f,-2.61f);
+    Use("Kitchen ticket",-.55f,-4.45f);Log("take "+d.State);
+    Use("Ticket rail",-.53f,-5.43f);Log("hang "+d.State);
+    foreach(var n in new[]{"Ladle_InteractionTrigger","StockScoop_InteractionTrigger","BrothPot_PourTrigger","Bin Tomato","VineTomato","Tomato_WorkbenchBoard","Tomato_WorkbenchBoard","Tomato_GarnishContainer","SharedToppings_Trigger","BeefRolls","Induction_InteractTrigger"}){
         bool prep=n.StartsWith("Tomato")||n=="VineTomato"||n.StartsWith("Shared");
         if(!Use(n,prep?-1.04f:-.56f,prep?-3.94f:n.StartsWith("Stock")?-6.34f:-5.2f))break;
         yield return new WaitForSeconds(n=="Bin Tomato"?2.23f:n.StartsWith("Induction")?4.5f:1.19f);
         Log(b.State+" "+b.GetStepHintText());
     }
     Log("end "+b.State+" "+fill.CurrentState);
+    if(b.State!=BrothPreparationState.BrothReady)yield break;
+    var c=Object.FindAnyObjectByType<NoodleBasketCookingController>();
+    var v=Object.FindAnyObjectByType<NoodleServingController>();
+    for(int i=0;i<5 && !c.IsNoodleReady;i++){
+        c.HandleCustomInteract();
+        yield return new WaitForSeconds(1.7f);
+        float stop=Time.time+30;
+        while((!c.Basket.IsStationary()||c.CookState==NoodleBasketCookingController.NoodleCookState.Cooking)&&Time.time<stop)yield return null;
+        Log("noodles "+c.CookState+" "+c.Basket.CurrentState);
+    }
+    Log("serve="+v.StartServing());yield return new WaitForSeconds(5f);
+    Log("pickup="+d.State+" tracker="+f.OrderTracker.CanDeclareOrderCompleted);
+    Use("Front ticket",-.17f,-2.61f);
+    Log("receipt "+f.CurrentScreen+" "+f.LastPassed+" "+f.LastResultSummary);
+    if(!f.LastPassed)yield break;
+    f.RestartSession();yield return null;
+    Log("retry "+d.State+" stock="+s.IsStockReady+" served="+v.HasServedInBowl+" kitchen="+d.kitchen.gameObject.activeSelf);
+    s.DebugForceStockReady();yield return null;
+    Use("TouchDisplay",2.14f,-2.23f);Click("Btn_Order_2");yield return new WaitForSeconds(1.2f);
+    Log("POS "+d.State+" "+d.Summary+" front="+d.frontText.text+" kitchen="+d.kitchenText.text);
  }
  public static string Run(){
     if(!Application.isPlaying)return "play first";
@@ -53,3 +97,5 @@ public class Walk {
     Time.timeScale=3;s.StartCoroutine(RunSteps(s));return "started";
  }
 }
+
+

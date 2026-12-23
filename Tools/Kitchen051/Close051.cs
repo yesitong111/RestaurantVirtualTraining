@@ -2,6 +2,10 @@ using UnityEngine;
 using System.IO;
 public static class Close051 {
 public static string Run(){
+ Shot("cashier",1.68f,-2.26f,1.13f,-2.23f,1.23f);
+ Shot("thermal",.171f,-4.48f,.43f,-4.47f,1.422f);
+ Shot("meat",.072f,-5.438f,.57f,-5.41f,1.24f);
+ Shot("order",-.472f,-4.885f,.46f,-4.886f,1.402f);
  Shot("chicken",-.24f,-6.40f,.45f,-6.41f,.86f);
  Shot("noodle",-.08f,-2.55f,.52f,-2.53f,.90f);
  Shot("broth",-.32f,-5.06f,.41f,-5.11f,1.21f);
@@ -18,5 +22,7 @@ public static string Run(){
  finally{RenderTexture.active=old;c.targetTexture=null;RenderTexture.ReleaseTemporary(rt);Object.DestroyImmediate(tex);Object.DestroyImmediate(go);}
 }
 }
+
+
 
 

@@ -92,7 +92,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (moduleText != null) moduleText.text = $"模块：{app.GetModuleDisplayName(app.CurrentModule)}";
             if (orderText != null)
             {
-                orderText.text = app.CurrentOrder != null
+                orderText.text = !string.IsNullOrEmpty(app.Receipt) ? app.Receipt : app.CurrentOrder != null
                     ? $"订单：{app.CurrentOrder.DisplayName}"
                     : "订单：—";
             }
@@ -127,7 +127,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 if (promptText != null)
                 {
                     promptText.text = session.IsOrderCompleted
-                        ? "订单已完成 OrderCompleted"
+                        ? "装碗完成，请核对小票"
                         : $"订单进度：{OrderStageExtensions.ToChineseFlags(session.CompletedStages)}  [E]/交互  [Esc]暂停";
                 }
             }

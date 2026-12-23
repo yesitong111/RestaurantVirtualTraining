@@ -1,0 +1,174 @@
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using RestaurantVirtualTraining.Training.BrothPreparation;
+using RestaurantVirtualTraining.Training.ChickenStock;
+
+namespace RestaurantVirtualTraining.UI.TrainingApp
+{
+    // 一次实训对应一份订单。菜单打开期间保留开店熬出的鸡汤和训练计时。
+    public class TicketDesk : MonoBehaviour
+    {
+        public enum Phase { Off, Waiting, Selecting, Printing, Printed, InHand, Hung, Ready, Collected }
+        public TrainingAppFlowController flow;
+        public BrothPreparationController broth;
+        public ChickenStockPreparationControllerV2 stock;
+        public Transform front, kitchen, hook;
+        public TMP_Text frontText, kitchenText, title, hint;
+        public Button destination;
+        public Phase State { get; private set; }
+        public string Summary { get; private set; }
+        public bool Active => State != Phase.Off;
+        public bool TakingOrder => State == Phase.Selecting;
+        public string Next => State switch
+        {
+            Phase.Waiting => stock.IsStockReady ? "对准桌码或顾客收银屏按 E 下单" : stock.GetStepHintText(),
+            Phase.Printing => "前台与后厨正在同步出票",
+            Phase.Printed => "取下电磁炉旁的后厨小票",
+            Phase.InHand => "把小票挂在电磁炉上方的票夹上",
+            Phase.Ready => "回前台核对小票，确认" + (table == 0 ? "打包" : $"送至 {table:00} 桌"),
+            _ => null
+        };
+        private int table, serial;
+        private bool counter;
+        private Vector3 home;
+        private string defaultTitle, defaultHint;
+
+        private void Awake()
+        {
+            home = kitchen.position;
+            defaultTitle = title.text;
+            defaultHint = hint.text;
+            destination.onClick.AddListener(ChangeTable);
+        }
+
+        public void ResetDesk(bool enable)
+        {
+            StopAllCoroutines();
+            State = enable ? Phase.Waiting : Phase.Off;
+            Summary = "";
+            front.gameObject.SetActive(false);
+            kitchen.gameObject.SetActive(false);
+            kitchen.position = home;
+            front.localScale = kitchen.localScale = Vector3.one;
+            RestoreMenu();
+            UpdateGate();
+        }
+
+        private void UpdateGate()
+        {
+            broth.TicketHint = Active && State < Phase.Hung ? Next ?? "等待下单" : null;
+            if (State == Phase.Waiting) broth.TicketHint = "备汤后在桌码或顾客收银屏下单";
+        }
+
+        private void RestoreMenu()
+        {
+            title.text = defaultTitle;
+            hint.text = defaultHint;
+            destination.interactable = false;
+            hint.raycastTarget = false;
+        }
+
+        public bool CanUse(TicketPoint.Kind kind)
+        {
+            if (!Active || !flow.IsSessionActive || flow.CurrentScreen != TrainingUiScreen.TrainingHud) return false;
+            return kind switch
+            {
+                TicketPoint.Kind.Customer => State == Phase.Waiting && stock.IsStockReady,
+                TicketPoint.Kind.Kitchen => State == Phase.Printed,
+                TicketPoint.Kind.Rail => State == Phase.InHand,
+                TicketPoint.Kind.Front => State >= Phase.Printed && State <= Phase.Ready,
+                _ => false
+            };
+        }
+
+        public void Use(TicketPoint.Kind kind, int number)
+        {
+            if (!CanUse(kind)) return;
+            switch (kind)
+            {
+                case TicketPoint.Kind.Customer:
+                    State = Phase.Selecting;
+                    table = number;
+                    counter = number == 0;
+                    flow.ShowOrderSelect();
+                    destination.interactable = hint.raycastTarget = counter;
+                    DrawDestination();
+                    break;
+                case TicketPoint.Kind.Kitchen:
+                    kitchen.gameObject.SetActive(false);
+                    State = Phase.InHand;
+                    break;
+                case TicketPoint.Kind.Rail:
+                    kitchen.position = hook.position;
+                    kitchen.gameObject.SetActive(true);
+                    State = Phase.Hung;
+                    break;
+                case TicketPoint.Kind.Front:
+                    if (State == Phase.Ready)
+                    {
+                        State = Phase.Collected;
+                        flow.RequestFinishFromHud();
+                    }
+                    else flow.ShowTicket(Summary);
+                    break;
+            }
+            UpdateGate();
+        }
+
+        private string Place => table == 0 ? "打包" : $"{table:00} 桌 · 堂食";
+
+        private void ChangeTable()
+        {
+            if (!TakingOrder || !counter) return;
+            table = (table + 1) % 10;
+            DrawDestination();
+        }
+
+        private void DrawDestination()
+        {
+            title.text = (counter ? "收银台" : "桌码") + " · " + Place;
+            hint.text = counter ? "【点击切换打包 / 桌号】 选一份米线下单" : "选择米线后下单，前台和后厨各出一联";
+        }
+
+        public void Cancel()
+        {
+            State = Phase.Waiting;
+            RestoreMenu();
+            UpdateGate();
+        }
+
+        public void Issue(BrothOrderDefinition item)
+        {
+            RestoreMenu();
+            string id = $"A{++serial:000}";
+            Summary = $"{id} · {Place} · {item.DisplayName} ×1";
+            string body = $"{id}   {Place}\n─────────\n{item.DisplayName} ×1\n{item.FlavorLabel}料包\n{item.MeatLabel}\n标准配菜 · 番茄两片";
+            frontText.text = "前台联\n" + body;
+            kitchenText.text = "后厨联\n" + body;
+            State = Phase.Printing;
+            UpdateGate();
+            StartCoroutine(Print());
+        }
+
+        private IEnumerator Print()
+        {
+            front.gameObject.SetActive(true);
+            kitchen.gameObject.SetActive(true);
+            for (float t = 0; t < 1; t += Time.deltaTime / .85f)
+            {
+                front.localScale = kitchen.localScale = new Vector3(1, Mathf.Lerp(.03f, 1, t), 1);
+                yield return null;
+            }
+            front.localScale = kitchen.localScale = Vector3.one;
+            State = Phase.Printed;
+            UpdateGate();
+        }
+
+        public void ReadyForPickup()
+        {
+            if (State == Phase.Hung) State = Phase.Ready;
+        }
+    }
+}

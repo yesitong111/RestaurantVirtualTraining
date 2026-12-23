@@ -148,8 +148,11 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             return true;
         }
 
+        public string TicketHint { get; set; }
+
         public string GetStepHintText()
         {
+            if (TicketHint != null) return TicketHint;
             if (HasActiveError) return _lastError;
             if (_activeOrder == null) return "未配置订单";
 
@@ -190,6 +193,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
 
         public bool TryPickupLadle()
         {
+            if (TicketHint != null) return false;
             if (_isBusy) return false;
             if (_state != BrothPreparationState.OrderShown && _state != BrothPreparationState.AwaitLadlePickup)
             {

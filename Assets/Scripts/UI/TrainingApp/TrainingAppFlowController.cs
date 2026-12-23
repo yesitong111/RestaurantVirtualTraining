@@ -61,6 +61,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private BrothOrderDefinition _order;
         private float _sessionStartTime;
         private bool _sessionActive;
+        private TicketDesk desk;
+        private bool WithTickets => desk && (_module == TrainingModuleId.FullWorkflow || _module == TrainingModuleId.StationAssessment);
+        public string Receipt => desk && desk.Active ? desk.Summary : null;
+        public void ShowTicket(string text) => hud?.FlashError(text);
         private bool _paused;
         private int _sessionErrors;
         private string _lastResultSummary = string.Empty;
@@ -88,6 +92,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private void Awake()
         {
             if (player == null) player = FindAnyObjectByType<FirstPersonController>();
+            desk = GetComponent<TicketDesk>();
             if (brothController == null) brothController = FindAnyObjectByType<BrothPreparationController>();
             if (stockController == null) stockController = FindAnyObjectByType<ChickenStockPreparationControllerV2>();
             if (cookingController == null) cookingController = FindAnyObjectByType<NoodleBasketCookingController>();
@@ -249,8 +254,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 return;
             }
 
-            // 岗位考核可先选订单再进入全流程；鸡汤单独模块可不选订单
-            if (moduleId == TrainingModuleId.ChickenStock)
+            // 开店备汤独立于顾客下单。
+            if (moduleId == TrainingModuleId.ChickenStock || WithTickets)
             {
                 _order = null;
                 BeginSession();
@@ -265,6 +270,17 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (availableOrders == null || index < 0 || index >= availableOrders.Length)
                 return;
 
+            if (_sessionActive)
+            {
+                if (!WithTickets || !desk.TakingOrder || !availableOrders[index] ||
+                    !brothController.TrySelectOrderIndex(index)) return;
+                _order = availableOrders[index];
+                orderTracker.BeginTracking(_order);
+                sharedOrderSession?.SyncErrorCount(_sessionErrors);
+                desk.Issue(_order);
+                ResumeFromCounter();
+                return;
+            }
             _order = availableOrders[index];
             if (brothController != null)
                 brothController.TrySelectOrderIndex(index);
@@ -277,8 +293,21 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             ShowMainMenu();
         }
 
+        private void ResumeFromCounter()
+        {
+            ShowScreen(TrainingUiScreen.TrainingHud);
+            SetGameplayForMenu(false);
+            if (player) player.SetCursorLock(true);
+        }
+
         public void OnClickBackFromOrderSelect()
         {
+            if (desk && desk.TakingOrder)
+            {
+                desk.Cancel();
+                ResumeFromCounter();
+                return;
+            }
             if (_mode == TrainingSessionMode.Assessment || _module == TrainingModuleId.None ||
                 _module == TrainingModuleId.StationAssessment || _module == TrainingModuleId.FullWorkflow)
                 ShowModuleSelect();
@@ -299,9 +328,16 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             _lastPassed = false;
             _lastResultSummary = string.Empty;
 
+            if (WithTickets) _order = null;
+            if (desk) desk.ResetDesk(WithTickets);
             ResetModuleStateForSession();
             WireOrderTracker();
-            orderTracker?.BeginTracking(_order);
+            if (WithTickets)
+            {
+                orderTracker.StopTracking();
+                sharedOrderSession?.BeginSession(null);
+            }
+            else orderTracker?.BeginTracking(_order);
 
             ShowScreen(TrainingUiScreen.TrainingHud);
             SetGameplayForMenu(false);
@@ -325,6 +361,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public void ShowMainMenu()
         {
+            if (desk) desk.ResetDesk(false);
+            orderTracker?.StopTracking();
             _mode = TrainingSessionMode.None;
             _module = TrainingModuleId.None;
             _order = null;
@@ -395,6 +433,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         /// </summary>
         public void RequestFinishFromHud()
         {
+            if (desk && desk.Active && desk.State != TicketDesk.Phase.Collected)
+            {
+                hud?.FlashError(desk.Next ?? "请按小票完成制作与前台核单");
+                return;
+            }
             if (RequiresOrderCompletedGate())
             {
                 orderTracker?.SetElapsedFromFlow(SessionElapsedSeconds);
@@ -405,7 +448,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 }
 
                 var assessed = orderTracker.EvaluateNow();
-                CompleteSession(assessed.passed, assessed.summary);
+                CompleteSession(assessed.passed, string.IsNullOrEmpty(Receipt) ? assessed.summary : Receipt + "\n" + assessed.summary);
                 return;
             }
 
@@ -449,8 +492,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public string GetCurrentTaskText()
         {
+            if (desk && desk.Active && desk.Next != null) return desk.Next;
+            if (desk && desk.Active && brothController.State == BrothPreparationState.BrothReady) return "煮米线并装碗";
             if (_module == TrainingModuleId.ChickenStock && stockController != null)
-                return $"鸡汤状态：{stockController.State}";
+                return stockController.GetStepHintText();
             if ((_module == TrainingModuleId.BrothPrep || _module == TrainingModuleId.FullWorkflow ||
                  _module == TrainingModuleId.StationAssessment) && brothController != null)
                 return brothController.GetStepHintText();
@@ -462,13 +507,14 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public string GetCurrentStepHint()
         {
+            if (desk && desk.Active && stockController.IsStockReady && desk.Next != null) return desk.Next;
             if (stockController != null &&
                 (_module == TrainingModuleId.ChickenStock || _module == TrainingModuleId.FullWorkflow ||
                  _module == TrainingModuleId.StationAssessment) &&
                 !stockController.IsStockReady)
             {
                 if (stockController.HasActiveError) return stockController.LastErrorMessage;
-                return $"鸡汤：{stockController.State}（按 E 交互）";
+                return stockController.GetStepHintText();
             }
 
             if (brothController != null &&
@@ -524,10 +570,12 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 case TrainingUiScreen.Pause:
                     ResumeSession();
                     break;
+                case TrainingUiScreen.OrderSelect:
+                    OnClickBackFromOrderSelect();
+                    break;
                 case TrainingUiScreen.IngredientKnowledge:
                 case TrainingUiScreen.Instructions:
                 case TrainingUiScreen.ModuleSelect:
-                case TrainingUiScreen.OrderSelect:
                 case TrainingUiScreen.Result:
                     ShowMainMenu();
                     break;
@@ -673,8 +721,12 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     brothController.SetDebugStartWithStockReady(false);
             }
 
-            if (servingController != null && _mode == TrainingSessionMode.Assessment)
-                servingController.SetRequireBrothReady(true);
+            if (servingController != null)
+            {
+                servingController.ResetForTraining();
+                servingController.SetBrothController(brothController);
+                servingController.SetRequireBrothReady(WithTickets || _mode == TrainingSessionMode.Assessment);
+            }
         }
 
         private void EndSessionInternal(bool showResult)
@@ -849,6 +901,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     summary = BuildResultSummary(true)
                 };
 
+            if (desk && desk.Active)
+            {
+                desk.ReadyForPickup();
+                return;
+            }
             // 自动弹出结果：得分写入结果面板
             CompleteSession(assessed.passed, assessed.summary);
         }

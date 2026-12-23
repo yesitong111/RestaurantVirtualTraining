@@ -130,6 +130,14 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 SetProgress(p);
                 PaintDots(idx, StockLabels.Length, false);
             }
+            else if (brothFocus && broth.TicketHint != null)
+            {
+                if (stationText) stationText.text = "岗位：接单";
+                if (stepText) stepText.text = broth.TicketHint;
+                if (detailText) detailText.text = "前台核对餐别与桌号，后厨取票挂单后按单制作。";
+                SetProgress(0);
+                PaintDots(0, 9, false);
+            }
             else if (brothFocus)
             {
                 int idx = BrothIndex(broth.State);

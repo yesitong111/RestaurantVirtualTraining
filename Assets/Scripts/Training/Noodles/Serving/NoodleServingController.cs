@@ -56,6 +56,22 @@ namespace RestaurantVirtualTraining.Training.Noodles.Serving
         [Tooltip("平滑缓动曲线")]
         [SerializeField] private AnimationCurve easeCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
+        private Vector3 savedLocalPos;
+        private Quaternion savedLocalRot;
+        public void ResetForTraining()
+        {
+            if (_isServing && cookingController && cookingController.Basket)
+            {
+                StopAllCoroutines();
+                cookingController.Basket.transform.SetLocalPositionAndRotation(savedLocalPos, savedLocalRot);
+                cookingController.SetServingLocked(false);
+            }
+            _isServing = _hasServedInBowl = false;
+            if (cookingController) cookingController.ResetAfterServing();
+            if (pouringNoodleVisual) pouringNoodleVisual.SetActive(false);
+            if (bowlCookedNoodleVisual) bowlCookedNoodleVisual.SetActive(false);
+        }
+
         private bool _isServing;
         private bool _hasServedInBowl;
         private Coroutine _servingCoroutine;
@@ -139,8 +155,8 @@ namespace RestaurantVirtualTraining.Training.Noodles.Serving
 
             // 1. 锁定网篮交互，保存原始局部位置与旋转（绝对不修改 parent，避免破坏 BasketAnchor 层级）
             cookingController.SetServingLocked(true);
-            Vector3 savedLocalPos = basketTransform.localPosition;
-            Quaternion savedLocalRot = basketTransform.localRotation;
+            savedLocalPos = basketTransform.localPosition;
+            savedLocalRot = basketTransform.localRotation;
 
             Vector3 startWorldPos = basketTransform.position;
             Quaternion startWorldRot = basketTransform.rotation;

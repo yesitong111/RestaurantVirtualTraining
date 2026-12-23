@@ -96,7 +96,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
 
         public bool CanInteract()
         {
-            return controller != null && !_animating && !controller.IsBusy && !controller.IsLadleHeld &&
+            return controller != null && controller.TicketHint == null && !_animating && !controller.IsBusy && !controller.IsLadleHeld &&
                    (controller.State == BrothPreparationState.OrderShown ||
                     controller.State == BrothPreparationState.AwaitLadlePickup);
         }
