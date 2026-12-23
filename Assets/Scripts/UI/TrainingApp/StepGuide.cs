@@ -13,6 +13,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
     public sealed class StepGuide : MonoBehaviour
     {
         readonly Dictionary<string,Collider> targets = new Dictionary<string,Collider>();
+        readonly Dictionary<IInteractable,Collider> byAction=new();
         TrainingAppFlowController flow;
         ChickenStockPreparationControllerV2 stock;
         BrothPreparationController broth;
@@ -42,16 +43,125 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             foreach (var col in FindObjectsByType<Collider>(FindObjectsInactive.Include))
             {
                 if (col.gameObject.layer!=6 || !col.isTrigger) continue;
+                if (col.GetComponentInParent<IInteractable>() is not { } action) continue;
+                byAction[action]=col;
                 if (noodles && noodles.Basket && col.GetComponentInParent<NoodleBasketInteractable>()==noodles.Basket)
                     targets["Basket01"]=col;
-                else if (col.GetComponentInParent<IInteractable>()!=null)
+                else if (action is not NoodleBasketInteractable)
                     targets[col.name]=col;
             }
             marker=GuideMarker.Create(transform,font);
+            models=FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include);
+            outline=new GuideOutline();
+            hover=new GuideOutline();
+        }
+
+        GuideOutline outline,hover;
+        Collider hovered;
+        Bounds hoverClip;
+        MeshRenderer[] models;
+        readonly List<MeshRenderer> parts=new();
+        string selected;
+        Bounds clip;
+
+        void OnDisable()
+        {
+            outline?.Clear();
+            hover?.Clear();
+        }
+
+        void OnDestroy()
+        {
+            outline?.Dispose();
+            hover?.Dispose();
+        }
+
+        void Highlight(string key, Collider col, bool focused)
+        {
+            if (key=="ChickenLoad_InteractionTrigger" && stock.TrayClosed) key="Prep hinge";
+            if (key=="Tomato_WorkbenchBoard" && broth.TomatoDicing.State==TomatoDicingState.OnWorkbench)
+                key="VineTomato";
+            if (selected!=key)
+            {
+                selected=key;
+                BindModel(outline,key,col,out clip);
+            }
+            outline.Show(view,focused,clip);
+        }
+
+        // Optional interactions (e.g. the other five baskets) never move the step arrow.
+        void ShowHover(IInteractable action)
+        {
+            if (!byAction.TryGetValue(action,out var col) || !col || !action.CanInteract()) return;
+            if (hovered!=col)
+            {
+                hovered=col;
+                BindModel(hover,col.name,col,out hoverClip);
+            }
+            hover.Show(view,false,hoverClip,true);
+        }
+
+        void BindModel(GuideOutline effect,string key,Collider col,out Bounds clip)
+        {
+            parts.Clear();
+            clip=new Bounds(Vector3.zero,Vector3.one*10000);
+            switch(key)
+            {
+                case "Bin Original": case "Bin Tomato": case "Bin Spicy":
+                    AddGroup(col.GetComponent<SachetMotion>()?.packet); break;
+                case "InteractionTrigger": case "Basket01":
+                    AddGroup(col.GetComponentInParent<NoodleBasketInteractable>()?.transform); break;
+                case "Ladle_InteractionTrigger": AddGroup(GameObject.Find("LadleVisualRoot")?.transform); break;
+                case "BrothPot_PourTrigger": AddGroup(GameObject.Find("Saucepan")?.transform); break;
+                case "ServingInteractZone": AddGroup(GameObject.Find("ServingBowl_Root")?.transform); break;
+                case "Tomato_WorkbenchBoard": AddNamed("Cutting board"); break;
+                case "Tomato_GarnishContainer": AddNamed("Tray",true); break;
+                case "SharedToppings_Trigger":
+                    AddNamed("Tray",true);
+                    AddNamed("Garnishes",true);
+                    AddGroup(GameObject.Find("Two slices")?.transform);
+                    break;
+                case "Prep hinge": AddGroup(GameObject.Find(key)?.transform); break;
+                case "ChickenLoad_InteractionTrigger": AddNamed("Hen"); break;
+                case "StockLid_InteractionTrigger": AddNamed("part_21"); AddNamed("part_3"); AddNamed("part_9"); break;
+                case "StockScoop_InteractionTrigger": AddNamed("part_10"); break;
+                case "Faucet_InteractionTrigger": AddNamed("part_0"); break;
+                case "ControlPanel_InteractionTrigger": AddNamed("part_4"); AddNamed("part_6"); break;
+                // The tap and left burner are baked into their respective appliance meshes.
+                case "FaucetInteractZone":
+                    AddNamed("NoodleBoiler_Body_EXPORT");
+                    clip=new Bounds(new Vector3(.73f,1.115f,-2.53f),new Vector3(.46f,.33f,.19f));
+                    break;
+                case "Induction_InteractTrigger":
+                    AddNamed("Workstation_MainMesh_LOD10_EXPORT");
+                    clip=new Bounds(new Vector3(.316f,.89f,-4.685f),new Vector3(.27f,.042f,.27f));
+                    break;
+                case "Front ticket": AddGroup(desk.front); break;
+                case "Kitchen ticket": AddGroup(desk.kitchen); break;
+                case "Ticket rail": AddNamed("Order rail"); AddNamed("Ticket clamp"); break;
+                case "VineTomato": AddNamed(key); break;
+                default: AddGroup(col.transform); break;
+            }
+            effect.Select(parts);
+        }
+
+        void AddNamed(string name,bool prepTable=false)
+        {
+            foreach (var r in models)
+                if (r && r.name==name && (!prepTable || r.bounds.center.x<0)) parts.Add(r);
+        }
+
+        void AddGroup(Transform root)
+        {
+            if (!root) return;
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+                if (r.name!="HighlightOverlay" && r.name!="IconDiamond") parts.Add(r);
         }
 
         void LateUpdate()
         {
+            outline?.Clear();
+            hover?.Clear();
             UpdateTarget();
             if (marker && TargetName==null) marker.Hide();
         }
@@ -83,6 +193,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 marker.Show(view,new Bounds(waypoint,Vector3.one*.24f),"绕过柜台进后厨",false);
                 return;
             }
+            if (aim && aim.CurrentTarget is { } other && other!=action) ShowHover(other);
+            Highlight(step.key,col,focused && !step.wait);
             marker.Show(view,col.bounds,step.label,focused && !step.wait);
         }
 

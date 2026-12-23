@@ -1,0 +1,139 @@
+Opening Waiting order= earlyTicket=False earlyLadle=False
+guide= next=FaucetInteractZone
+FaucetInteractZone -> FaucetInteractZone [E] 打开水龙头补水
+Noodle 0.1512071
+guide=Faucet_InteractionTrigger next=FaucetInteractZone
+FaucetInteractZone -> FaucetInteractZone [E] 关闭水龙头
+guide=Faucet_InteractionTrigger next=FaucetInteractZone
+FaucetInteractZone -> FaucetInteractZone [E] 打开水龙头补水
+guide=Faucet_InteractionTrigger next=Faucet_InteractionTrigger
+Faucet_InteractionTrigger -> Faucet_InteractionTrigger [E] 加水
+WaterFilled 打开整鸡备料盒 closed=False
+guide=ChickenLoad_InteractionTrigger next=ChickenLoad_InteractionTrigger
+ChickenLoad_InteractionTrigger -> ChickenLoad_InteractionTrigger [E] 打开整鸡备料盒
+WaterFilled 将整鸡放入汤槽 closed=False
+guide=ChickenLoad_InteractionTrigger next=ChickenLoad_InteractionTrigger
+ChickenLoad_InteractionTrigger -> ChickenLoad_InteractionTrigger [E] 放入整鸡
+ChickenLoaded 打开香料盒 closed=False
+guide=SpiceTin next=SpiceTin
+SpiceTin -> SpiceTin [E] 打开香料盒
+ChickenLoaded 分别装入姜、蒜和大葱 closed=False
+guide=Ginger next=Ginger
+Ginger -> Ginger [E] 放入生姜
+ChickenLoaded 放入大蒜 closed=False
+guide=Garlic next=Garlic
+Garlic -> Garlic [E] 放入大蒜
+ChickenLoaded 放入大葱 closed=False
+guide=Scallions next=Scallions
+Scallions -> Scallions [E] 放入大葱
+ChickenLoaded 合上香料盒 closed=False
+guide=SpiceTin next=SpiceTin
+SpiceTin -> SpiceTin [E] 合上香料盒
+AromaticsPrepared 将合盖的香料盒浸入水中 closed=False
+guide=SpiceTin next=SpiceTin
+SpiceTin -> SpiceTin [E] 浸入汤槽
+AromaticsPlaced 按控制面板开机 closed=False
+guide=ControlPanel_InteractionTrigger next=ControlPanel_InteractionTrigger
+ControlPanel_InteractionTrigger -> ControlPanel_InteractionTrigger [E] 开机
+PowerOn 选择小火模式 closed=False
+guide=ControlPanel_InteractionTrigger next=ControlPanel_InteractionTrigger
+ControlPanel_InteractionTrigger -> ControlPanel_InteractionTrigger [E] 选择小火模式
+SimmerModeSelected 按控制面板开始熬制 closed=False
+guide=ControlPanel_InteractionTrigger next=ControlPanel_InteractionTrigger
+ControlPanel_InteractionTrigger -> ControlPanel_InteractionTrigger [E] 关盖并开始熬制
+StockReady 鸡汤已完成 closed=True
+guide=TouchDisplay next=StockLid_InteractionTrigger
+StockLid_InteractionTrigger -> StockLid_InteractionTrigger [E] 打开锅盖
+StockReady 鸡汤已完成 closed=False
+guide=TouchDisplay next=TouchDisplay
+TouchDisplay -> TouchDisplay [E] 收银台点单
+POS Selecting 收银台 · 打包
+POS 收银台 · 01 桌 · 堂食
+cancel Waiting stock=True
+guide=TouchDisplay next=Table code 4
+Table code 4 -> Table code 4 [E] 扫码点单 · 04 桌
+issued Printed A001 · 04 桌 · 堂食 · 番茄肥牛米线 ×1 both=True stock=True earlyLadle=False
+guide=Kitchen ticket next=Front ticket
+Front ticket -> Front ticket [E] 核对前台联 A001 · 04 桌 · 堂食 · 番茄肥牛米线 ×1
+guide=Kitchen ticket next=Kitchen ticket
+Kitchen ticket -> Kitchen ticket [E] 取后厨联 A001 · 04 桌 · 堂食 · 番茄肥牛米线 ×1
+take InHand
+guide=Ticket rail next=Ticket rail
+Ticket rail -> Ticket rail [E] 挂单 A001 · 04 桌 · 堂食 · 番茄肥牛米线 ×1
+hang Hung
+guide=Ladle_InteractionTrigger next=Ladle_InteractionTrigger
+Ladle_InteractionTrigger -> Ladle_InteractionTrigger [E] 拿起汤勺
+AwaitStockScoop 对准鸡汤设备舀取鸡汤。
+guide=StockScoop_InteractionTrigger next=StockScoop_InteractionTrigger
+StockScoop_InteractionTrigger -> StockScoop_InteractionTrigger [E] 舀取鸡汤
+AwaitStockPour 将鸡汤倒入汤底锅。
+guide=BrothPot_PourTrigger next=BrothPot_PourTrigger
+BrothPot_PourTrigger -> BrothPot_PourTrigger [E] 倒入鸡汤
+AwaitSeasoning 从电磁炉中层小料格取番茄料包。
+guide=Bin Tomato next=Bin Tomato
+Bin Tomato -> Bin Tomato [E] 取出、撕开并倒入番茄料包
+AwaitSharedToppings 配菜前先完成番茄切配：拿起完整番茄。
+guide=VineTomato next=VineTomato
+VineTomato -> VineTomato [E] 拿起完整番茄
+AwaitSharedToppings 配菜前先完成番茄切配：将番茄放到切配操作台。
+guide=Tomato_WorkbenchBoard next=Tomato_WorkbenchBoard
+Tomato_WorkbenchBoard -> Tomato_WorkbenchBoard [E] 放到切配操作台
+AwaitSharedToppings 配菜前先完成番茄切配：在操作台上切配番茄。
+guide=Tomato_WorkbenchBoard next=Tomato_WorkbenchBoard
+Tomato_WorkbenchBoard -> Tomato_WorkbenchBoard [E] 切配番茄
+AwaitSharedToppings 配菜前先完成番茄切配：将番茄片放入配菜容器。
+guide=Tomato_GarnishContainer next=Tomato_GarnishContainer
+Tomato_GarnishContainer -> Tomato_GarnishContainer [E] 放入配菜容器
+AwaitSharedToppings 加入公共配菜（青菜、番茄两片、腐竹、鹌鹑蛋、木耳丝）。
+guide=SharedToppings_Trigger next=SharedToppings_Trigger
+SharedToppings_Trigger -> SharedToppings_Trigger [E] 加入公共配菜
+AwaitMeat 选择肥牛卷。
+guide=BeefRolls next=BeefRolls
+BeefRolls -> BeefRolls [E] 加入一份肥牛卷
+AwaitHeatStart 启动左侧电磁炉加热。
+guide=Induction_InteractTrigger next=Induction_InteractTrigger
+Induction_InteractTrigger -> Induction_InteractTrigger [E] 启动加热
+BrothReady 左炉汤底已好，熟米线入碗后对准碗按 E 浇汤
+end BrothReady Ready
+basket guide=Basket01
+noodles Empty Raised
+basket guide=Basket01
+noodles Soaked Raised
+basket guide=Basket01
+noodles Cooked Lowered
+basket guide=Basket01
+noodles Cooked Raised
+guide before bowl=ServingInteractZone
+serve=True
+noodles only: awaiting soup=True served=False tracker=False
+guide=ServingInteractZone next=ServingInteractZone
+ServingInteractZone -> ServingInteractZone [E] 将左炉汤底和配菜倒入米线碗
+during pour: served=False tracker=False
+pickup=Ready tracker=True
+guide=Front ticket next=Front ticket
+Front ticket -> Front ticket [E] 确认出餐 A001 · 04 桌 · 堂食 · 番茄肥牛米线 ×1
+receipt Result True A001 · 04 桌 · 堂食 · 番茄肥牛米线 ×1
+订单：番茄肥牛米线
+阶段：鸡汤+汤底+米线+装碗
+OrderCompleted：是
+用时：01:10　错误：0
+流程分：100　订单正确：100
+顺序分：100　错误分：100　耗时分：100
+总分：100　门槛：60
+结果：通过
+retry Waiting stock=False served=False kitchen=False
+guide=TouchDisplay next=TouchDisplay
+TouchDisplay -> TouchDisplay [E] 收银台点单
+POS Printed A002 · 打包 · 麻辣火锅米线 ×1 front=前台联
+A002   打包
+─────────
+麻辣火锅米线 ×1
+麻辣火锅料包
+午餐肉两片
+标准配菜 · 番茄两片 kitchen=后厨联
+A002   打包
+─────────
+麻辣火锅米线 ×1
+麻辣火锅料包
+午餐肉两片
+标准配菜 · 番茄两片

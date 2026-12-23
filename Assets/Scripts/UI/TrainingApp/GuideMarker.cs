@@ -125,14 +125,6 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 float line=(pass==0?5.5f:3)*scale;
                 if(!outside)
                 {
-                    for(int x=-1;x<=1;x+=2)
-                    for(int y=-1;y<=1;y+=2)
-                    {
-                        var corner=center+new Vector2(x,y)*radius;
-                        var length=Mathf.Min(radius*.52f,16*scale);
-                        Bar(vh,corner,corner-Vector2.right*x*length,line,tint);
-                        Bar(vh,corner,corner-Vector2.up*y*length,line,tint);
-                    }
                     direction=tag.y>center.y?Vector2.down:Vector2.up;
                 }
                 var tip=outside?center:center-direction*(radius+3*scale);
