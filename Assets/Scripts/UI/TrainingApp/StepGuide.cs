@@ -43,7 +43,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             foreach (var col in FindObjectsByType<Collider>(FindObjectsInactive.Include))
             {
                 if (col.gameObject.layer!=6 || !col.isTrigger) continue;
-                if (col.GetComponentInParent<IInteractable>() is not { } action) continue;
+                if (col.GetComponentInParent<IInteractable>(true) is not { } action) continue;
                 byAction[action]=col;
                 if (noodles && noodles.Basket && col.GetComponentInParent<NoodleBasketInteractable>()==noodles.Basket)
                     targets["Basket01"]=col;
@@ -62,6 +62,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         MeshRenderer[] models;
         readonly List<MeshRenderer> parts=new();
         string selected;
+        TicketDesk.Phase diningPhase;
         Bounds clip;
 
         void OnDisable()
@@ -81,9 +82,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (key=="ChickenLoad_InteractionTrigger" && stock.TrayClosed) key="Prep hinge";
             if (key=="Tomato_WorkbenchBoard" && broth.TomatoDicing.State==TomatoDicingState.OnWorkbench)
                 key="VineTomato";
-            if (selected!=key)
+            if (selected!=key || (desk && desk.InDining && diningPhase!=desk.State))
             {
                 selected=key;
+                if (desk) diningPhase=desk.State;
                 BindModel(outline,key,col,out clip);
             }
             outline.Show(view,focused,clip);
@@ -186,7 +188,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             bool focused=aim && action!=null && aim.CurrentTarget==action && action.CanInteract();
             var eye=view.transform.position;
             // 前厅与厨房由长柜台隔开，引导先从柜台北端绕行。
-            if (desk && eye.x>.04f && col.bounds.center.x<1 && (eye.x>1.46f || eye.z> -1.83f))
+            if (desk && !desk.InDining && eye.x>.04f && col.bounds.center.x<1 && (eye.x>1.46f || eye.z> -1.83f))
             {
                 bool nearCorner=eye.z < -1.83f;
                 var waypoint=new Vector3(nearCorner?2.08f:-.55f,.16f,-1.38f);
@@ -208,6 +210,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 return StockStep();
             if (full && desk)
             {
+                if (desk.InDining) return desk.Dining.Guide;
                 switch (desk.State)
                 {
                     case TicketDesk.Phase.Waiting:

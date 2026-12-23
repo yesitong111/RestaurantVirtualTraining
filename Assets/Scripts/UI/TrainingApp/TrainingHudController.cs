@@ -124,10 +124,17 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 if ((stages & RestaurantVirtualTraining.Training.Orders.OrderStage.NoodleReady) != 0) bits++;
                 if ((stages & RestaurantVirtualTraining.Training.Orders.OrderStage.Served) != 0) bits++;
                 p = bits / 3f;
+                var desk = app.GetComponent<TicketDesk>();
+                if (desk && desk.Active && desk.Table > 0)
+                {
+                    float service = Mathf.InverseLerp((int)TicketDesk.Phase.Ready,
+                        (int)TicketDesk.Phase.Collected,(int)desk.State);
+                    p = .7f*p + .3f*service;
+                }
                 if (promptText != null)
                 {
                     promptText.text = session.IsOrderCompleted
-                        ? "装碗完成，请核对小票"
+                        ? desk && desk.Active ? desk.Next : "装碗完成"
                         : $"订单进度：{OrderStageExtensions.ToChineseFlags(session.CompletedStages)}  [E]/交互  [Esc]暂停";
                 }
             }

@@ -10,7 +10,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
     // 一次实训对应一份订单。菜单打开期间保留开店熬出的鸡汤和训练计时。
     public class TicketDesk : MonoBehaviour
     {
-        public enum Phase { Off, Waiting, Selecting, Printing, Printed, InHand, Hung, Ready, Collected }
+        public enum Phase { Off, Waiting, Selecting, Printing, Printed, InHand, Hung, Ready, Cutlery, SetSpoon, Pickup, Deliver, Eating, Clear, Return, Wipe, Cleaning, Collected }
         public TrainingAppFlowController flow;
         public BrothPreparationController broth;
         public ChickenStockPreparationControllerV2 stock;
@@ -28,8 +28,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             Phase.Printed => "取下电磁炉旁的后厨小票",
             Phase.InHand => "把小票挂在电磁炉上方的票夹上",
             Phase.Ready => "回前台核对小票，确认" + (table == 0 ? "打包" : $"送至 {table:00} 桌"),
-            _ => null
+            _ => InDining ? Dining.Instruction : null
         };
+        public int Table => table;
+        public DiningService Dining { get; private set; }
+        public bool InDining => State >= Phase.Cutlery && State < Phase.Collected;
         private int table, serial;
         private bool counter;
         private Vector3 home;
@@ -37,6 +40,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void Awake()
         {
+            Dining = gameObject.AddComponent<DiningService>();
+            Dining.Setup(this);
             home = kitchen.position;
             defaultTitle = title.text;
             defaultHint = hint.text;
@@ -46,6 +51,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public void ResetDesk(bool enable)
         {
             StopAllCoroutines();
+            Dining.ResetMeal();
             State = enable ? Phase.Waiting : Phase.Off;
             Summary = "";
             front.gameObject.SetActive(false);
@@ -70,9 +76,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             hint.raycastTarget = false;
         }
 
-        public bool CanUse(TicketPoint.Kind kind)
+        public bool CanUse(TicketPoint.Kind kind, int number = 0)
         {
             if (!Active || !flow.IsSessionActive || flow.CurrentScreen != TrainingUiScreen.TrainingHud) return false;
+            if (InDining) return Dining.CanUse(kind, number);
             return kind switch
             {
                 TicketPoint.Kind.Customer => State == Phase.Waiting && stock.IsStockReady,
@@ -85,7 +92,12 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public void Use(TicketPoint.Kind kind, int number)
         {
-            if (!CanUse(kind)) return;
+            if (!CanUse(kind, number)) return;
+            if (InDining)
+            {
+                Dining.Use(kind, number);
+                return;
+            }
             switch (kind)
             {
                 case TicketPoint.Kind.Customer:
@@ -108,8 +120,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 case TicketPoint.Kind.Front:
                     if (State == Phase.Ready)
                     {
-                        State = Phase.Collected;
-                        flow.RequestFinishFromHud();
+                        Advance(table == 0 ? Phase.Collected : Phase.Cutlery);
                     }
                     else flow.ShowTicket(Summary);
                     break;
@@ -168,7 +179,15 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public void ReadyForPickup()
         {
-            if (State == Phase.Hung) State = Phase.Ready;
+            if (State != Phase.Hung) return;
+            if (table > 0) Dining.Plate();
+            State = Phase.Ready;
+        }
+
+        internal void Advance(Phase next)
+        {
+            State = next;
+            if (next == Phase.Collected) flow.RequestFinishFromHud();
         }
     }
 }
