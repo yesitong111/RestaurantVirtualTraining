@@ -144,6 +144,11 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         /// <summary>把气泡/蒸汽锚到当前液面，避免粒子在槽外或原点空转。</summary>
         public void SnapEffectsToSurface(Vector3 surfaceWorldPos)
         {
+            if (brothSurfaceRenderer)
+            {
+                _surfaceBaseLocalY = brothSurfaceRenderer.transform.localPosition.y;
+                _hasSurfaceBase = true;
+            }
             Vector3 bubblePos = surfaceWorldPos + Vector3.up * 0.01f;
             Vector3 steamPos = surfaceWorldPos + Vector3.up * 0.04f;
             if (bubbleParticles != null) bubbleParticles.transform.position = bubblePos;
@@ -253,8 +258,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             // 油花跟随液面高度
             if (oilDropletRoot != null)
             {
-                Vector3 root = oilDropletRoot.localPosition;
-                oilDropletRoot.localPosition = new Vector3(root.x, y + 0.0015f, root.z);
+                oilDropletRoot.position = brothSurfaceRenderer.transform.position + Vector3.up * .006f;
             }
         }
 

@@ -18,7 +18,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         public string GetInteractionPrompt()
         {
             if (controller == null) return string.Empty;
-            if (controller.State < ChickenStockStateV2.WaterFilled) return "[E] 请先加水";
+            if (controller.State < ChickenStockStateV2.AromaticsPlaced) return "[E] 请先浸入香料盒";
             if (controller.State == ChickenStockStateV2.Cooking) return "[E] 请等待熬煮完成";
             if (controller.State == ChickenStockStateV2.StockReady)
             {
@@ -31,7 +31,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         public bool CanInteract()
         {
             if (controller == null || controller.IsBusy) return false;
-            if (controller.State < ChickenStockStateV2.WaterFilled) return true;
+            if (controller.State < ChickenStockStateV2.AromaticsPlaced) return true;
             if (controller.State == ChickenStockStateV2.Cooking) return true;
             if (controller.State == ChickenStockStateV2.StockReady) return true;
             return !controller.IsLidClosed;

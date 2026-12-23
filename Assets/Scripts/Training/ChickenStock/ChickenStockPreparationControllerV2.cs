@@ -7,7 +7,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
 {
     /// <summary>
     /// 真实门店鸡汤预制流程总控（V2）：
-    /// Empty→…→WaterFilled→PowerOn→SimmerModeSelected→Cooking→StockReady。
+    /// Empty→WaterFilled→ChickenLoaded→AromaticsPrepared→AromaticsPlaced→PowerOn→SimmerModeSelected→Cooking→StockReady。
     /// 香料篮放入后全程浸泡；液位仅由本控制器驱动，颜色/油花由 ChickenBrothVisualController 驱动。
     /// </summary>
     public class ChickenStockPreparationControllerV2 : MonoBehaviour
@@ -110,6 +110,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         public bool IsCooking => _isCooking;
         public bool IsStockReady => _isStockReady;
         public bool IsBusy => _isBusy;
+        public Infuser infuser;
         public bool IsFaucetOpen => _faucetOpen;
         public bool IsLidClosed => _lidClosed;
         public float WaterProgress => _waterProgress;
@@ -434,15 +435,15 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             switch (_state)
             {
                 case ChickenStockStateV2.Empty:
-                    return "放入整鸡";
-                case ChickenStockStateV2.ChickenLoaded:
-                    return "装入香料";
-                case ChickenStockStateV2.AromaticsPrepared:
-                    return "将香料篮放入汤槽";
-                case ChickenStockStateV2.AromaticsPlaced:
-                    return "加水";
+                    return _faucetOpen ? $"正在加水 {WaterProgress:P0}" : "开店备汤：打开鸡汤机水龙头";
                 case ChickenStockStateV2.WaterFilled:
-                    return "开机";
+                    return "将整鸡放入汤槽";
+                case ChickenStockStateV2.ChickenLoaded:
+                    return infuser ? infuser.Hint : "装入姜、蒜和大葱";
+                case ChickenStockStateV2.AromaticsPrepared:
+                    return "将合盖的香料盒浸入水中";
+                case ChickenStockStateV2.AromaticsPlaced:
+                    return "按控制面板开机";
                 case ChickenStockStateV2.PowerOn:
                     return "选择小火模式";
                 case ChickenStockStateV2.SimmerModeSelected:
@@ -465,9 +466,9 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         public bool TryLoadChicken()
         {
             if (_isBusy) return false;
-            if (_state != ChickenStockStateV2.Empty)
+            if (_state != ChickenStockStateV2.WaterFilled)
             {
-                ShowError(_state >= ChickenStockStateV2.ChickenLoaded ? "整鸡已放入" : "请先放入整鸡");
+                ShowError(_state >= ChickenStockStateV2.ChickenLoaded ? "整鸡已放入" : "请先加水");
                 return false;
             }
 
@@ -525,24 +526,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         {
             if (_isBusy) return false;
 
-            if (_state < ChickenStockStateV2.AromaticsPlaced)
-            {
-                if (_state < ChickenStockStateV2.ChickenLoaded) ShowError("请先放入整鸡");
-                else if (_state < ChickenStockStateV2.AromaticsPrepared) ShowError("请先装入香料");
-                else ShowError("请先放入香料篮");
-                return false;
-            }
-
-            if (_state >= ChickenStockStateV2.WaterFilled && _waterProgress >= 0.999f)
-            {
-                if (_faucetOpen)
-                {
-                    _faucetOpen = false;
-                    SetFaucetVisual(false);
-                }
-
-                return true;
-            }
+            if (_state != ChickenStockStateV2.Empty) return false;
 
             if (_faucetOpen)
             {
@@ -573,16 +557,16 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                 return false;
             }
 
-            if (_state < ChickenStockStateV2.WaterFilled)
+            if (_state < ChickenStockStateV2.AromaticsPlaced)
             {
-                ShowError("请先加水");
+                ShowError("请先加水、放鸡并浸入香料盒");
                 return false;
             }
 
             if (_lidClosed)
             {
                 if (_state == ChickenStockStateV2.StockReady ||
-                    _state == ChickenStockStateV2.WaterFilled ||
+                    _state == ChickenStockStateV2.AromaticsPlaced ||
                     _state == ChickenStockStateV2.PowerOn ||
                     _state == ChickenStockStateV2.SimmerModeSelected)
                 {
@@ -605,18 +589,19 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         public bool TryPowerOn()
         {
             if (_isBusy) return false;
-            if (_state < ChickenStockStateV2.WaterFilled)
+            if (_state < ChickenStockStateV2.AromaticsPlaced)
             {
-                if (_state < ChickenStockStateV2.ChickenLoaded) ShowError("请先放入整鸡");
+                if (_state == ChickenStockStateV2.Empty) ShowError("请先加水");
+                else if (_state < ChickenStockStateV2.ChickenLoaded) ShowError("请先放入整鸡");
                 else if (_state < ChickenStockStateV2.AromaticsPrepared) ShowError("请先装入香料");
                 else if (_state < ChickenStockStateV2.AromaticsPlaced) ShowError("请先放入香料篮");
-                else ShowError("请先加水");
+                else ShowError("请先加水、放鸡并浸入香料盒");
                 return false;
             }
 
-            if (_state != ChickenStockStateV2.WaterFilled)
+            if (_state != ChickenStockStateV2.AromaticsPlaced)
             {
-                ShowError(_state > ChickenStockStateV2.WaterFilled ? "已经开机" : "请先加水");
+                ShowError(_state > ChickenStockStateV2.AromaticsPlaced ? "已经开机" : "请先加水");
                 return false;
             }
 
@@ -1048,9 +1033,17 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                     bottomY = cavity.min.y;
                     topY = cavity.max.y;
                     fullCenter = cavity.center;
+                    // 限制在内胆，而非整机外壳。防止液体从水龙头底座或盖板后面穿出。
+                    var basin = GameObject.Find("CookingTank");
+                    var liner = basin ? basin.GetComponentInChildren<MeshRenderer>() : null;
+                    if (liner && liner.bounds.size.z > .4f)
+                    {
+                        fullCenter.x = liner.bounds.center.x;
+                        fullCenter.z = liner.bounds.center.z;
+                    }
                     fullH = Mathf.Max(0.16f, cavity.size.y);
-                    xzX = Mathf.Max(0.2f, cavity.size.x);
-                    xzZ = Mathf.Max(0.2f, cavity.size.z);
+                    xzX = Mathf.Clamp(cavity.size.x,.20f,.398f);
+                    xzZ = Mathf.Clamp(cavity.size.z,.20f,.566f);
                 }
                 else
                 {

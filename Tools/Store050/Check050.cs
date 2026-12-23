@@ -23,8 +23,8 @@ public static class Check050{
             }
         }
         var screen=GameObject.Find("TouchDisplay").transform;
-        var from=new Vector3(.25f,1.57f,-1.87f);
-        var hit=Physics.Raycast(from,screen.position-from,out var target,1.5f)?target.collider.name:"miss";
+        var from=new Vector3(2.12f,1.57f,-2.23f);
+        var hit=Physics.Raycast(from,screen.position-from,out var target,1.5f,~0,QueryTriggerInteraction.Collide)?target.collider.name:"miss";
         var missing=GameObject.Find("Store_V050").GetComponentsInChildren<MeshRenderer>().Count(r=>!r.GetComponent<MeshFilter>().sharedMesh||r.sharedMaterials.Any(m=>!m||!m.shader.isSupported));
         return "samples="+samples+" obstacles="+string.Join(",",problems.Take(8))+" cashier ray="+hit+" missing meshes/materials="+missing;
     }

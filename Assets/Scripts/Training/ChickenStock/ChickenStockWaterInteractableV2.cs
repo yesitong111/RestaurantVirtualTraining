@@ -21,20 +21,13 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                 return "[E] 水已加满";
             }
 
-            if (controller.State < ChickenStockStateV2.AromaticsPlaced)
-            {
-                if (controller.State < ChickenStockStateV2.ChickenLoaded) return "[E] 请先放入整鸡";
-                if (controller.State < ChickenStockStateV2.AromaticsPrepared) return "[E] 请先装入香料";
-                return "[E] 请先放入香料篮";
-            }
-
             return "[E] 加水";
         }
 
         public bool CanInteract()
         {
             if (controller == null || controller.IsBusy) return false;
-            return controller.State <= ChickenStockStateV2.WaterFilled || controller.IsFaucetOpen;
+            return controller.State == ChickenStockStateV2.Empty || controller.IsFaucetOpen;
         }
 
         public void Interact() => controller?.TryToggleFaucet();

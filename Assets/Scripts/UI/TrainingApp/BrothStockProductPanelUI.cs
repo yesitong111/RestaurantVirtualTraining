@@ -28,7 +28,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private static readonly string[] StockLabels =
         {
-            "空锅", "装鸡", "香料", "入篮", "注水", "通电", "文火", "熬制", "出汤"
+            "注水", "放鸡", "装香料", "浸入", "开机", "通电", "文火", "熬制", "出汤"
         };
 
         private static readonly string[] BrothLabels =
@@ -125,7 +125,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     stepText.text = $"步骤 {idx + 1}/9：{hint}";
                 if (detailText != null)
                     detailText.text =
-                        "熬汤流程：\n1 切块熟鸡入锅  2 葱姜蒜香料盒  3 香料篮入槽\n4 注水  5 通电  6 文火  7 熬制  8 出汤";
+                        "熬汤流程：\n1 注水  2 整鸡入锅  3 装姜蒜大葱\n4 合盖浸入  5 通电  6 文火  7 熬制  8 出汤";
                 float p = stock.IsCooking ? stock.CookingProgress : StockProgress01(stock.State);
                 SetProgress(p);
                 PaintDots(idx, StockLabels.Length, false);
@@ -145,12 +145,12 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     {
                         var o = broth.ActiveOrder;
                         detailText.text =
-                            $"订单：{o.DisplayName}\n底汤：现熬鸡汤 · 料包：{o.FlavorLabel} · 主料：{o.MeatLabel}\n公共配菜：青菜 · 木耳丝 · 鹌鹑蛋 · 番茄×2";
+                            $"订单：{o.DisplayName}\n底汤：现熬鸡汤 · 料包：{o.FlavorLabel} · 主料：{o.MeatLabel}\n公共配菜：青菜 · 木耳丝 · 腐竹 · 鹌鹑蛋 · 番茄×2";
                     }
                     else
                     {
                         detailText.text =
-                            "汤底流程：舀鸡汤 → 撕开料包 → 公共配菜 → 主料 → 加热完成\n变体：番茄肥牛 / 土鸡米线（配菜相同）";
+                            "汤底流程：舀鸡汤 → 撕开料包 → 公共配菜 → 主料 → 加热完成\n变体：番茄肥牛 / 土鸡汤 / 麻辣火锅米线（配菜相同）";
                     }
                 }
                 float p = broth.State == BrothPreparationState.Heating
@@ -163,10 +163,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             {
                 // 待命也给出可读中文，避免空岗位/空步骤
                 if (stationText != null) stationText.text = "岗位：鸡汤熬制 · 待开始";
-                if (stepText != null) stepText.text = "步骤 1/9：放入切块熟鸡（装鸡）";
+                if (stepText != null) stepText.text = "步骤 1/9：开店备汤，先注水";
                 if (detailText != null)
                     detailText.text =
-                        "熬汤流程：切块熟鸡入锅 → 葱姜蒜香料盒 → 注水通电 → 文火熬制出汤\n随后进入汤底：番茄肥牛 / 土鸡米线";
+                        "熬汤流程：注水 → 整鸡入锅 → 装葱姜蒜 → 合盖浸入 → 通电 → 文火熬制出汤\n随后进入汤底：番茄肥牛 / 土鸡汤 / 麻辣火锅米线";
                 SetProgress(0f);
                 PaintDots(0, 9, false);
             }
@@ -197,10 +197,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private static int StockIndex(ChickenStockStateV2 s) => s switch
         {
             ChickenStockStateV2.Empty => 0,
-            ChickenStockStateV2.ChickenLoaded => 1,
-            ChickenStockStateV2.AromaticsPrepared => 2,
-            ChickenStockStateV2.AromaticsPlaced => 3,
-            ChickenStockStateV2.WaterFilled => 4,
+            ChickenStockStateV2.ChickenLoaded => 2,
+            ChickenStockStateV2.AromaticsPrepared => 3,
+            ChickenStockStateV2.AromaticsPlaced => 4,
+            ChickenStockStateV2.WaterFilled => 1,
             ChickenStockStateV2.PowerOn => 5,
             ChickenStockStateV2.SimmerModeSelected => 6,
             ChickenStockStateV2.Cooking => 7,

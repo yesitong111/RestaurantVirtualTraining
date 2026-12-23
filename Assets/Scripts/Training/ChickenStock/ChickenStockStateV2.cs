@@ -6,10 +6,10 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
     public enum ChickenStockStateV2
     {
         Empty = 0,
-        ChickenLoaded = 1,
-        AromaticsPrepared = 2,
-        AromaticsPlaced = 3,
-        WaterFilled = 4,
+        WaterFilled = 1,
+        ChickenLoaded = 2,
+        AromaticsPrepared = 3,
+        AromaticsPlaced = 4,
         PowerOn = 5,
         SimmerModeSelected = 6,
         Cooking = 7,

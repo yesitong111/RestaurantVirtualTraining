@@ -21,7 +21,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
 
             switch (controller.State)
             {
-                case ChickenStockStateV2.WaterFilled:
+                case ChickenStockStateV2.AromaticsPlaced:
                     return "[E] 开机";
                 case ChickenStockStateV2.PowerOn:
                     return "[E] 选择小火模式";
@@ -34,6 +34,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
                 case ChickenStockStateV2.StockReady:
                     return "鸡汤已完成";
                 default:
+                    if (controller.State == ChickenStockStateV2.Empty) return "[E] 请先加水";
                     if (controller.State < ChickenStockStateV2.ChickenLoaded) return "[E] 请先放入整鸡";
                     if (controller.State < ChickenStockStateV2.AromaticsPrepared) return "[E] 请先装入香料";
                     if (controller.State < ChickenStockStateV2.AromaticsPlaced) return "[E] 请先放入香料篮";
@@ -54,7 +55,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
 
             switch (controller.State)
             {
-                case ChickenStockStateV2.WaterFilled:
+                case ChickenStockStateV2.AromaticsPlaced:
                     controller.TryPowerOn();
                     break;
                 case ChickenStockStateV2.PowerOn:

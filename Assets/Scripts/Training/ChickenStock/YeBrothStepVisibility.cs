@@ -114,16 +114,16 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             else ResolveRefs();
 
             var state = controller != null ? controller.State : ChickenStockStateV2.Empty;
-            bool chickenMoving = controller != null && controller.IsBusy && state == ChickenStockStateV2.Empty;
+            bool chickenMoving = controller != null && controller.IsBusy && state == ChickenStockStateV2.WaterFilled;
 
-            bool empty = state == ChickenStockStateV2.Empty;
-            bool loadedOrLater = state >= ChickenStockStateV2.ChickenLoaded;
+            bool empty = state <= ChickenStockStateV2.WaterFilled;
+            
             bool aromaticsStep = state >= ChickenStockStateV2.AromaticsPrepared;
 
             EnableRenderers(wholeChicken);
             SetActive(bowlVariants, false);
-            SetActive(cookedChickenChunks, loadedOrLater);
-            SetActive(aromaticBox, aromaticsStep);
+            SetActive(cookedChickenChunks, state == ChickenStockStateV2.StockReady);
+            SetActive(aromaticBox, aromaticsStep && controller && !controller.infuser);
 
             if (wholeChicken == null) return;
 
@@ -141,8 +141,8 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             }
             else
             {
-                // 入锅后由熟鸡块承担锅内展示，避免备料台与锅内重复出现整鸡。
-                SetActive(wholeChicken, false);
+                // 保留整鸡至炖煮完成，之后显示熟鸡。
+                SetActive(wholeChicken, state < ChickenStockStateV2.StockReady);
             }
         }
 

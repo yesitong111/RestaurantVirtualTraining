@@ -1,0 +1,53 @@
+FaucetInteractZone -> FaucetInteractZone [E] 打开水龙头补水
+Noodle 0.1514862
+FaucetInteractZone -> FaucetInteractZone [E] 关闭水龙头
+FaucetInteractZone -> FaucetInteractZone [E] 打开水龙头补水
+Faucet_InteractionTrigger -> Faucet_InteractionTrigger [E] 加水
+WaterFilled 将整鸡放入汤槽 closed=False
+ChickenLoad_InteractionTrigger -> ChickenLoad_InteractionTrigger [E] 放入整鸡
+ChickenLoaded 打开香料盒 closed=False
+SpiceTin -> SpiceTin [E] 打开香料盒
+ChickenLoaded 分别装入姜、蒜和大葱 closed=False
+Ginger -> Ginger [E] 放入生姜
+ChickenLoaded 放入大蒜 closed=False
+Garlic -> Garlic [E] 放入大蒜
+ChickenLoaded 放入大葱 closed=False
+Scallions -> Scallions [E] 放入大葱
+ChickenLoaded 合上香料盒 closed=False
+SpiceTin -> SpiceTin [E] 合上香料盒
+AromaticsPrepared 将合盖的香料盒浸入水中 closed=False
+SpiceTin -> SpiceTin [E] 浸入汤槽
+AromaticsPlaced 按控制面板开机 closed=False
+ControlPanel_InteractionTrigger -> ControlPanel_InteractionTrigger [E] 开机
+PowerOn 选择小火模式 closed=False
+ControlPanel_InteractionTrigger -> ControlPanel_InteractionTrigger [E] 选择小火模式
+SimmerModeSelected 按控制面板开始熬制 closed=False
+ControlPanel_InteractionTrigger -> ControlPanel_InteractionTrigger [E] 关盖并开始熬制
+StockReady 鸡汤已完成 closed=True
+StockLid_InteractionTrigger -> StockLid_InteractionTrigger [E] 打开锅盖
+StockReady 鸡汤已完成 closed=False
+Ladle_InteractionTrigger -> Ladle_InteractionTrigger [E] 拿起汤勺
+AwaitStockScoop 对准鸡汤设备舀取鸡汤。
+StockScoop_InteractionTrigger -> StockScoop_InteractionTrigger [E] 舀取鸡汤
+AwaitStockPour 将鸡汤倒入汤底锅。
+BrothPot_PourTrigger -> BrothPot_PourTrigger [E] 倒入鸡汤
+AwaitSeasoning 从电磁炉中层小料格取番茄料包。
+Bin Spicy -> Bin Spicy [E] 取出、撕开并倒入麻辣火锅料包
+AwaitSeasoning 口味不符：订单需要番茄料包
+Bin Tomato -> Bin Tomato [E] 取出、撕开并倒入番茄料包
+AwaitSharedToppings 配菜前先完成番茄切配：拿起完整番茄。
+VineTomato -> VineTomato [E] 拿起完整番茄
+AwaitSharedToppings 配菜前先完成番茄切配：将番茄放到切配操作台。
+Tomato_WorkbenchBoard -> Tomato_WorkbenchBoard [E] 放到切配操作台
+AwaitSharedToppings 配菜前先完成番茄切配：在操作台上切配番茄。
+Tomato_WorkbenchBoard -> Tomato_WorkbenchBoard [E] 切配番茄
+AwaitSharedToppings 配菜前先完成番茄切配：将番茄片放入配菜容器。
+Tomato_GarnishContainer -> Tomato_GarnishContainer [E] 放入配菜容器
+AwaitSharedToppings 加入公共配菜（青菜、番茄两片、腐竹、鹌鹑蛋、木耳丝）。
+SharedToppings_Trigger -> SharedToppings_Trigger [E] 加入公共配菜
+AwaitMeat 选择肥牛卷。
+BeefRolls -> BeefRolls [E] 加入一份肥牛卷
+AwaitHeatStart 启动电磁炉加热。
+Induction_InteractTrigger -> Induction_InteractTrigger [E] 启动加热
+BrothReady 汤底调制完成：番茄肥牛米线
+end BrothReady Ready

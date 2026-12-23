@@ -50,6 +50,22 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             yield return null;
             Check("InitialEmpty", controller.State == ChickenStockStateV2.Empty && !controller.IsStockReady);
 
+            Check("RejectChickenBeforeWater", !controller.TryLoadChicken());
+            Check("RejectEarlyPower", !controller.TryPowerOn());
+            Check("FillWater", controller.TryToggleFaucet());
+            float t = Time.time + 10f;
+            while (controller.State < ChickenStockStateV2.WaterFilled && Time.time < t) yield return null;
+            Check("StateWaterFilled", controller.State == ChickenStockStateV2.WaterFilled);
+
+            if (brothVisual != null)
+            {
+                Check("FreshWaterPhase", brothVisual.Phase == ChickenBrothVisualController.BrothVisualPhase.FreshWater);
+                var c = brothVisual.FreshWaterColor;
+                // 清水不应是强金黄
+                Check("FreshWaterNotYellow", c.r < 0.95f && (c.b >= c.r * 0.85f || c.a < 0.45f),
+                    $"color={c}");
+            }
+
             Check("LoadChicken", controller.TryLoadChicken());
             while (controller.IsBusy) yield return null;
             Check("StateChickenLoaded", controller.State == ChickenStockStateV2.ChickenLoaded);
@@ -66,20 +82,6 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             Vector3 basketPosAfterPlace = basket != null ? basket.transform.position : Vector3.zero;
             Check("BasketAtRest", basket != null && rest != null &&
                   Vector3.Distance(basket.transform.position, rest.transform.position) < 0.02f);
-
-            Check("FillWater", controller.TryToggleFaucet());
-            float t = Time.time + 10f;
-            while (controller.State < ChickenStockStateV2.WaterFilled && Time.time < t) yield return null;
-            Check("StateWaterFilled", controller.State == ChickenStockStateV2.WaterFilled);
-
-            if (brothVisual != null)
-            {
-                Check("FreshWaterPhase", brothVisual.Phase == ChickenBrothVisualController.BrothVisualPhase.FreshWater);
-                var c = brothVisual.FreshWaterColor;
-                // 清水不应是强金黄
-                Check("FreshWaterNotYellow", c.r < 0.95f && (c.b >= c.r * 0.85f || c.a < 0.45f),
-                    $"color={c}");
-            }
 
             Check("RejectEarlyStart", !controller.TryStartCooking());
             Check("PowerOn", controller.TryPowerOn());

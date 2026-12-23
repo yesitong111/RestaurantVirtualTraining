@@ -177,13 +177,8 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 yield return MoveTo(pourPoseAnchor.position, pourPoseAnchor.rotation * Quaternion.Euler(0f, 0f, 55f));
             SetLiquidVisible(false);
             yield return new WaitForSeconds(0.2f);
-            if (holdAnchor != null)
-            {
-                yield return MoveTo(holdAnchor.position, holdAnchor.rotation);
-                ladleVisualRoot.SetParent(holdAnchor, true);
-                ladleVisualRoot.localPosition = Vector3.zero;
-                ladleVisualRoot.localRotation = Quaternion.identity;
-            }
+            ladleVisualRoot.SetParent(null,true);
+            yield return MoveTo(_restPos,_restRot);
 
             _animating = false;
             _moveRoutine = null;

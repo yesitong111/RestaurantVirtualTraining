@@ -163,11 +163,11 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 case BrothPreparationState.AwaitStockPour:
                     return "将鸡汤倒入汤底锅。";
                 case BrothPreparationState.AwaitSeasoning:
-                    return $"选择{_activeOrder.FlavorLabel}调味料包。";
+                    return _isBusy ? "正在撕包、倒入锅中…" : $"从电磁炉中层小料格取{_activeOrder.FlavorLabel}料包。";
                 case BrothPreparationState.AwaitSharedToppings:
                     if (tomatoDicing != null && requireTomatoDicedForToppings && !tomatoDicing.IsReadyForToppings)
                         return "配菜前先完成番茄切配：" + tomatoDicing.GetStepHint();
-                    return "加入公共配菜（青菜/番茄切块/鹌鹑蛋/木耳）。";
+                    return "加入公共配菜（青菜、番茄两片、腐竹、鹌鹑蛋、木耳丝）。";
                 case BrothPreparationState.AwaitMeat:
                     return $"选择{_activeOrder.MeatLabel}。";
                 case BrothPreparationState.AwaitHeatStart:
@@ -235,6 +235,11 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 return false;
             }
 
+            if (stockController && !debugStartWithStockReady && stockController.IsLidClosed)
+            {
+                ShowError("请打开鸡汤机锅盖再舀汤");
+                return false;
+            }
             _ladleHasStock = true;
             _score.scoopedStock = true;
             SetState(BrothPreparationState.AwaitStockPour);
@@ -261,6 +266,21 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             potVisual?.ShowBaseStock();
             SetState(BrothPreparationState.AwaitSeasoning);
             return true;
+        }
+
+        // 取包前核对配方，动作期间锁定同一口锅，重置由 OnTrainingReset 中止动画。
+        internal bool BeginPacket(BrothFlavorType flavor)
+        {
+            if (_isBusy || _state != BrothPreparationState.AwaitSeasoning || !_activeOrder) return false;
+            if (_activeOrder.RequiredFlavor != flavor) return TrySelectSeasoning(flavor);
+            _isBusy = true;
+            return true;
+        }
+
+        internal void FinishPacket(BrothFlavorType flavor)
+        {
+            _isBusy = false;
+            TrySelectSeasoning(flavor);
         }
 
         public bool TrySelectSeasoning(BrothFlavorType flavor)

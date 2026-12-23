@@ -48,6 +48,11 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 return;
             }
 
+            if (controller.StockController && controller.StockController.IsLidClosed && !controller.DebugStartWithStockReady)
+            {
+                controller.ShowError("先对准锅盖把手打开锅盖");
+                return;
+            }
             ladle.PlayScoopMotion(() => controller.TryScoopStock());
         }
 

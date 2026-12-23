@@ -15,12 +15,12 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         public string GetInteractionPrompt()
         {
             if (controller == null) return string.Empty;
-            return controller.State == ChickenStockStateV2.Empty ? "[E] 放入整鸡" : "[E] 整鸡已放入";
+            return controller.State == ChickenStockStateV2.WaterFilled ? "[E] 放入整鸡" : "[E] 整鸡已放入";
         }
 
         public bool CanInteract()
         {
-            return controller != null && !controller.IsBusy && controller.State == ChickenStockStateV2.Empty;
+            return controller != null && !controller.IsBusy && controller.State == ChickenStockStateV2.WaterFilled;
         }
 
         public void Interact() => controller?.TryLoadChicken();

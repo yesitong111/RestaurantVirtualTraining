@@ -38,6 +38,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
 
         public TomatoDicingState State => _state;
         public bool IsBusy => _busy;
+        public Transform knife;
         public bool IsReadyForToppings => _state == TomatoDicingState.InGarnishContainer;
         public GameObject WholeVisual => wholeVisual;
         public GameObject DicedVisual => dicedVisual;
@@ -107,6 +108,7 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             }
 
             _busy = false;
+            if (knife) knife.gameObject.SetActive(false);
             CaptureRestPose();
             SetState(TomatoDicingState.WholeAvailable, force: true);
             ApplyVisualForState(_state, snap: true);
@@ -121,8 +123,8 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
                 TomatoDicingState.Held => "将番茄放到切配操作台。",
                 TomatoDicingState.OnWorkbench => "在操作台上切配番茄。",
                 TomatoDicingState.Dicing => "正在切配…",
-                TomatoDicingState.DicedReady => "将切块番茄放入配菜容器。",
-                TomatoDicingState.InGarnishContainer => "番茄切块已就绪，可加入公共配菜。",
+                TomatoDicingState.DicedReady => "将番茄片放入配菜容器。",
+                TomatoDicingState.InGarnishContainer => "番茄切片已就绪，可加入公共配菜。",
                 _ => string.Empty
             };
         }
@@ -246,27 +248,18 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             SetState(TomatoDicingState.Dicing);
             PlayDiceFx();
 
-            // 轻量切配反馈：完整番茄轻微抖动，不做网格切割。
-            if (wholeVisual != null)
+            // 两次落刀，刀刃按砧板高度停止。切面是含果皮、果肉、籽室的独立网格。
+            if (knife) knife.gameObject.SetActive(true);
+            for (int cut = 0; cut < 2; cut++)
             {
-                var t = wholeVisual.transform;
-                Vector3 basePos = t.localPosition;
-                float elapsed = 0f;
-                float dur = Mathf.Max(0.05f, diceFeedbackDuration);
-                while (elapsed < dur)
+                for (float t = 0; t < 1; t += Time.deltaTime / .46f)
                 {
-                    elapsed += Time.deltaTime;
-                    float shake = Mathf.Sin(elapsed * 48f) * 0.004f;
-                    t.localPosition = basePos + new Vector3(shake, 0f, shake * 0.5f);
+                    float height = .095f * Mathf.Abs(Mathf.Cos(Mathf.PI*t));
+                    if (knife) knife.position = workbenchAnchor.position + new Vector3((cut-.5f)*.023f, height, 0);
                     yield return null;
                 }
-
-                t.localPosition = basePos;
             }
-            else
-            {
-                yield return new WaitForSeconds(Mathf.Max(0.05f, diceFeedbackDuration));
-            }
+            if (knife) knife.gameObject.SetActive(false);
 
             StopDiceFx();
 
