@@ -74,7 +74,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public TrainingUiScreen CurrentScreen => _screen;
         public TrainingModuleId CurrentModule => _module;
         public TrainingSessionMode CurrentMode => _mode;
-        public BrothOrderDefinition CurrentOrder => _order;
+        public BrothOrderDefinition CurrentOrder => FrontOnly && desk ? desk.Shift.Current?.Item : _order;
         public bool IsSessionActive => _sessionActive;
         public bool IsPaused => _paused;
         public float SessionElapsedSeconds => _sessionActive ? Mathf.Max(0f, Time.time - _sessionStartTime) : 0f;
@@ -349,8 +349,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (player != null) player.SetCursorLock(true);
             if (FrontOnly)
             {
-                _order = availableOrders[1];
-                desk.StartFrontTraining(_order);
+                desk.Shift.Begin(availableOrders);
             }
 
             hud?.RefreshFromFlow(this);
@@ -571,7 +570,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 case TrainingModuleId.NoodleServing:
                     return NoodleProgress01();
                 case TrainingModuleId.FrontService:
-                    return Mathf.InverseLerp((int)TicketDesk.Phase.Waiting, (int)TicketDesk.Phase.Collected, (int)desk.State);
+                    return desk.Shift.Progress;
                 case TrainingModuleId.FullWorkflow:
                 case TrainingModuleId.StationAssessment:
                     return (StockProgress01() + BrothProgress01() + NoodleProgress01()) / 3f;
@@ -786,7 +785,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private string BuildResultSummary(bool passed)
         {
-            string orderName = _order != null ? _order.DisplayName : "（无订单）";
+            string orderName = FrontOnly ? desk.Shift.Report : _order != null ? _order.DisplayName : "（无订单）";
             return
                 $"{GetModeDisplayName()} · {GetModuleDisplayName(_module)}\n" +
                 $"订单：{orderName}\n" +

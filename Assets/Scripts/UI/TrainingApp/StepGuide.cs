@@ -186,6 +186,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             TargetName=step.key;
             var action=col.GetComponentInParent<IInteractable>();
             bool focused=aim && action!=null && aim.CurrentTarget==action && action.CanInteract();
+            if (desk && desk.State==TicketDesk.Phase.Match && action is TicketPoint ticket &&
+                ticket != desk.Shift.Current.Front) focused=false;
             var eye=view.transform.position;
             // 前厅与厨房由长柜台隔开，引导先从柜台北端绕行。
             if (desk && !desk.InDining && eye.x>.04f && col.bounds.center.x<1 && (eye.x>1.46f || eye.z> -1.83f))
@@ -214,16 +216,22 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 switch (desk.State)
                 {
                     case TicketDesk.Phase.Arriving: return ($"Table code {desk.Table}",desk.Next,true);
-                    case TicketDesk.Phase.Preparing: return ("Front ticket",desk.Next,true);
+                    case TicketDesk.Phase.Preparing: return (desk.Shift.Current.Front.name,desk.Next,true);
                     case TicketDesk.Phase.Waiting:
                         if (aim && aim.CurrentTarget is TicketPoint point && point.kind==TicketPoint.Kind.Customer)
                             return (point.name,point.table==0?"收银屏点单":"扫码点单",false);
                         return ("TouchDisplay","收银屏或桌码点单",false);
                     case TicketDesk.Phase.Printing: return ("Kitchen ticket","正在出票",true);
-                    case TicketDesk.Phase.Printed when flow.FrontOnly: return ("Front ticket","核对堂食小票",false);
+
                     case TicketDesk.Phase.Printed: return ("Kitchen ticket","取后厨小票",false);
                     case TicketDesk.Phase.InHand: return ("Ticket rail","挂上小票",false);
-                    case TicketDesk.Phase.Ready: return ("Front ticket","前台核单",false);
+                    case TicketDesk.Phase.Ready:
+                        return desk.Table==0 ? ("Front ticket","前台核单",false) :
+                            (desk.Shift.Current.Kitchen.name,"查看碗下后厨联",false);
+                    case TicketDesk.Phase.Match:
+                        if (aim && aim.CurrentTarget is TicketPoint copy && copy.kind==TicketPoint.Kind.CounterCopy)
+                            return (copy.name,"核对 "+desk.Shift.Read(copy.table),false);
+                        return (desk.Shift.Current.Front.name,"查看吧台上的前台联",true);
                 }
             }
             if ((full || module==TrainingModuleId.BrothPrep) && broth && broth.State!=BrothPreparationState.BrothReady)

@@ -110,7 +110,9 @@ static void Shot(string name,float x,float z,float tx,float tz,float ty){
     yield return new WaitForSeconds(3.5f);
     Shot("meal",.18f,-3.58f,.42f,-3.58f,.91f);
     Log("pickup="+d.State+" tracker="+f.OrderTracker.CanDeclareOrderCompleted);
-    Use("Front ticket",-.17f,-2.61f);
+    Use("BowlCopy 0",2.22f,-3.05f);
+    yield return null;
+    Use("CounterCopy 0",2.22f,-3.475f);
     yield return null;
     Use("Utensil rack",2.24f,-2.82f);
     yield return null;

@@ -96,10 +96,13 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (scan)
             {
                 Message = $"顾客正在扫描 {number:00} 桌桌码";
+                phone.localScale = Vector3.zero;
                 phone.gameObject.SetActive(true);
                 for (float t=0;t<2.4f;t+=Delta)
                 {
-                    Pose(1,Mathf.Clamp01(Mathf.Min(t,2.4f-t)*2),0);
+                    float raise = Mathf.SmoothStep(0,1,Mathf.Min(t,2.4f-t)*2);
+                    phone.localScale = Vector3.one*Mathf.Clamp01(raise*4);
+                    Pose(1,raise,0);
                     yield return null;
                 }
                 phone.gameObject.SetActive(false);
@@ -184,16 +187,23 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             float lean = sit*(7+scan*5+bite*12);
             joints["Spine"].Rotate(actor.right,lean,Space.World);
             joints["Head"].Rotate(actor.right,9*sit+scan*17+bite*9,Space.World);
-            var left = actor.TransformPoint(new Vector3(-.19f,.86f,.26f));
-            var right = actor.TransformPoint(new Vector3(.18f,.86f,.25f));
-            right = Vector3.Lerp(right,actor.TransformPoint(new Vector3(.09f,1.08f,.34f)),scan);
+            var left = actor.TransformPoint(new Vector3(-.17f,.91f,.23f));
+            var right = actor.TransformPoint(new Vector3(.18f,.89f,.24f));
+            right = Vector3.Lerp(right,actor.TransformPoint(new Vector3(.162f,1.075f,.242f)),scan);
             right = Vector3.Lerp(right,actor.TransformPoint(new Vector3(.18f,1.13f,.29f)),bite);
             Arm("Left",Vector3.Lerp(actor.TransformPoint(new Vector3(-.23f,.68f,.06f)),left,sit),-1);
             Arm("Right",Vector3.Lerp(actor.TransformPoint(new Vector3(.23f,.68f,.06f)),right,sit),1);
             if (phone.gameObject.activeSelf)
             {
-                phone.position = joints["RightHand"].position + f*.066f;
-                phone.rotation = Quaternion.LookRotation(code-phone.position);
+                var wrist = joints["RightHand"];
+                var center = wrist.position + f*.102f - actor.right*.079f + Vector3.up*.037f;
+                phone.rotation = Quaternion.LookRotation(code-center,Vector3.up);
+                phone.position = center;
+                var edge = phone.TransformPoint(new Vector3(.043f,-.032f,0));
+                Aim("RightHand","RightHandIndex1",edge-wrist.position);
+                var thumb = phone.TransformPoint(new Vector3(.036f,-.014f,-.012f));
+                Aim("RightHandThumb1","RightHandThumb2",thumb-joints["RightHandThumb1"].position);
+                joints["RightHandIndex2"].Rotate(actor.right,22*scan,Space.World);
             }
         }
         static readonly string[] Sides = { "Left","Right" };
@@ -208,10 +218,19 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             float phase = time%2/2;
             float lift = Mathf.SmoothStep(0,1,Mathf.Clamp01(Mathf.Min((phase-.12f)*2.5f,(1-phase)*3)));
             Pose(1,0,lift);
-            Vector3 mouth = joints["Head"].position + forward*.174f - Vector3.up*.052f;
-            Vector3 tip = Vector3.Lerp(bowl+Vector3.up*.064f,mouth,lift);
-            Vector3 grip = joints["RightHand"].position + forward*.04f;
-            sticks.SetPositionAndRotation(tip+(grip-tip).normalized*.115f,Quaternion.FromToRotation(Vector3.up,grip-tip));
+            Vector3 mouth = joints["Head"].position + forward*.219f - Vector3.up*.052f;
+            Vector3 dip = bowl + Vector3.up*.068f + actor.right*.034f;
+            Vector3 tip = Vector3.Lerp(dip,mouth,lift) + Vector3.up*(.038f*Mathf.Sin(lift*Mathf.PI));
+            var axis = (actor.right*.87f + forward*Mathf.Lerp(-.4f,.66f,lift) + Vector3.up*Mathf.Lerp(1.08f,-.53f,lift)).normalized;
+            var grip = tip + axis*.17f;
+            Arm("Right",grip-forward*.058f+actor.right*.037f-Vector3.up*.026f,1);
+            Aim("RightHand","RightHandIndex1",grip-joints["RightHand"].position);
+            joints["RightHandIndex2"].Rotate(actor.right,38,Space.World);
+            var thumb = grip+axis*.028f-actor.forward*.008f;
+            Aim("RightHandThumb1","RightHandThumb2",thumb-joints["RightHandThumb1"].position);
+            sticks.SetPositionAndRotation(tip+axis*.115f,Quaternion.LookRotation(Vector3.Cross(axis,actor.right),axis));
+            float opening = Mathf.SmoothStep(0,1,1-lift);
+            sticks.GetChild(1).localRotation = Quaternion.Euler(0,0,3*opening);
             noodles.gameObject.SetActive(lift>.04f && lift<.96f && phase<.54f);
             noodles.position = tip;
             noodles.localScale = new Vector3(1,Mathf.Sin(lift*Mathf.PI),1);

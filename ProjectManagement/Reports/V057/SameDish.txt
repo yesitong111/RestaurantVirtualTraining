@@ -1,0 +1,72 @@
+tables=7,9,5
+Ready A002 · 07 桌 · 土鸡汤米线 ×1
+Ready A001 · 09 桌 · 番茄肥牛米线 ×1
+Ready A003 · 05 桌 · 番茄肥牛米线 ×1
+guide=BowlCopy 0 next=BowlCopy 2
+BowlCopy 2 -> BowlCopy 2 [E] 读后厨联 A003 · 05 桌 · 番茄肥牛米线 ×1
+guide=CounterCopy 0 next=CounterCopy 0
+CounterCopy 0 -> CounterCopy 0 [E] 核对前台联 A002 · 07 桌 · 土鸡汤米线 ×1
+PASS wrong receipt blocked
+guide=CounterCopy 0 next=CounterCopy 2
+CounterCopy 2 -> CounterCopy 2 [E] 核对前台联 A003 · 05 桌 · 番茄肥牛米线 ×1
+guide=Utensil rack next=Utensil rack
+Utensil rack -> Utensil rack [E] 取一双筷子和汤勺
+guide=Dining bowl 2 next=Dining bowl 2
+Dining bowl 2 -> Dining bowl 2 [E] 放入汤勺，配好筷子
+guide=Dining bowl 2 next=Dining bowl 2
+Dining bowl 2 -> Dining bowl 2 [E] 出餐口取餐 · 05 桌
+guide=Table code 5 next=Table code 7
+Table code 7 -> Table code 7 [E] 送至 07 桌
+PASS wrong table blocked
+guide=Table code 5 next=Table code 5
+Table code 5 -> Table code 5 [E] 送至 05 桌
+guide=BowlCopy 0 next=BowlCopy 1
+BowlCopy 1 -> BowlCopy 1 [E] 读后厨联 A001 · 09 桌 · 番茄肥牛米线 ×1
+guide=CounterCopy 0 next=CounterCopy 1
+CounterCopy 1 -> CounterCopy 1 [E] 核对前台联 A001 · 09 桌 · 番茄肥牛米线 ×1
+guide=Utensil rack next=Utensil rack
+Utensil rack -> Utensil rack [E] 取一双筷子和汤勺
+guide=Dining bowl 1 next=Dining bowl 1
+Dining bowl 1 -> Dining bowl 1 [E] 放入汤勺，配好筷子
+guide=Dining bowl 1 next=Dining bowl 1
+Dining bowl 1 -> Dining bowl 1 [E] 出餐口取餐 · 09 桌
+guide=Table code 9 next=Table code 9
+Table code 9 -> Table code 9 [E] 送至 09 桌
+guide=BowlCopy 0 next=BowlCopy 0
+BowlCopy 0 -> BowlCopy 0 [E] 读后厨联 A002 · 07 桌 · 土鸡汤米线 ×1
+guide=CounterCopy 0 next=CounterCopy 0
+CounterCopy 0 -> CounterCopy 0 [E] 核对前台联 A002 · 07 桌 · 土鸡汤米线 ×1
+guide=Utensil rack next=Utensil rack
+Utensil rack -> Utensil rack [E] 取一双筷子和汤勺
+guide=Dining bowl next=Dining bowl
+Dining bowl -> Dining bowl [E] 放入汤勺，配好筷子
+guide=Dining bowl next=Dining bowl
+Dining bowl -> Dining bowl [E] 出餐口取餐 · 07 桌
+guide=Table code 7 next=Table code 7
+Table code 7 -> Table code 7 [E] 送至 07 桌
+simultaneous meals=3
+guide=Dining bowl next=Dining bowl 2
+Dining bowl 2 -> Dining bowl 2 [E] 收拾 05 桌餐具
+guide=Dish return next=Dish return
+Dish return -> Dish return [E] 送回后厨洗碗槽
+guide=Table cleanup 2 next=Table cleanup 2
+Table cleanup 2 -> Table cleanup 2 [E] 擦净 05 桌
+guide=Dining bowl next=Dining bowl 1
+Dining bowl 1 -> Dining bowl 1 [E] 收拾 09 桌餐具
+guide=Dish return next=Dish return
+Dish return -> Dish return [E] 送回后厨洗碗槽
+guide=Table cleanup 1 next=Table cleanup 1
+Table cleanup 1 -> Table cleanup 1 [E] 擦净 09 桌
+guide=Dining bowl next=Dining bowl
+Dining bowl -> Dining bowl [E] 收拾 07 桌餐具
+guide=Dish return next=Dish return
+Dish return -> Dish return [E] 送回后厨洗碗槽
+guide=Table cleanup next=Table cleanup
+Table cleanup -> Table cleanup [E] 擦净 07 桌
+result=Result True 培训模式 · 前厅服务
+订单：A002 · 07 桌 · 土鸡汤米线 ×1 / A001 · 09 桌 · 番茄肥牛米线 ×1 / A003 · 05 桌 · 番茄肥牛米线 ×1
+用时：01:14
+错误：2
+进度：100%
+结果：通过
+restart=7 麻辣火锅米线 Arriving,1 土鸡汤米线 Arriving,3 土鸡汤米线 Arriving

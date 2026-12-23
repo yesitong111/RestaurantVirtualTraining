@@ -100,12 +100,33 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private void OnBrothState(BrothPreparationState _) => Refresh();
         private void OnBrothProgress(float _) => Refresh();
 
+        TicketDesk desk;
         private void Update() => Refresh();
 
         private void Refresh()
         {
             if (stock == null) stock = FindAnyObjectByType<ChickenStockPreparationControllerV2>();
             if (broth == null) broth = FindAnyObjectByType<BrothPreparationController>();
+
+            if (Application.isPlaying && !desk) desk = FindAnyObjectByType<TicketDesk>();
+            if (Application.isPlaying && desk && desk.Active && desk.Shift?.Current != null)
+            {
+                var shift = desk.Shift;
+                int pending = 0, dining = 0, dirty = 0;
+                foreach (var order in shift.Orders)
+                {
+                    if (order.State < TicketDesk.Phase.Eating) pending++;
+                    else if (order.State == TicketDesk.Phase.Eating) dining++;
+                    else if (order.State != TicketDesk.Phase.Collected) dirty++;
+                }
+                if (titleText) titleText.text = $"前厅服务   已完成 {shift.Completed}/{shift.Orders.Count}";
+                if (stationText) stationText.text = $"待送 {pending}    用餐 {dining}    待清 {dirty}";
+                if (stepText) stepText.text = desk.Next;
+                if (detailText) detailText.text = desk.Summary;
+                SetProgress(shift.Progress);
+                PaintDots(Mathf.FloorToInt(shift.Progress*9),9,shift.Completed==shift.Orders.Count);
+                return;
+            }
 
             bool stockReady = stock != null && stock.IsStockReady;
             bool stockFocus = stock != null && !stockReady;

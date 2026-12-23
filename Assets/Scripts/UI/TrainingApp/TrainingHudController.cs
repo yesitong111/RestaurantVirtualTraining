@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using RestaurantVirtualTraining.Interaction;
 using RestaurantVirtualTraining.Training.Orders;
 
 namespace RestaurantVirtualTraining.UI.TrainingApp
@@ -77,8 +78,64 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
         }
 
+        InteractionController aim;
+        TextMeshProUGUI receipt;
+
+        void ShowPaper(string body)
+        {
+            if (!receipt && body == null) return;
+            if (!receipt)
+            {
+                var panel = new GameObject("Receipt comparison",typeof(RectTransform),typeof(Image));
+                panel.transform.SetParent(transform,false);
+                var background = panel.GetComponent<Image>();
+                background.color = new Color(.99f,.972f,.91f,.98f);
+                background.raycastTarget = false;
+                var rect = background.rectTransform;
+                rect.anchorMin = new Vector2(.035f,.23f);
+                rect.anchorMax = new Vector2(.30f,.65f);
+                rect.offsetMin = rect.offsetMax = Vector2.zero;
+                receipt = new GameObject("Order details",typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+                receipt.transform.SetParent(rect,false);
+                receipt.rectTransform.anchorMin = Vector2.zero;
+                receipt.rectTransform.anchorMax = Vector2.one;
+                receipt.rectTransform.offsetMin = new Vector2(14,10);
+                receipt.rectTransform.offsetMax = new Vector2(-14,-10);
+                receipt.font = orderText.font;
+                receipt.color = new Color(.15f,.13f,.11f);
+                receipt.alignment = TextAlignmentOptions.Center;
+                receipt.enableAutoSizing = true;
+                receipt.fontSizeMin = 11;
+                receipt.fontSizeMax = 25;
+                receipt.raycastTarget = false;
+            }
+            receipt.transform.parent.gameObject.SetActive(body!=null);
+            if (body!=null) receipt.text = body;
+        }
+
+        void PreviewReceipt()
+        {
+            if (!aim) aim = FindAnyObjectByType<InteractionController>();
+            if (!aim || aim.CurrentTarget is not TicketPoint p || !p.CanInteract())
+            {
+                ShowPaper(null);
+                return;
+            }
+            var shift = p.desk.Shift;
+            ShowPaper(p.kind switch
+            {
+                TicketPoint.Kind.CounterCopy => "<color=#9B401D><b>碗下后厨联</b></color>\n" +
+                    shift.Current.Body+"\n<color=#9B401D><b>吧台前台联</b></color>\n"+shift.Orders[p.table].Body,
+                TicketPoint.Kind.BowlCopy => "<b>碗下后厨联</b>\n"+shift.Orders[p.table].Body,
+                TicketPoint.Kind.Kitchen => p.desk.kitchenText.text,
+                TicketPoint.Kind.Front => p.desk.frontText.text,
+                _ => null
+            });
+        }
+
         private void Update()
         {
+            PreviewReceipt();
             if (_errorFlashTimer > 0f)
                 _errorFlashTimer -= Time.deltaTime;
         }
