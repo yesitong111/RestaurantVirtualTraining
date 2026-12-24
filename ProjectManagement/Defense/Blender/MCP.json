@@ -1,0 +1,74 @@
+[
+  {
+    "utc": "2026-12-23T01:25:30.632Z",
+    "tool": "mcp__blender__execute_blender_code",
+    "response": {
+      "status": "ok",
+      "result": {},
+      "stdout": "5.2.5 LTS 1.0 ['Camera', 'Cube', 'Light']\n"
+    },
+    "python_excerpt": "import bpy\nprint(bpy.app.version_string, bpy.context.scene.unit_settings.scale_length, list(bpy.data.objects.keys())[:12])"
+  },
+  {
+    "utc": "2026-12-23T01:27:49.268Z",
+    "tool": "mcp__blender__execute_blender_code",
+    "response": {
+      "status": "ok",
+      "result": {},
+      "stdout": "['Till', 'ReceiptPrinter', 'PrepLine', 'Microwave', 'WashStation', 'WaterHeater', 'DishStack', 'Condiments', 'SupplyRack'] 3069096\n"
+    },
+    "source": "equipment.py.initial.txt",
+    "script": "Tools/Store050/equipment.py"
+  },
+  {
+    "utc": "2026-12-23T01:31:50.441Z",
+    "tool": "mcp__blender__execute_blender_code",
+    "response": {
+      "status": "ok",
+      "result": {},
+      "stdout": "['Till', 'ReceiptPrinter', 'PrepLine', 'Microwave', 'WashStation', 'WaterHeater', 'DishStack', 'Condiments', 'SupplyRack'] 746028\n"
+    },
+    "script": "Tools/Store050/equipment.py"
+  },
+  {
+    "utc": "2026-12-23T01:35:46.337Z",
+    "tool": "mcp__blender__execute_blender_code",
+    "response": {
+      "status": "ok",
+      "result": {},
+      "stdout": "[('Collection', 3), ('V050 | training fixtures', 9), ('V050 | training fixtures.001', 9)]\n"
+    },
+    "python_excerpt": "import bpy\nprint([(c.name,len(c.objects)) for c in bpy.data.collections])"
+  },
+  {
+    "utc": "2026-12-23T01:35:56.840Z",
+    "tool": "mcp__blender__execute_blender_code",
+    "response": {
+      "status": "ok",
+      "result": {},
+      "stdout": "529108 ['Till', 'ReceiptPrinter', 'PrepLine', 'Microwave', 'WashStation', 'WaterHeater', 'DishStack', 'Condiments', 'SupplyRack']\n"
+    },
+    "python_excerpt": "import bpy, pathlib\nc=bpy.data.collections['V050 | training fixtures.001']\nold=bpy.data.collections['V050 | training fixtures']\nif len(old.objects)==9 and all(o.type=='MESH' for o in old.objects) and sum(len(o.data.vertices) for o in old.objects)>sum(len(o.data.vertices) for o in c.objects):\n for obj in list(old.objects):\n  mesh=obj.data\n  bpy.data.objects.remove(obj,do_unlink=True)\n  if not mesh.users:bpy.data.meshes.remove(mesh)\n bpy.data.collections.remove(old)\n c.name='V050 | training fixtures'\nfor ob in c.objects:\n ob.name=ob.data.name.split('.')[0]\ndest=pathlib.Path('G:/unity_project/RestaurantVirtualTraining/Tools/Store050/Fixtures.blend')\nassert not dest.exists()\nscene=bpy.data.scenes.new('V050 Fixtures')\nscene.collection.children.link(c)\nscene.unit_settings.system='METRIC'\nbpy.data.libraries.write(str(dest),{scene},compress=True)\nbpy.data.scenes.remove(scene)\nprint(dest.stat().st_size,[o.name for o in c.objects])"
+  },
+  {
+    "utc": "2026-12-23T01:56:00.255Z",
+    "tool": "mcp__blender__execute_blender_code",
+    "response": {
+      "status": "ok",
+      "result": {},
+      "stdout": "['Hen', 'Ginger', 'Garlic', 'SpiceTin', 'TinLid', 'VineTomato', 'RoundSlice', 'Garnishes', 'BeefRolls', 'ChickenPieces', 'ChefKnife', 'Pouch']\n"
+    },
+    "source": "Food.py.initial.txt",
+    "script": "Tools/Kitchen051/Food.py"
+  },
+  {
+    "utc": "2026-12-23T01:59:50.315Z",
+    "tool": "mcp__blender__execute_blender_code",
+    "response": {
+      "status": "ok",
+      "result": {},
+      "stdout": "['Hen', 'Ginger', 'Garlic', 'SpiceTin', 'TinLid', 'VineTomato', 'RoundSlice', 'Garnishes', 'BeefRolls', 'ChickenPieces', 'ChefKnife', 'Pouch', 'Scallions', 'Luncheon']\n"
+    },
+    "python_excerpt": "import bpy,runpy, pathlib\nc=bpy.data.collections.get('Kitchen 051')\nif c and len(c.objects)==12:\n for ob in list(c.objects):\n  mesh=ob.data\n  bpy.data.objects.remove(ob,do_unlink=True)\n  if mesh.users==0:bpy.data.meshes.remove(mesh)\n bpy.data.collections.remove(c)\np=pathlib.Path('G:/unity_project/RestaurantVirtualTraining/Tools/Kitchen051/Food.py')\np.with_suffix('.blend').rename(p.parents[2]/'Temp'/'Food_initial051.blend')\nrunpy.run_path(str(p))"
+  }
+]

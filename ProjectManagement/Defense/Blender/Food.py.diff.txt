@@ -1,0 +1,22 @@
+--- Food.py.initial.txt
++++ Tools\Kitchen051\Food.py
+@@ -137,6 +137,19 @@
+  B('Pouch',0,i*.069,0,.006,.012,.103,.002)
+  B('Pouch',0,0,i*.051,.006,.143,.006,.002)
+ finish()
++start("Scallions")
++for i in range(3):
++ x=(i-1)*.012
++ tube("Stem",(x,0,-.044),(x,.002,.002),.013,.012)
++ tube("Leaf",(x,.002,.002),(x+.004,.005,.043),.012,.01)
++finish()
++start("Luncheon")
++palette.update(Ham='C97365')
++for i in range(2):
++ z=(i-.5)*.032
++ B('Ham',i*.013,.007+i*.012,z,.087,.012,.053,.006)
++ for j in range(19):ball('Fat',i*.013+random.uniform(-.038,.038),.013+i*.012,z+random.uniform(-.021,.021),.0017,.0005,.002,n=8)
++finish()
+ out.write_text(json.dumps(dict(items=parts),separators=(',',':')))
+ scene=bpy.data.scenes.new('Food kit')
+ scene.collection.children.link(collection)
