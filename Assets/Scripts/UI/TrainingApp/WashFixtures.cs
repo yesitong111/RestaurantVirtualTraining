@@ -10,7 +10,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public readonly Transform Sink, Bar, Basket, Door, Box, Soap, Sponge, Stack, Rack;
         public readonly Transform[] Levers = new Transform[2];
         public readonly Dictionary<Place, WashTarget> Points = new();
-        public readonly Vector3 StackBase = new(1.064f,.966f,-3.707f);
+        public readonly Vector3 StackBase;
+        public readonly int InitialBowls;
         public readonly Vector3 BoxBase;
         readonly Dictionary<Color,Material> materials = new();
         readonly Dishwashing owner;
@@ -45,23 +46,13 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             Part(Sponge,"Foam pad",Vector3.zero,new(.062f,.026f,.098f),new Color(.98f,.75f,.22f));
             Part(Sponge,"Scrubber",Vector3.down*.013f,new(.062f,.004f,.098f),new Color(.08f,.36f,.19f));
 
-            ClearCabinetBay();
-            Bar = Object.Instantiate(Resources.Load<GameObject>("ServiceBar")).transform;
-            Bar.SetPositionAndRotation(new Vector3(1.33f,.054f,-4.51f),Quaternion.Euler(0,-90,0));
-            Bar.localScale = new Vector3(1.18f,1,1);
-            Solid(Bar,new(0,.42f,-.03f),new(.846f,.84f,.5f));
-            // Keep the stamped tickets clear of the upper bins and the boiler body.
-            var printer=GameObject.Find("ReceiptPrinter");
-            if (printer) printer.transform.position=new Vector3(1.08f,.966f,-2.612f);
+            Bar = GameObject.Find("Counter appliances").transform;
             Door = Bar.Find("SterilizerDoor");
-            Dish = Bar.Find("Dish");
-            Dish.SetParent(null,false);
-            Dish.localPosition = Vector3.zero;
-            Dish.gameObject.SetActive(false);
-            Stack = Root(null,"Bowl shelf",StackBase);
-            for (int i=0;i<3;i++) Bowl(Stack,Vector3.up*(.042f*i));
-            Rack = Root(null,"Utensil rack",new Vector3(1.46f,.966f,-2.625f));
-            Rack.rotation = Bar.rotation;
+            Stack = GameObject.Find("Bowl shelf").transform;
+            StackBase = Stack.position;
+            InitialBowls = Stack.childCount; // Before attaching the interaction trigger.
+            Dish = Stack.GetChild(0);
+            Rack = GameObject.Find("Utensil rack").transform;
             Rack.gameObject.layer = 6;
             var hit = Rack.gameObject.AddComponent<BoxCollider>();
             hit.center = Vector3.up*.215f;
@@ -70,13 +61,6 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             var rackPoint = Rack.gameObject.AddComponent<TicketPoint>();
             rackPoint.kind = TicketPoint.Kind.Rack;
             rackPoint.desk = desk;
-            foreach (Transform child in new List<Transform>(Bar.GetComponentsInChildren<Transform>()))
-            {
-                if (child.parent!=Bar || child.localPosition.y<.89f) continue;
-                var p = child.localPosition;
-                child.SetParent(Rack,false);
-                child.localPosition = p-new Vector3(.445f,.9f,-.053f);
-            }
             for (int i=0;i<6;i++)
             {
                 var set = Root(Rack,"Available",new(-.17f+.024f*i,.013f,0));
@@ -93,48 +77,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             Point(Place.Right,"右槽 · 清洗",Sink.Find("Wash R"),Sink,new(0,.79f,-.04f),new(.52f,.16f,.43f));
             Point(Place.Left,"左槽 · 漂洗",Sink.Find("Rinse L"),Sink,new(-.6f,.79f,-.04f),new(.52f,.16f,.43f));
             Point(Place.Box,"白色筷勺盒",Box,Sink,new(-.33f,1.47f,.12f),new(.32f,.15f,.21f));
-            Point(Place.Stack,"煮米线机旁碗摞",Stack,Stack,new(0,.12f,0),new(.23f,.25f,.23f));
+            Point(Place.Stack,"出餐口内沿碗摞",Stack,Stack,new(0,.15f,0),new(.23f,.31f,.23f));
             Point(Place.Cabinet,"单门消毒柜",Door,Bar,new(-.213f,.48f,-.275f),new(.404f,.71f,.08f));
             Point(Place.Cold,"饮料冰柜",Bar.Find("CoolerDoor"),Bar,new(.213f,.48f,-.275f),new(.406f,.71f,.08f));
             Point(Place.Sticks,"筷子盒",Rack.Find("Chopsticks"),Rack,new(-.107f,.067f,-.03f),new(.205f,.136f,.315f));
             Point(Place.Spoons,"汤勺盒",Rack.Find("Spoons"),Rack,new(.107f,.067f,-.03f),new(.205f,.136f,.315f));
-        }
-
-        // Cut the occupied interval out of the two long plinths without editing the scene asset.
-        static void ClearCabinetBay()
-        {
-            foreach (var r in Object.FindObjectsByType<MeshRenderer>())
-            {
-                if (r.name is "Chiller frame" or "Chiller pull" or "Tinted door" or "Vent"
-                    && r.transform.parent && r.transform.parent.name=="02 Service"
-                    && Mathf.Abs(r.bounds.center.z+4.51f)<.51f) r.gameObject.SetActive(false);
-                if (r.name=="DishStack" && r.bounds.center.z < -3) r.gameObject.SetActive(false);
-                if (r.name is not ("CounterKick" or "CounterBase")) continue;
-                var b = r.bounds;
-                if (b.size.z<4) continue;
-                foreach (var interval in new[]{(b.min.z,-5.018f),(-4.002f,b.max.z)})
-                {
-                    var piece = Object.Instantiate(r.transform,r.transform.parent);
-                    var scale = piece.localScale;
-                    scale.z *= (interval.Item2-interval.Item1)/b.size.z;
-                    piece.localScale = scale;
-                    piece.position += Vector3.forward*((interval.Item1+interval.Item2)*.5f-b.center.z);
-                }
-                r.gameObject.SetActive(false);
-            }
-            // Keep the original kitchen-side fronts, but recess their bodies behind the new units.
-            foreach (var name in new[]{"ServiceCounter_3","ServiceCounter_4","ServiceCounter_5"})
-            {
-                var t=GameObject.Find(name)?.transform;
-                if (!t || !t.TryGetComponent<Collider>(out var c)) continue;
-                var b=c.bounds;
-                var axis=t.InverseTransformDirection(Vector3.right);
-                var scale=t.localScale;
-                int k=Mathf.Abs(axis.x)>.9f ? 0 : 2;
-                scale[k]*=.26f/b.size.x;
-                t.localScale=scale;
-                t.position+=Vector3.right*(b.min.x+.13f-b.center.x);
-            }
         }
 
         static void Solid(Transform parent,Vector3 center,Vector3 size)

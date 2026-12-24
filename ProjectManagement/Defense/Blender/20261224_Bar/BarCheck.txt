@@ -1,0 +1,1 @@
+{ cookerClearance = 0.03356028, hallSideFraction = 0.8072289, tillClearance = 0.2930598, tillToPrinter = 0.03155982, tillToRack = 0.02349997, innerBowlMargin = 0.028, counterOverhang = 0.6617167, doorWidth = 0.8800001, supported = True, clear = True }

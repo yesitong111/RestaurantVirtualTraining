@@ -58,7 +58,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             Step.RinseOff => (Place.LeftTap,"关闭左槽水龙头"),
             Step.Box => (Place.Box,"将洗净的筷勺放入架上白盒"),
             Step.Drain => (Place.Left,"倾斜碗口沥水，端起碗摞"),
-            Step.Stack => (Place.Stack,"送到煮米线机旁叠放"),
+            Step.Stack => (Place.Stack,"送到出餐口内沿叠放"),
             Step.TakeBox => (Place.Box,"从白盒取出整批筷勺"),
             Step.Load => (Place.Cabinet,"放入吧台下左侧单门消毒柜，启动消毒"),
             Step.Unload => (Place.Cabinet,"消毒完成，取出筷勺"),
@@ -136,7 +136,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 Put(d.bowl,null,Vector3.zero);
                 Put(d.scraps,d.bowl,Vector3.up*.05f);
                 Put(d.sticks,d.bowl,new(-.028f,.098f,0));
-                Put(d.spoon,d.bowl,new(.021f,.062f,0),Quaternion.Euler(-33,0,0));
+                Put(d.spoon,d.bowl,new(.021f,.082f,.036f),Quaternion.Euler(-33,0,0));
                 d.soup.SetLocalPositionAndRotation(Vector3.up*.046f,Quaternion.identity);
                 d.soup.localScale=new(.171f,.005f,.171f);
                 d.scraps.gameObject.SetActive(true);
@@ -223,13 +223,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public bool Route(Vector3 eye,Vector3 goal,out Vector3 via,out string text)
         {
-            bool outside=eye.x>1.56f;
             bool toBar=Expected is Place.Cabinet or Place.Cold or Place.Sticks or Place.Spoons;
-            text=toBar?"绕过柜台去前厅":"绕过柜台进后厨";
-            via=new Vector3(outside?2.04f:.36f,.22f,-1.39f);
-            if (outside==toBar) return false;
-            if (eye.z> -1.79f) via.x=toBar?2.04f:.36f;
-            return true;
+            return StaffCurtain.Waypoint(eye,toBar,goal.z < -2f,out via,out text);
         }
 
         IEnumerator Tween(float duration,Action<float> update)
@@ -512,7 +507,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     carrying=Carry.None;
                     for (int i=batch.Count-1;i>=0;i--)
                     {
-                        yield return Move(batch[i].bowl,fx.StackBase+Vector3.up*(.126f+.042f*stacked),.4f,.11f);
+                        yield return Move(batch[i].bowl,fx.StackBase+Vector3.up*(.042f*(fx.InitialBowls+stacked)),.4f,.11f);
                         stacked++;
                     }
                     break;

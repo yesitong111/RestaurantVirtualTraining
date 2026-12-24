@@ -200,11 +200,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     return;
                 }
             }
-            else if (desk && !desk.InDining && eye.x>.04f && col.bounds.center.x<1 && (eye.x>1.46f || eye.z> -1.83f))
+            else if (desk && (desk.State==TicketDesk.Phase.Wipe || (!desk.InDining && col.bounds.center.x<1)) &&
+                StaffCurtain.Waypoint(eye,desk.State==TicketDesk.Phase.Wipe,col.bounds.center.z < -2f,
+                    out var waypoint,out var label))
             {
-                bool nearCorner=eye.z < -1.83f;
-                var waypoint=new Vector3(nearCorner?2.08f:-.55f,.16f,-1.38f);
-                marker.Show(view,new Bounds(waypoint,Vector3.one*.24f),"绕过柜台进后厨",false);
+                marker.Show(view,new Bounds(waypoint,Vector3.one*.24f),label,false);
                 return;
             }
             if (aim && aim.CurrentTarget is { } other && other!=action) ShowHover(other);

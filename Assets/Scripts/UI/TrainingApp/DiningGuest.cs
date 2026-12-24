@@ -82,8 +82,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
             else
             {
-                path.Add(new Vector3(2.14f,0,-7.63f));
-                path.Add(new Vector3(2.14f,0,seat.z+(number == 7 || number == 8 ? -.4f : .4f)));
+                path.Add(new Vector3(2.24f,0,-7.63f));
+                path.Add(new Vector3(2.24f,0,seat.z+(number == 7 || number == 8 ? -.4f : .4f)));
             }
             path.Add(seat + (number == 7 || number == 8 ? Vector3.back : Vector3.forward)*.4f);
             actor.position = path[0];

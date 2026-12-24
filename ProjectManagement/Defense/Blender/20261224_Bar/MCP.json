@@ -1,0 +1,29 @@
+{
+  "tool": "mcp__blender__execute_blender_code",
+  "wrapper": "subprocess.run([bpy.app.binary_path]+args, cwd=folder, capture_output=True, timeout=70)",
+  "events": [
+    {
+      "time": "2026-12-24T17:11:20.266756+08:00",
+      "version": "5.2.5 LTS",
+      "dirty": true,
+      "objects": 2,
+      "mode": "OBJECT"
+    },
+    {
+      "time": "2026-12-24T17:12:00.406142+08:00",
+      "args": [
+        "-b",
+        "--factory-startup",
+        "../20261224_Wash/00_Empty.blend",
+        "--python-exit-code",
+        "1",
+        "-P",
+        "curtain.py"
+      ],
+      "exitCode": 0,
+      "lines": [
+        "StaffCurtain.wash 220994 ['Left', 'Right']"
+      ]
+    }
+  ]
+}

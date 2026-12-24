@@ -23,7 +23,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         readonly Color steel = new(.78f,.8f,.82f);
         readonly Color wood = new(.32f,.14f,.045f);
         readonly Color china = new(.98f,.95f,.87f);
-        readonly Vector3 counter = new(1.43f,.9665f,-3.05f);
+        readonly Vector3 counter = new(1.51f,.9665f,-3.05f);
         internal int Slot { get; private set; }
         internal int Seat;
         internal Phase Stage;
