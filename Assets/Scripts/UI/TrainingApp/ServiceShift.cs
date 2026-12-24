@@ -233,7 +233,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             else
             {
                 desk.Focus(Current);
-                desk.flow.RequestFinishFromHud();
+                desk.BeginWash();
             }
         }
     }

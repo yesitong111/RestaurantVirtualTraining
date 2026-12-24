@@ -10,7 +10,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
     public sealed class DiningService : MonoBehaviour
     {
         TicketDesk desk;
-        Transform meal, rack, sink, stains, cloth, utensils;
+        Transform meal, rack, stains, cloth, utensils;
         Transform cameraView, sticks;
         public DiningGuest Guest { get; private set; }
         public Vector3 TablePosition => tables[Table].position;
@@ -44,8 +44,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             Phase.Pickup => (meal.name,$"出餐口取餐 · {Table:00} 桌",false),
             Phase.Deliver => (tables[Table].name,$"送餐至 {Table:00} 桌",false),
             Phase.Eating => (meal.name,leaving ? Guest.Message : $"{Table:00} 桌用餐中",true),
-            Phase.Clear => (meal.name,$"收拾 {Table:00} 桌餐具",false),
-            Phase.Return => (sink.name,"送回后厨洗碗槽",false),
+            Phase.Clear => (desk.Wash.DirtyName(Slot),$"收拾 {Table:00} 桌餐具",false),
+            Phase.Return => desk.Wash.Guide,
             Phase.Wipe => (stains.name,$"擦净 {Table:00} 桌",false),
             Phase.Cleaning => (stains.name,"正在擦桌",true),
             _ => default
@@ -59,7 +59,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             Phase.Cutlery => kind == Kind.Rack,
             Phase.SetSpoon or Phase.Pickup or Phase.Clear => kind == Kind.Meal,
             Phase.Deliver => kind == Kind.Customer && number > 0,
-            Phase.Return => kind == Kind.Sink,
+
             Phase.Wipe => kind == Kind.Stains,
             _ => false
         };
@@ -68,50 +68,15 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             Slot = index;
             desk = owner;
-            cameraView = Camera.main.transform;
+            cameraView = GameObject.FindWithTag("MainCamera").transform;
             foreach (var point in FindObjectsByType<TicketPoint>(FindObjectsInactive.Include))
                 if (point.desk == owner && point.kind == Kind.Customer && point.table > 0)
                     tables[point.table] = point.transform;
 
             meal = Station("Dining bowl",Kind.Meal,new Vector3(.22f,.14f,.22f));
             stains = Station("Table cleanup",Kind.Stains,new Vector3(.32f,.06f,.30f));
-            if (shared)
-            {
-                rack = shared.rack;
-                sink = shared.sink;
-            }
-            else BuildStations();
+            rack = desk.Wash.Rack;
             BuildSetting(owner);
-        }
-
-        void BuildStations()
-        {
-            rack = Station("Utensil rack",Kind.Rack,new Vector3(.24f,.27f,.14f));
-            rack.position = counter + new Vector3(-.03f,0,.235f);
-            sink = Station("Dish return",Kind.Sink,new Vector3(.62f,.22f,1.14f));
-            sink.position = new Vector3(-1.92f,.71f,1.36f);
-            var body = new GameObject("Sink cabinet").AddComponent<BoxCollider>();
-            body.transform.SetParent(sink,false);
-            body.size = new Vector3(.59f,.87f,1.12f);
-            body.center = Vector3.down*.27f;
-            BuildSink();
-            for (int i=0;i<2;i++)
-            {
-                float x = i*.119f-.06f;
-                Shape(rack,"Base",new Vector3(x,.006f,0),new Vector3(.115f,.012f,.116f),wood);
-                for (int side=-1;side<=1;side+=2)
-                {
-                    Shape(rack,"Fold",new Vector3(x,.066f,.054f*side),new Vector3(.11f,.117f,.004f),steel);
-                    for (int rib=-4;rib<=4;rib++)
-                        Shape(rack,"Slat",new Vector3(x+.053f*side,.067f,rib*.012f),new Vector3(.004f,.114f,.008f),steel);
-                    Shape(rack,"Rim",new Vector3(x+.053f*side,.123f,0),new Vector3(.007f,.009f,.114f),steel);
-                }
-            }
-            for (int i=0;i<5;i++)
-            {
-                Chopsticks(rack,new Vector3(-.086f+i*.014f,.124f,.012f*(i%2)));
-                Spoon(rack,new Vector3(.064f,.126f,i*.016f-.032f));
-            }
         }
 
         void BuildSetting(TicketDesk owner)
@@ -185,34 +150,6 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             Shape(parent,"Spoon",p+Vector3.down*.059f,new Vector3(.04f,.063f,.013f),china,PrimitiveType.Sphere);
             Shape(parent,"Handle",p+Vector3.up*.033f,new Vector3(.014f,.128f,.008f),china);
-        }
-
-        void BuildSink()
-        {
-            Shape(sink,"Basin",Vector3.zero,new Vector3(.6f,.03f,1.14f),steel);
-            for (int side=-1;side<=1;side+=2)
-            {
-                Shape(sink,"Side",new Vector3(.29f*side,.09f,0),new Vector3(.02f,.18f,1.14f),steel);
-                for (int end=-1;end<=1;end+=2)
-                    Shape(sink,"Leg",new Vector3(.26f*side,-.35f,.52f*end),new Vector3(.038f,.7f,.038f),steel);
-            }
-            for (int i=-1;i<=1;i++)
-                Shape(sink,"Divider",new Vector3(0,.09f,.56f*i),new Vector3(.58f,.18f,.02f),steel);
-            for (int side=-1;side<=1;side+=2)
-            {
-                Shape(sink,"Rolled rim",new Vector3(side*.286f,.182f,0),new Vector3(.047f,.018f,1.16f),steel);
-                Shape(sink,"End cap",new Vector3(0,.182f,side*.55f),new Vector3(.57f,.018f,.06f),steel);
-                Shape(sink,"Strainer",new Vector3(-.10f,.016f,side*.27f),new Vector3(.092f,.004f,.092f),new Color(.13f,.16f,.18f),PrimitiveType.Cylinder);
-                for (int slot=-2;slot<=2;slot++)
-                    Shape(sink,"Grille",new Vector3(-.10f+slot*.013f,.021f,side*.27f),new Vector3(.006f,.003f,.064f),steel);
-                Shape(sink,"Brace",new Vector3(side*.26f,-.49f,0),new Vector3(.028f,.028f,1.05f),steel);
-            }
-            Shape(sink,"Splashback",new Vector3(-.297f,.25f,0),new Vector3(.014f,.18f,1.16f),steel);
-            Shape(sink,"Aerator",new Vector3(-.04f,.399f,0),new Vector3(.036f,.032f,.036f),steel,PrimitiveType.Cylinder);
-            Shape(sink,"Mixer",new Vector3(-.24f,.23f,0),new Vector3(.056f,.07f,.056f),steel,PrimitiveType.Cylinder);
-            Shape(sink,"Lever",new Vector3(-.24f,.273f,.055f),new Vector3(.024f,.018f,.115f),steel);
-            Shape(sink,"Tap",new Vector3(-.24f,.27f,0),new Vector3(.033f,.35f,.033f),steel);
-            Shape(sink,"Spout",new Vector3(-.14f,.43f,0),new Vector3(.22f,.032f,.032f),steel);
         }
 
         public void Plate()
@@ -374,12 +311,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     break;
                 case Phase.Clear:
                     meal.GetComponent<Collider>().enabled = false;
+                    desk.Wash.TakeReturn(Slot, () => Advance(Phase.Wipe));
                     Advance(Phase.Return);
                     Carry();
-                    break;
-                case Phase.Return:
-                    meal.SetPositionAndRotation(sink.position + new Vector3(.18f*(Slot-1),.016f,Slot==1 ? .26f : -.26f),Quaternion.identity);
-                    Advance(Phase.Wipe);
                     break;
                 case Phase.Wipe:
                     Advance(Phase.Cleaning);
@@ -402,7 +336,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         void Carry()
         {
             bool cutlery = State == Phase.SetSpoon;
-            if (!cutlery && State != Phase.Deliver && State != Phase.Return) return;
+            if (!cutlery && State != Phase.Deliver) return;
             var item = cutlery ? utensils : meal;
             var position = cameraView.TransformPoint(new Vector3(.125f,-.178f,.425f));
             var facing = Quaternion.Euler(0,cameraView.eulerAngles.y,0);
@@ -426,6 +360,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             foreach (var item in food) item.gameObject.SetActive(false);
             sticks.GetChild(1).localRotation = Quaternion.identity;
             sticks.SetLocalPositionAndRotation(restPosition,restRotation);
+            // Keep each table’s returned dishes alive independently of receipt cleanup.
+            var served = desk.Shift.Orders[Slot].Item;
+            desk.Wash.SetDirty(Slot, meal.position, served.RequiredFlavor);
+            meal.gameObject.SetActive(false);
             leaving = true;
             yield return desk.Shift.Exit(Guest);
             stains.gameObject.SetActive(true);

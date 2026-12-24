@@ -10,7 +10,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
     public class TicketDesk : MonoBehaviour
     {
-        public enum Phase { Off, Waiting, Selecting, Arriving, Printing, Printed, InHand, Hung, Preparing, Ready, Match, Cutlery, SetSpoon, Pickup, Deliver, Eating, Clear, Return, Wipe, Cleaning, Collected }
+        public enum Phase { Off, Waiting, Selecting, Arriving, Printing, Printed, InHand, Hung, Preparing, Ready, Match, Cutlery, SetSpoon, Pickup, Deliver, Eating, Clear, Return, Wipe, Cleaning, Washing, Collected }
         public TrainingAppFlowController flow;
         public BrothPreparationController broth;
         public ChickenStockPreparationControllerV2 stock;
@@ -23,6 +23,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public bool TakingOrder => State == Phase.Selecting;
         public string Next => State switch
         {
+            Phase.Washing => Wash.Hint,
             Phase.Waiting => stock.IsStockReady ? "对准桌码或顾客收银屏按 E 下单" : stock.GetStepHintText(),
             Phase.Arriving => string.IsNullOrEmpty(Dining.Guest.Message) ? "等候顾客进店" : Dining.Guest.Message,
             Phase.Preparing => "后厨正在备餐，请在出餐口等候",
@@ -35,8 +36,21 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         };
         public int Table => table;
         public DiningService Dining { get; private set; }
-        public bool InDining => State >= Phase.Cutlery && State < Phase.Collected;
+        public bool InDining => State >= Phase.Cutlery && State < Phase.Washing;
         public ServiceShift Shift { get; private set; }
+        public Dishwashing Wash { get; private set; }
+        public void BeginWash(bool practice = false)
+        {
+            State = Phase.Washing;
+            Wash.Begin(practice);
+        }
+
+        internal void FinishWash()
+        {
+            Summary = Wash.Report;
+            Advance(Phase.Collected);
+        }
+
         DiningService primary;
         BrothOrderDefinition selected;
         string ticketId;
@@ -47,6 +61,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void Awake()
         {
+            Wash = gameObject.AddComponent<Dishwashing>();
+            Wash.Setup(this);
             Dining = gameObject.AddComponent<DiningService>();
             primary = Dining;
             Dining.Setup(this);
@@ -75,6 +91,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             StopAllCoroutines();
             Shift.Reset();
+            Wash.ResetBatch();
             Dining = primary;
             table = 0;
             State = enable ? Phase.Waiting : Phase.Off;

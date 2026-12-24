@@ -142,7 +142,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 case "Kitchen ticket": AddGroup(desk.kitchen); break;
                 case "Ticket rail": AddNamed("Order rail"); AddNamed("Ticket clamp"); break;
                 case "VineTomato": AddNamed(key); break;
-                default: AddGroup(col.transform); break;
+                default:
+                    AddGroup(col.TryGetComponent<WashTarget>(out var target) ? target.Visual : col.transform);
+                    break;
             }
             effect.Select(parts);
         }
@@ -190,7 +192,15 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 ticket != desk.Shift.Current.Front) focused=false;
             var eye=view.transform.position;
             // 前厅与厨房由长柜台隔开，引导先从柜台北端绕行。
-            if (desk && !desk.InDining && eye.x>.04f && col.bounds.center.x<1 && (eye.x>1.46f || eye.z> -1.83f))
+            if (desk && (desk.State==TicketDesk.Phase.Washing || desk.State==TicketDesk.Phase.Return))
+            {
+                if (desk.Wash.Route(eye,col.bounds.center,out var via,out var direction))
+                {
+                    marker.Show(view,new Bounds(via,Vector3.one*.24f),direction,false);
+                    return;
+                }
+            }
+            else if (desk && !desk.InDining && eye.x>.04f && col.bounds.center.x<1 && (eye.x>1.46f || eye.z> -1.83f))
             {
                 bool nearCorner=eye.z < -1.83f;
                 var waypoint=new Vector3(nearCorner?2.08f:-.55f,.16f,-1.38f);
@@ -206,6 +216,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             var module=flow.CurrentModule;
             bool full=module==TrainingModuleId.FullWorkflow;
+            if (desk && desk.State==TicketDesk.Phase.Washing) return desk.Wash.Guide;
             if (serving && serving.IsServing) return default;
             if (serving && serving.CanPourSoup) return ("ServingInteractZone","浇汤和配菜",false);
             if (module==TrainingModuleId.ChickenStock || (full && stock && !stock.IsStockReady))

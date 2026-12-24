@@ -1,0 +1,27 @@
+Washing Wash Pick 从回收台拿起第 1 套餐具
+Wrong position: 1 先将剩汤和残渣倒入滤篮
+Washing Wash Basket 先将剩汤和残渣倒入滤篮
+Washing Wash Pick 从回收台拿起第 2 套餐具
+Washing Wash Basket 取出筷勺，将剩汤和米线倒入滤篮
+Washing Wash Pick 从回收台拿起第 3 套餐具
+Washing Wash Basket 取出筷勺，将剩汤和米线倒入滤篮
+Washing Wash Basket 提起前沿，向墙翻转滤篮倒渣
+Washing Wash Soap 给右槽添加洗洁精
+Washing Wash RightTap 打开右槽水龙头
+Washing Wash Right 刷洗右槽内的碗、筷和汤勺
+Pause stable: True
+Washing Wash RightTap 关闭右槽水龙头
+Washing Wash LeftTap 打开左槽水龙头
+Washing Wash Left 移到左槽，用清水漂洗
+Washing Wash LeftTap 关闭左槽水龙头
+Washing Wash Box 将洗净的筷勺放入架上白盒
+Washing Wash Left 倾斜碗口沥水，端起碗摞
+Washing Wash Stack 送到煮米线机旁叠放
+Washing Wash Box 从白盒取出整批筷勺
+Wrong appliance: 2 右侧是饮料冰柜，请用左侧消毒柜
+Washing Wash Cabinet 右侧是饮料冰柜，请用左侧消毒柜
+Washing Wash Cabinet 消毒完成，取出筷勺
+Washing Wash Sticks 将筷子放入吧台下层左格
+Washing Wash Spoons 将汤勺放入下层右格
+Result Result Collected True 2 已回收 3 套 · 碗归位 3 · 筷勺已归位 1
+PASS

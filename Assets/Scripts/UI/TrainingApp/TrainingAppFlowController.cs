@@ -63,7 +63,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private bool _sessionActive;
         private TicketDesk desk;
         public bool FrontOnly => _module == TrainingModuleId.FrontService;
-        private bool WithTickets => desk && (FrontOnly || _module == TrainingModuleId.FullWorkflow || _module == TrainingModuleId.StationAssessment);
+        public bool WashOnly => _module == TrainingModuleId.Dishwashing;
+        private bool WithTickets => desk && (WashOnly || FrontOnly || _module == TrainingModuleId.FullWorkflow || _module == TrainingModuleId.StationAssessment);
         public string Receipt => desk && desk.Active ? desk.Summary : null;
         public void ShowTicket(string text) => hud?.FlashError(text);
         private bool _paused;
@@ -347,7 +348,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             ShowScreen(TrainingUiScreen.TrainingHud);
             SetGameplayForMenu(false);
             if (player != null) player.SetCursorLock(true);
-            if (FrontOnly)
+            if (WashOnly) desk.BeginWash(true);
+            else if (FrontOnly)
             {
                 desk.Shift.Begin(availableOrders);
             }
@@ -487,6 +489,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 TrainingModuleId.BrothPrep => "汤底调制",
                 TrainingModuleId.NoodleServing => "米线煮制与装碗",
                 TrainingModuleId.FrontService => "前厅服务",
+                TrainingModuleId.Dishwashing => "餐具清洗",
                 TrainingModuleId.FullWorkflow => "全流程联训",
                 TrainingModuleId.StationAssessment => "岗位考核",
                 _ => "未选择"
@@ -526,7 +529,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             if (servingController && servingController.CanPourSoup) return "对准出餐碗按 [E] 浇汤";
             if (servingController && servingController.PouringSoup) return "等待汤锅复位";
-            if (desk && desk.Active && (FrontOnly || stockController.IsStockReady) && desk.Next != null) return desk.Next;
+            if (desk && desk.Active && (WashOnly || FrontOnly || stockController.IsStockReady) && desk.Next != null) return desk.Next;
             if (stockController != null &&
                 (_module == TrainingModuleId.ChickenStock || _module == TrainingModuleId.FullWorkflow ||
                  _module == TrainingModuleId.StationAssessment) &&
@@ -570,7 +573,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 case TrainingModuleId.NoodleServing:
                     return NoodleProgress01();
                 case TrainingModuleId.FrontService:
-                    return desk.Shift.Progress;
+                    return .64f * desk.Shift.Progress + .36f * desk.Wash.Progress;
+                case TrainingModuleId.Dishwashing:
+                    return desk.Wash.Progress;
                 case TrainingModuleId.FullWorkflow:
                 case TrainingModuleId.StationAssessment:
                     return (StockProgress01() + BrothProgress01() + NoodleProgress01()) / 3f;
@@ -724,7 +729,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
 
             if (brothController != null &&
-                (FrontOnly || _module == TrainingModuleId.BrothPrep || _module == TrainingModuleId.FullWorkflow ||
+                (WashOnly || FrontOnly || _module == TrainingModuleId.BrothPrep || _module == TrainingModuleId.FullWorkflow ||
                  _module == TrainingModuleId.StationAssessment || _module == TrainingModuleId.NoodleServing))
             {
                 if (_order != null && availableOrders != null)
@@ -785,7 +790,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private string BuildResultSummary(bool passed)
         {
-            string orderName = FrontOnly ? desk.Shift.Report : _order != null ? _order.DisplayName : "（无订单）";
+            string orderName = WashOnly ? desk.Wash.Report : FrontOnly ? desk.Shift.Report + "\n" + desk.Wash.Report : _order != null ? _order.DisplayName : "（无订单）";
             return
                 $"{GetModeDisplayName()} · {GetModuleDisplayName(_module)}\n" +
                 $"订单：{orderName}\n" +

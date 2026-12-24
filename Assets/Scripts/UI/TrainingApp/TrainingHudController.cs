@@ -185,7 +185,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 if (desk && desk.Active && desk.Table > 0)
                 {
                     float service = Mathf.InverseLerp((int)TicketDesk.Phase.Ready,
-                        (int)TicketDesk.Phase.Collected,(int)desk.State);
+                        (int)TicketDesk.Phase.Washing,(int)desk.State);
+                    service = .6f * service + .4f * desk.Wash.Progress;
                     p = .7f*p + .3f*service;
                 }
                 if (promptText != null)

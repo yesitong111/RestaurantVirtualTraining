@@ -1,0 +1,122 @@
+{
+  "tool": "mcp__blender__execute_blender_code",
+  "interactiveCheck": {
+    "time": "2026-12-24T10:55:35.145425+08:00",
+    "version": "5.2.5 LTS",
+    "objects": 2,
+    "is_dirty": true,
+    "mode": "OBJECT"
+  },
+  "backgroundToolAttempt": "execute_blender_code_for_cli could not locate blender. Used connected bpy.app.binary_path in isolated background processes instead.",
+  "wrapperExcerpt": "subprocess.run([bpy.app.binary_path,'-b','--factory-startup',str(folder / filename),'--python-exit-code','1','--python-expr',code],cwd=str(folder),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=45)",
+  "entries": [
+    {
+      "time": "2026-12-24T10:56:07.062948+08:00",
+      "input": "00_Empty.blend",
+      "operation": "检查空场景、比例及设备",
+      "commandExcerpt": "import bpy",
+      "exit": 0,
+      "outputExcerpt": [
+        "0 1.0 OBJECT True"
+      ]
+    },
+    {
+      "time": "2026-12-24T10:57:27.891111+08:00",
+      "input": "00_Empty.blend",
+      "operation": "完成双槽、支架和置物架初版",
+      "commandExcerpt": "exec(compile(open('build.py',encoding='utf-8-sig').read(),'build.py','exec'))",
+      "exit": 0,
+      "outputExcerpt": [
+        "objects 175",
+        "Info: Saved as \"01_Basins.blend\""
+      ]
+    },
+    {
+      "time": "2026-12-24T10:58:17.601648+08:00",
+      "input": "00_Empty.blend",
+      "operation": "完成分离台与滤篮",
+      "commandExcerpt": "exec(compile(open('build.py',encoding='utf-8-sig').read(),'build.py','exec'))",
+      "exit": 0,
+      "outputExcerpt": [
+        "Wash assembly 217 objects 14800 base faces",
+        "Info: Saved as \"02_Wash.blend\""
+      ]
+    },
+    {
+      "time": "2026-12-24T10:59:33.446793+08:00",
+      "input": "00_Empty.blend",
+      "operation": "增加翻篮止挡，修订台下横管、龙头位置与打光",
+      "commandExcerpt": "exec(compile(open('build.py',encoding='utf-8-sig').read(),'build.py','exec'))",
+      "exit": 0,
+      "outputExcerpt": [
+        "Wash assembly 222 objects 14830 base faces",
+        "Info: Saved as \"02_Wash.blend\""
+      ]
+    },
+    {
+      "time": "2026-12-24T10:59:52.523904+08:00",
+      "input": "02_Wash.blend",
+      "operation": "检查翻转与落点",
+      "commandExcerpt": "exec(compile(open('check.py',encoding='utf-8-sig').read(),'check.py','exec'))",
+      "exit": 0,
+      "outputExcerpt": [
+        "clearance 0 [] handle at frame 40 [0.601, 0.1294, 0.9967]",
+        "Outlet and rest checks OK 2026-12-24T10:59:52.287958+08:00"
+      ]
+    },
+    {
+      "time": "2026-12-24T11:00:31.801007+08:00",
+      "input": "00_Empty.blend",
+      "operation": "降低排水接头，露出滤网，拆分共用脚本",
+      "commandExcerpt": "exec(compile(open('build.py',encoding='utf-8-sig').read(),'build.py','exec'))",
+      "exit": 0,
+      "outputExcerpt": [
+        "Wash assembly 222 objects 14830 base faces",
+        "Info: Saved as \"02_Wash.blend\""
+      ]
+    },
+    {
+      "time": "2026-12-24T11:00:34.153845+08:00",
+      "input": "02_Wash.blend",
+      "operation": "复查最终水槽",
+      "commandExcerpt": "exec(compile(open('check.py',encoding='utf-8-sig').read(),'check.py','exec'))",
+      "exit": 0,
+      "outputExcerpt": [
+        "clearance 0 [] handle at frame 40 [0.601, 0.1294, 0.9967]",
+        "Outlet and rest checks OK 2026-12-24T11:00:33.908853+08:00"
+      ]
+    },
+    {
+      "time": "2026-12-24T11:01:22.390599+08:00",
+      "input": "00_Empty.blend",
+      "operation": "制作柜体、收纳格和碗摞",
+      "commandExcerpt": "exec(compile(open('front.py',encoding='utf-8-sig').read(),'front.py','exec'))",
+      "exit": 0,
+      "outputExcerpt": [
+        "Counter equipment 315",
+        "Info: Saved as \"03_Counter.blend\""
+      ]
+    },
+    {
+      "time": "2026-12-24T11:02:07.120714+08:00",
+      "input": "00_Empty.blend",
+      "operation": "移动柜门转轴，分开前后台面",
+      "commandExcerpt": "exec(compile(open('front.py',encoding='utf-8-sig').read(),'front.py','exec'))",
+      "exit": 0,
+      "outputExcerpt": [
+        "Counter equipment 315",
+        "Info: Saved as \"03_Counter.blend\""
+      ]
+    },
+    {
+      "time": "2026-12-24T11:02:44.960210+08:00",
+      "input": "03_Counter.blend",
+      "operation": "验证柜门与叠碗",
+      "commandExcerpt": "exec(compile(open('counter_check.py',encoding='utf-8-sig').read(),'counter_check.py','exec'))",
+      "exit": 0,
+      "outputExcerpt": [
+        "35 opening frames clear of cabinet sides, 6 stacked bowls clear, doors reset 2026-12-24T11:02:44.837924+08:00"
+      ]
+    }
+  ]
+}
