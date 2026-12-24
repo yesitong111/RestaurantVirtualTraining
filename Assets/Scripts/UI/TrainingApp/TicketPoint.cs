@@ -18,7 +18,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             Kind.BowlCopy => "碗下后厨联",
             Kind.CounterCopy => "吧台前台联",
-            Kind.Customer => table == 0 ? "顾客点单屏" : $"{table:00} 桌",
+            Kind.Customer => table == 0 ? "吧台点餐电脑" : $"{table:00} 桌",
             Kind.Kitchen => "后厨打印机",
             Kind.Front => "前台打印机",
             Kind.Rack => "筷勺架",
@@ -31,7 +31,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             Kind.BowlCopy => "读后厨联 " + desk.Shift.Read(table),
             Kind.CounterCopy => "核对前台联 " + desk.Shift.Read(table),
-            Kind.Customer => table == 0 ? "收银台点单" : $"扫码点单 · {table:00} 桌",
+            Kind.Customer => table == 0 ? (desk.AtCounter ? "吧台代点" : "接待堂食顾客    [Shift+E] 打包") : $"扫码点单 · {table:00} 桌",
             Kind.Kitchen => "取后厨联 " + desk.Summary,
             Kind.Rail => "挂单 " + desk.Summary,
             _ => (desk.State == TicketDesk.Phase.Ready ? "确认出餐 " : "核对前台联 ") + desk.Summary

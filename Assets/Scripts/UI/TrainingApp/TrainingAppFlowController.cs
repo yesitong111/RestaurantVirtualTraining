@@ -62,7 +62,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private float _sessionStartTime;
         private bool _sessionActive;
         private TicketDesk desk;
-        public bool FrontOnly => _module == TrainingModuleId.FrontService;
+        public bool FrontOnly => _module is TrainingModuleId.FrontService or TrainingModuleId.CounterOrder;
         public bool WashOnly => _module == TrainingModuleId.Dishwashing;
         private bool WithTickets => desk && (WashOnly || FrontOnly || _module == TrainingModuleId.FullWorkflow || _module == TrainingModuleId.StationAssessment);
         public string Receipt => desk && desk.Active ? desk.Summary : null;
@@ -278,7 +278,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
             if (_sessionActive)
             {
-                if (!WithTickets || !desk.TakingOrder || !availableOrders[index] ||
+                if (!WithTickets || desk.State != TicketDesk.Phase.Selecting || !availableOrders[index] ||
                     !brothController.TrySelectOrderIndex(index)) return;
                 _order = availableOrders[index];
                 orderTracker.BeginTracking(_order);
@@ -299,7 +299,14 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             ShowMainMenu();
         }
 
-        private void ResumeFromCounter()
+        internal void OpenTerminal()
+        {
+            ShowOrderSelect();
+            SetActive(orderSelectPanel,false);
+            if (player) player.SetCursorLock(false);
+        }
+
+        internal void ResumeFromCounter()
         {
             ShowScreen(TrainingUiScreen.TrainingHud);
             SetGameplayForMenu(false);
@@ -488,6 +495,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 TrainingModuleId.ChickenStock => "鸡汤熬制",
                 TrainingModuleId.BrothPrep => "汤底调制",
                 TrainingModuleId.NoodleServing => "米线煮制与装碗",
+                TrainingModuleId.CounterOrder => "吧台点餐",
                 TrainingModuleId.FrontService => "前厅服务",
                 TrainingModuleId.Dishwashing => "餐具清洗",
                 TrainingModuleId.FullWorkflow => "全流程联训",
@@ -572,6 +580,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     return BrothProgress01();
                 case TrainingModuleId.NoodleServing:
                     return NoodleProgress01();
+                case TrainingModuleId.CounterOrder:
                 case TrainingModuleId.FrontService:
                     return .64f * desk.Shift.Progress + .36f * desk.Wash.Progress;
                 case TrainingModuleId.Dishwashing:

@@ -109,6 +109,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             clip=new Bounds(Vector3.zero,Vector3.one*10000);
             switch(key)
             {
+                case "TouchDisplay": AddGroup(GameObject.Find("Checkout")?.transform); break;
                 case "Bin Original": case "Bin Tomato": case "Bin Spicy":
                     AddGroup(col.GetComponent<SachetMotion>()?.packet); break;
                 case "InteractionTrigger": case "Basket01":
@@ -226,6 +227,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 if (desk.InDining) return desk.Dining.Guide;
                 switch (desk.State)
                 {
+                    case TicketDesk.Phase.Counter: return ("TouchDisplay","为顾客代点",false);
+                    case TicketDesk.Phase.Arriving when desk.Table == 0 || desk.Dining.Guest.HeadingToCounter: return ("TouchDisplay",desk.Next,true);
                     case TicketDesk.Phase.Arriving: return ($"Table code {desk.Table}",desk.Next,true);
                     case TicketDesk.Phase.Preparing: return (desk.Shift.Current.Front.name,desk.Next,true);
                     case TicketDesk.Phase.Waiting:

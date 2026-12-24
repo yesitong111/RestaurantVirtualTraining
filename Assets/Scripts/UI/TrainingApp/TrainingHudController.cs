@@ -81,7 +81,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         InteractionController aim;
         TextMeshProUGUI receipt;
 
-        void ShowPaper(string body)
+        void ShowPaper(string body,bool kitchen = false)
         {
             if (!receipt && body == null) return;
             if (!receipt)
@@ -103,14 +103,21 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 receipt.rectTransform.offsetMax = new Vector2(-14,-10);
                 receipt.font = orderText.font;
                 receipt.color = new Color(.15f,.13f,.11f);
-                receipt.alignment = TextAlignmentOptions.Center;
+                receipt.alignment = TextAlignmentOptions.MidlineLeft;
+                receipt.textWrappingMode = TextWrappingModes.NoWrap;
                 receipt.enableAutoSizing = true;
                 receipt.fontSizeMin = 11;
                 receipt.fontSizeMax = 25;
                 receipt.raycastTarget = false;
             }
             receipt.transform.parent.gameObject.SetActive(body!=null);
-            if (body!=null) receipt.text = body;
+            if (body!=null)
+            {
+                var sheet = (RectTransform)receipt.transform.parent;
+                sheet.anchorMin = new Vector2(.025f,kitchen ? .25f : .13f);
+                sheet.anchorMax = new Vector2(.315f,kitchen ? .72f : .87f);
+                receipt.text = body;
+            }
         }
 
         void PreviewReceipt()
@@ -124,13 +131,12 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             var shift = p.desk.Shift;
             ShowPaper(p.kind switch
             {
-                TicketPoint.Kind.CounterCopy => "<color=#9B401D><b>碗下后厨联</b></color>\n" +
-                    shift.Current.Body+"\n<color=#9B401D><b>吧台前台联</b></color>\n"+shift.Orders[p.table].Body,
-                TicketPoint.Kind.BowlCopy => "<b>碗下后厨联</b>\n"+shift.Orders[p.table].Body,
+                TicketPoint.Kind.CounterCopy => shift.Orders[p.table].Receipt.Front,
+                TicketPoint.Kind.BowlCopy => shift.Orders[p.table].Receipt.Kitchen,
                 TicketPoint.Kind.Kitchen => p.desk.kitchenText.text,
                 TicketPoint.Kind.Front => p.desk.frontText.text,
                 _ => null
-            });
+            },p.kind is TicketPoint.Kind.Kitchen or TicketPoint.Kind.BowlCopy);
         }
 
         private void Update()

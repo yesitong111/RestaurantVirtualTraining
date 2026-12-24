@@ -1,0 +1,76 @@
+Waiting Table code 3 对准桌码或吧台电脑按 E 下单
+Printed Kitchen ticket 取下电磁炉旁的后厨小票
+InHand Ticket rail 把小票挂在电磁炉上方的票夹上
+Hung Ladle_InteractionTrigger
+Hung StockScoop_InteractionTrigger
+Hung StockScoop_InteractionTrigger
+Hung StockScoop_InteractionTrigger
+Hung StockScoop_InteractionTrigger
+Hung StockScoop_InteractionTrigger
+Hung StockScoop_InteractionTrigger
+Hung BrothPot_PourTrigger
+Hung BrothPot_PourTrigger
+Hung BrothPot_PourTrigger
+Hung BrothPot_PourTrigger
+Hung BrothPot_PourTrigger
+Hung BrothPot_PourTrigger
+Hung BrothPot_PourTrigger
+Hung BrothPot_PourTrigger
+Hung Bin Original
+Hung VineTomato
+Hung Tomato_WorkbenchBoard
+Hung Tomato_WorkbenchBoard
+Hung Tomato_GarnishContainer
+Hung SharedToppings_Trigger
+Hung ChickenPieces
+Hung Induction_InteractTrigger
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung Basket01
+Hung ServingInteractZone
+Hung ServingInteractZone
+Ready BowlCopy 0 查看碗下后厨联，记住票号、桌号和餐品
+OK pair A005 土鸡汤米线 3
+Match CounterCopy 0 核对吧台前台联 · A005 · 03 桌 · 土鸡汤米线 ×1
+Cutlery Utensil rack 取一双筷子和汤勺
+SetSpoon Dining bowl 放入汤勺，配好筷子
+Pickup Dining bowl 出餐口取餐 · 03 桌
+Deliver Table code 3 送餐至 03 桌
+Clear Used bowl 0 收拾 03 桌餐具
+Return Wash Basket 取出筷勺，将剩汤和米线倒入滤篮
+Wipe Table cleanup 擦净 03 桌
+Washing Wash Basket 提起前沿，向墙翻转滤篮倒渣
+Washing Wash Soap 给右槽添加洗洁精
+Washing Wash RightTap 打开右槽水龙头
+Washing Wash Right 刷洗右槽内的碗、筷和汤勺
+Washing Wash RightTap 关闭右槽水龙头
+Washing Wash LeftTap 打开左槽水龙头
+Washing Wash Left 移到左槽，用清水漂洗
+Washing Wash LeftTap 关闭左槽水龙头
+Washing Wash Box 将洗净的筷勺放入架上白盒
+Washing Wash Left 倾斜碗口沥水，端起碗摞
+Washing Wash Stack 送到出餐口内沿叠放
+Washing Wash Box 从白盒取出整批筷勺
+Washing Wash Cabinet 放入吧台下左侧单门消毒柜，启动消毒
+Washing Wash Cabinet 消毒完成，取出筷勺
+Washing Wash Sticks 将筷子放入吧台下层左格
+Washing Wash Spoons 将汤勺放入下层右格
+Result Result Collected True 0 已回收 1 套 · 碗归位 1 · 筷勺已归位 1
+OK counts
+PASS

@@ -1,0 +1,31 @@
+{
+  "tool": "mcp__blender__execute_blender_code",
+  "wrapper": "subprocess.run([bpy.app.binary_path]+args, cwd=folder, capture_output=True, timeout=70)",
+  "events": [
+    {
+      "time": "2026-12-24T17:42:20.241442+08:00",
+      "version": "5.2.5 LTS",
+      "dirty": true,
+      "mode": "OBJECT",
+      "objects": 2
+    },
+    {
+      "time": "2026-12-24T17:42:52.375193+08:00",
+      "args": [
+        "-b",
+        "--factory-startup",
+        "../20261224_Wash/00_Empty.blend",
+        "--python-exit-code",
+        "1",
+        "-P",
+        "terminal.py"
+      ],
+      "exitCode": 0,
+      "lines": [
+        "Info: Saved as \"Terminal.blend\"",
+        "Terminal parts 52",
+        "Terminal.wash 200968 ['Terminal']"
+      ]
+    }
+  ]
+}

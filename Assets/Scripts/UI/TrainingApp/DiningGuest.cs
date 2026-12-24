@@ -17,6 +17,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         Vector3 seat, forward, code;
         float stride;
         public string Message { get; private set; }
+        public bool HeadingToCounter { get; private set; }
         float Delta => desk.flow.IsPaused ? 0 : Time.deltaTime;
 
         public DiningGuest(TicketDesk owner,Transform mobile,Transform strands)
@@ -51,6 +52,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             actor.gameObject.SetActive(false);
             phone.gameObject.SetActive(false);
             noodles.gameObject.SetActive(false);
+            HeadingToCounter = false;
             stride = 0;
             Message = "";
         }
@@ -64,9 +66,29 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
         }
 
-        public IEnumerator Enter(Vector3 table,int number,bool scan)
+        public IEnumerator ApproachCounter()
         {
-            Reset();
+            HeadingToCounter = true;
+            Message = "顾客起身前往吧台";
+            yield return Sit(true);
+            yield return WalkTo(path[path.Count-2]);
+            if (forward == Vector3.left)
+                yield return WalkTo(new Vector3(2.24f,0,-7.63f));
+            yield return WalkTo(new Vector3(2.22f,0,-2.97f));
+            var start = actor.rotation;
+            for (float t=0;t<1;t+=Delta*3)
+            {
+                actor.rotation = Quaternion.Slerp(start,Quaternion.LookRotation(new Vector3(-1,0,.65f)),t);
+                Pose(0,0,0);
+                yield return null;
+            }
+            Message = "顾客在吧台等候点单";
+        }
+
+        public IEnumerator Enter(Vector3 table,int number,bool scan,bool fromCounter=false)
+        {
+            HeadingToCounter = false;
+            if (!fromCounter) Reset();
             Restore();
             code = table;
             forward = number == 7 || number == 8 ? Vector3.forward : Vector3.right;
@@ -86,11 +108,14 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 path.Add(new Vector3(2.24f,0,seat.z+(number == 7 || number == 8 ? -.4f : .4f)));
             }
             path.Add(seat + (number == 7 || number == 8 ? Vector3.back : Vector3.forward)*.4f);
-            actor.position = path[0];
-            actor.rotation = Quaternion.identity;
+            if (!fromCounter)
+                actor.SetPositionAndRotation(path[0],Quaternion.identity);
+            else if (number == 9)
+                yield return WalkTo(new Vector3(2.24f,0,-7.63f));
             actor.gameObject.SetActive(true);
-            Message = $"顾客进店，寻找 {number:00} 桌";
-            for (int i=1;i<path.Count;i++) yield return WalkTo(path[i]);
+            Message = fromCounter ? $"顾客返回 {number:00} 桌" : $"顾客进店，寻找 {number:00} 桌";
+            int first = fromCounter ? (number == 9 ? 2 : 3) : 1;
+            for (int i=first;i<path.Count;i++) yield return WalkTo(path[i]);
             Message = $"顾客在 {number:00} 桌入座";
             yield return Sit(false);
             if (scan)

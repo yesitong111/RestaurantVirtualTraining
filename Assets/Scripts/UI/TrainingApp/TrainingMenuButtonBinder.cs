@@ -118,7 +118,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             RefreshOrderLabels();
         }
 
-        Button frontService, washing;
+        Button frontService, washing, counter;
 
         void BindFrontService()
         {
@@ -133,15 +133,19 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 washing.name = "Btn_Module_Dishwashing";
                 washing.GetComponentInChildren<TMP_Text>(true).text = "餐具清洗";
                 washing.transform.SetSiblingIndex(moduleFullWorkflowButton.transform.GetSiblingIndex());
-                var actions = new[] { frontService, washing, moduleFullWorkflowButton, moduleBackButton };
+                counter = Instantiate(frontService,frontService.transform.parent);
+                counter.name = "Btn_Module_CounterOrder";
+                counter.GetComponentInChildren<TMP_Text>(true).text = "吧台点餐";
+                var actions = new[] { counter, frontService, washing, moduleFullWorkflowButton, moduleBackButton };
                 for (int i = 0; i < actions.Length; i++)
                 {
                     var rect = (RectTransform)actions[i].transform;
-                    rect.anchorMin = new Vector2(.02f + .245f*i,.06f);
-                    rect.anchorMax = new Vector2(.245f + .245f*i,.06f);
+                    rect.anchorMin = new Vector2(.012f + .197f*i,.06f);
+                    rect.anchorMax = new Vector2(.196f + .197f*i,.06f);
                     rect.sizeDelta = new Vector2(0,52);
                 }
             }
+            Bind(counter, () => flow.OnSelectModule(TrainingModuleId.CounterOrder));
             Bind(washing, () => flow.OnSelectModule(TrainingModuleId.Dishwashing));
             Bind(frontService, () => flow.OnSelectModule(TrainingModuleId.FrontService));
         }

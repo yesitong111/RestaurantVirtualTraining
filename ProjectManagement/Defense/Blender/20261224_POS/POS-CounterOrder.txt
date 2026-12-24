@@ -1,0 +1,35 @@
+Counter TouchDisplay 顾客等候代点，请对准吧台电脑按 E
+OK POS ray
+OK cancel
+OK wrong table blocked
+OK wrong dish blocked
+OK paid 吧台代点 · 09 桌 · 番茄肥牛米线 ×1
+Ready BowlCopy 0 查看碗下后厨联，记住票号、桌号和餐品
+OK pair A006 番茄肥牛米线 9
+Match CounterCopy 0 核对吧台前台联 · A006 · 09 桌 · 番茄肥牛米线 ×1
+Cutlery Utensil rack 取一双筷子和汤勺
+SetSpoon Dining bowl 放入汤勺，配好筷子
+Pickup Dining bowl 出餐口取餐 · 09 桌
+Deliver Table code 9 送餐至 09 桌
+Clear Used bowl 0 收拾 09 桌餐具
+Return Wash Basket 取出筷勺，将剩汤和米线倒入滤篮
+Wipe Table cleanup 擦净 09 桌
+Washing Wash Basket 提起前沿，向墙翻转滤篮倒渣
+Washing Wash Soap 给右槽添加洗洁精
+Washing Wash RightTap 打开右槽水龙头
+Washing Wash Right 刷洗右槽内的碗、筷和汤勺
+Washing Wash RightTap 关闭右槽水龙头
+Washing Wash LeftTap 打开左槽水龙头
+Washing Wash Left 移到左槽，用清水漂洗
+Washing Wash LeftTap 关闭左槽水龙头
+Washing Wash Box 将洗净的筷勺放入架上白盒
+Washing Wash Left 倾斜碗口沥水，端起碗摞
+Washing Wash Stack 送到出餐口内沿叠放
+Washing Wash Box 从白盒取出整批筷勺
+Washing Wash Cabinet 放入吧台下左侧单门消毒柜，启动消毒
+Washing Wash Cabinet 消毒完成，取出筷勺
+Washing Wash Sticks 将筷子放入吧台下层左格
+Washing Wash Spoons 将汤勺放入下层右格
+Result Result Collected True 2 已回收 1 套 · 碗归位 1 · 筷勺已归位 1
+OK counts
+PASS
