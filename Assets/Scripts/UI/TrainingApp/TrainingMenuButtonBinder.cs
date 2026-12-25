@@ -118,7 +118,47 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             RefreshOrderLabels();
         }
 
-        Button frontService, washing, counter;
+        Button frontService, washing, counter, cleaning;
+        Button[] actions;
+        void CleaningMenu(bool open)
+        {
+            if(actions==null)return;
+            if(open)
+            {
+                string[] names={"前厅打扫","后厨打扫","打烊综合联训","返回"};
+                TrainingModuleId[] ids={TrainingModuleId.CleanHall,TrainingModuleId.CleanKitchen,TrainingModuleId.CloseStore};
+                for(int i=0;i<actions.Length;i++)
+                {
+                    var b=actions[i];
+                    b.gameObject.SetActive(i<4);
+                    if(i>=4)continue;
+                    b.GetComponentInChildren<TMP_Text>(true).text=names[i];
+                    if(i==3)Bind(b,()=>CleaningMenu(false));
+                    else
+                    {
+                        var id=ids[i];
+                        Bind(b,()=>{ CleaningMenu(false); flow.OnSelectModule(id); });
+                    }
+                }
+            }
+            else
+            {
+                string[] names={"吧台点餐","前厅服务","餐具清洗","门店打扫","全流程联训","返回主界面"};
+                for(int i=0;i<actions.Length;i++){
+                    actions[i].gameObject.SetActive(true);
+                    actions[i].GetComponentInChildren<TMP_Text>(true).text=names[i];
+                }
+                BindAll();
+            }
+            int count=open?4:6;
+            for(int i=0;i<count;i++){
+                var rect=(RectTransform)actions[i].transform;
+                rect.anchorMin=new(.012f+.98f*i/count,.06f);
+                rect.anchorMax=new(.98f*(i+1)/count,.06f);
+                rect.sizeDelta=new(0,52);
+                rect.anchoredPosition=Vector2.zero;
+            }
+        }
 
         void BindFrontService()
         {
@@ -136,15 +176,19 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 counter = Instantiate(frontService,frontService.transform.parent);
                 counter.name = "Btn_Module_CounterOrder";
                 counter.GetComponentInChildren<TMP_Text>(true).text = "吧台点餐";
-                var actions = new[] { counter, frontService, washing, moduleFullWorkflowButton, moduleBackButton };
+                cleaning = Instantiate(frontService,frontService.transform.parent);
+                cleaning.name = "Btn_Module_Cleaning";
+                cleaning.GetComponentInChildren<TMP_Text>(true).text = "门店打扫";
+                actions = new[] { counter, frontService, washing, cleaning, moduleFullWorkflowButton, moduleBackButton };
                 for (int i = 0; i < actions.Length; i++)
                 {
                     var rect = (RectTransform)actions[i].transform;
-                    rect.anchorMin = new Vector2(.012f + .197f*i,.06f);
-                    rect.anchorMax = new Vector2(.196f + .197f*i,.06f);
+                    rect.anchorMin = new Vector2(.012f + .163f*i,.06f);
+                    rect.anchorMax = new Vector2(.163f + .163f*i,.06f);
                     rect.sizeDelta = new Vector2(0,52);
                 }
             }
+            Bind(cleaning,()=>CleaningMenu(true));
             Bind(counter, () => flow.OnSelectModule(TrainingModuleId.CounterOrder));
             Bind(washing, () => flow.OnSelectModule(TrainingModuleId.Dishwashing));
             Bind(frontService, () => flow.OnSelectModule(TrainingModuleId.FrontService));
@@ -194,6 +238,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void HandleScreenChanged(TrainingUiScreen screen)
         {
+            if (screen == TrainingUiScreen.ModuleSelect && cleaning && !moduleBackButton.gameObject.activeSelf)
+                CleaningMenu(false);
             if (screen == TrainingUiScreen.OrderSelect) RefreshOrderLabels();
             if (screen == TrainingUiScreen.Result) RefreshResult();
         }

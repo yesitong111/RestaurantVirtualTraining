@@ -32,6 +32,8 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
         public bool CanInteract()
         {
             return controller != null && ladle != null && !controller.IsBusy &&
+                   (!controller.StockController || controller.DebugStartWithStockReady ||
+                       (!controller.StockController.IsBusy && !controller.StockController.IsLidClosed)) &&
                    controller.IsLadleHeld && !controller.LadleHasStock &&
                    controller.State == BrothPreparationState.AwaitStockScoop;
         }

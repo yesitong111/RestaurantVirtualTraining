@@ -109,6 +109,17 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (broth == null) broth = FindAnyObjectByType<BrothPreparationController>();
 
             if (Application.isPlaying && !desk) desk = FindAnyObjectByType<TicketDesk>();
+            if (Application.isPlaying && desk && desk.Closing && desk.Closing.Running)
+            {
+                var job=desk.Closing;
+                if(titleText)titleText.text=job.Title;
+                if(stationText)stationText.text=job.Count;
+                if(stepText)stepText.text=job.Hint;
+                if(detailText)detailText.text=job.Detail;
+                SetProgress(job.Progress);
+                PaintDots(Mathf.FloorToInt(job.Progress*9),9,false);
+                return;
+            }
             if (Application.isPlaying && desk && desk.State == TicketDesk.Phase.Washing)
             {
                 var wash = desk.Wash;

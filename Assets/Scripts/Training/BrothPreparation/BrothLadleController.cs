@@ -70,6 +70,14 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             if (controller != null) controller.OnTrainingReset -= HandleReset;
         }
 
+        public void Park(Vector3 position)
+        {
+            _restPos = position;
+            _restRot = Quaternion.identity;
+            if (!_animating && !controller.IsLadleHeld)
+                ladleVisualRoot.SetPositionAndRotation(_restPos,_restRot);
+        }
+
         private void HandleReset()
         {
             if (_moveRoutine != null) StopCoroutine(_moveRoutine);

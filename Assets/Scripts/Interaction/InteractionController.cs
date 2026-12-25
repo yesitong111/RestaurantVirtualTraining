@@ -32,6 +32,7 @@ namespace RestaurantVirtualTraining.Interaction
 
         private InputAction _interactAction;
         private IInteractable _currentTarget;
+        public System.Predicate<IInteractable> TargetFilter { get; set; }
         private string _lastTargetName;
         private string _lastPromptText;
 
@@ -130,6 +131,7 @@ namespace RestaurantVirtualTraining.Interaction
                     if (target != null)
                     {
                         // 交互区重叠时，未到步骤的触发器不能挡住后方可操作目标。
+                        if (TargetFilter != null && !TargetFilter(target)) continue;
                         if (col.isTrigger && !target.CanInteract()) continue;
                         if (_currentTarget != target)
                         {

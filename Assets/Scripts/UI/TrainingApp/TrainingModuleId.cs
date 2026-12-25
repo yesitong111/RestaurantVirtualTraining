@@ -11,7 +11,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         StationAssessment = 6,
         FrontService = 7,
         Dishwashing = 8,
-        CounterOrder = 9
+        CounterOrder = 9,
+        CleanHall = 10,
+        CleanKitchen = 11,
+        CloseStore = 12
     }
 
     public enum TrainingSessionMode

@@ -126,10 +126,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     break;
                 case "Prep hinge": AddGroup(GameObject.Find(key)?.transform); break;
                 case "ChickenLoad_InteractionTrigger": AddNamed("Hen"); break;
-                case "StockLid_InteractionTrigger": AddNamed("part_21"); AddNamed("part_3"); AddNamed("part_9"); break;
-                case "StockScoop_InteractionTrigger": AddNamed("part_10"); break;
-                case "Faucet_InteractionTrigger": AddNamed("part_0"); break;
-                case "ControlPanel_InteractionTrigger": AddNamed("part_4"); AddNamed("part_6"); break;
+                case "StockLid_InteractionTrigger": AddGroup(desk.Closing.Model.Find("Front cover")); break;
+                case "StockScoop_InteractionTrigger": AddGroup(desk.Closing.Model.Find("Kettle")); break;
+                case "Faucet_InteractionTrigger": AddGroup(desk.Closing.Model.Find("Fill tap")); break;
+                case "ControlPanel_InteractionTrigger": AddGroup(desk.Closing.Model.Find("Front panel")); break;
                 // The tap and left burner are baked into their respective appliance meshes.
                 case "FaucetInteractZone":
                     AddNamed("NoodleBoiler_Body_EXPORT");
@@ -144,7 +144,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 case "Ticket rail": AddNamed("Order rail"); AddNamed("Ticket clamp"); break;
                 case "VineTomato": AddNamed(key); break;
                 default:
-                    AddGroup(col.TryGetComponent<WashTarget>(out var target) ? target.Visual : col.transform);
+                    AddGroup(col.TryGetComponent<CleanTarget>(out var clean) ? clean.Visual :
+                        col.TryGetComponent<WashTarget>(out var target) ? target.Visual : col.transform);
                     break;
             }
             effect.Select(parts);
@@ -160,7 +161,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             if (!root) return;
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
-                if (r.name!="HighlightOverlay" && r.name!="IconDiamond") parts.Add(r);
+                if (!r.forceRenderingOff && r.name!="HighlightOverlay" && r.name!="IconDiamond") parts.Add(r);
         }
 
         void LateUpdate()
@@ -193,7 +194,15 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 ticket != desk.Shift.Current.Front) focused=false;
             var eye=view.transform.position;
             // 前厅与厨房由长柜台隔开，引导先从柜台北端绕行。
-            if (desk && (desk.State==TicketDesk.Phase.Washing || desk.State==TicketDesk.Phase.Return))
+            if (flow.IsCleaning)
+            {
+                if (desk.Closing.Route(eye,col.bounds.center,out var point,out var instruction))
+                {
+                    marker.Show(view,new Bounds(point,Vector3.one*.24f),instruction,false);
+                    return;
+                }
+            }
+            else if (desk && (desk.State==TicketDesk.Phase.Washing || desk.State==TicketDesk.Phase.Return))
             {
                 if (desk.Wash.Route(eye,col.bounds.center,out var via,out var direction))
                 {
@@ -216,6 +225,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         (string key,string label,bool wait) Next()
         {
             var module=flow.CurrentModule;
+            if(flow.IsCleaning)return desk.Closing.Guide;
             bool full=module==TrainingModuleId.FullWorkflow;
             if (desk && desk.State==TicketDesk.Phase.Washing) return desk.Wash.Guide;
             if (serving && serving.IsServing) return default;

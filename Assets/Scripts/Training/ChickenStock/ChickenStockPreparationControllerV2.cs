@@ -112,6 +112,17 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
         public bool IsBusy => _isBusy;
         public Infuser infuser;
         public bool IsFaucetOpen => _faucetOpen;
+        public Transform Hen => wholeChicken.Find("Hen");
+        private Bounds? fittedWell;
+        public float LidTravel => lidPivot ? Mathf.Clamp01(Quaternion.Angle(lidPivot.localRotation,
+            Quaternion.Euler(lidOpenLocalEuler))/45f) : 0;
+        public void FitWell(Bounds cavity,Vector3 chicken,Vector3 spice)
+        {
+            fittedWell=cavity;
+            chickenLoadTarget.position=_chickenLoadWorldPos=chicken;
+            basketRestAnchor.position=spice;
+            lidMoveDuration=1.65f;
+        }
         public bool IsLidClosed => _lidClosed;
         public float WaterProgress => _waterProgress;
         public float CookDuration => cookDuration;
@@ -1071,7 +1082,15 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             Vector3 fullCenter = volumeFilledLocalPosition;
             float bottomY = fullCenter.y - fullH * 0.5f;
             float topY = fullCenter.y + fullH * 0.5f;
-            if (useWorldSpaceWaterAnchors)
+            if (fittedWell is Bounds well)
+            {
+                bottomY=well.min.y;
+                fullH=well.size.y;
+                fullCenter=well.center;
+                xzX=well.size.x;
+                xzZ=well.size.z;
+            }
+            else if (useWorldSpaceWaterAnchors)
             {
                 if (TryResolveVisualTankCavity(out Bounds cavity))
                 {

@@ -58,6 +58,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             return eye.x > (pastBoiler ? -.04f : .68f);
         }
 
+        internal Transform Cart;
         Transform player;
         Panel[] panels;
         float opening, speed, direction;
@@ -76,6 +77,12 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             var p = transform.InverseTransformPoint(player.position);
             float approach = Mathf.InverseLerp(1.25f, .53f, Mathf.Abs(p.z))
                            * Mathf.InverseLerp(.89f, .36f, Mathf.Abs(p.x));
+            if (Cart)
+            {
+                var bin=transform.InverseTransformPoint(Cart.position);
+                float near=Mathf.InverseLerp(.85f,.4f,Mathf.Abs(bin.z))*Mathf.InverseLerp(.64f,.3f,Mathf.Abs(bin.x));
+                approach=Mathf.Max(approach,near);
+            }
             if (opening == 0 && approach == 0) return;
             if (opening < .04f && approach > 0) direction = -Mathf.Sign(p.z);
             opening = Mathf.SmoothDamp(opening, approach, ref speed, approach > opening ? .09f : .24f);

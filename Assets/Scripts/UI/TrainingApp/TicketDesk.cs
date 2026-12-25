@@ -69,10 +69,14 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private Vector3 home;
         private string defaultTitle, defaultHint;
 
+        public ClosingShift Closing { get; private set; }
+
         private void Awake()
         {
             Wash = gameObject.AddComponent<Dishwashing>();
             Wash.Setup(this);
+            Closing = gameObject.AddComponent<ClosingShift>();
+            Closing.Install(this);
             Dining = gameObject.AddComponent<DiningService>();
             primary = Dining;
             Dining.Setup(this);
@@ -101,6 +105,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             StopAllCoroutines();
             Shift.Reset();
+            Closing.ResetShift();
             Receipt = null;
             terminal?.Reset();
             counter = false;

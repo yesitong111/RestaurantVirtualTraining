@@ -63,6 +63,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private bool _sessionActive;
         private TicketDesk desk;
         public bool FrontOnly => _module is TrainingModuleId.FrontService or TrainingModuleId.CounterOrder;
+        public bool IsCleaning => _module is TrainingModuleId.CleanHall or TrainingModuleId.CleanKitchen or TrainingModuleId.CloseStore;
         public bool WashOnly => _module == TrainingModuleId.Dishwashing;
         private bool WithTickets => desk && (WashOnly || FrontOnly || _module == TrainingModuleId.FullWorkflow || _module == TrainingModuleId.StationAssessment);
         public string Receipt => desk && desk.Active ? desk.Summary : null;
@@ -261,7 +262,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
 
             // 开店备汤独立于顾客下单。
-            if (moduleId == TrainingModuleId.ChickenStock || WithTickets)
+            if (moduleId == TrainingModuleId.ChickenStock || IsCleaning || WithTickets)
             {
                 _order = null;
                 BeginSession();
@@ -345,7 +346,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (desk) desk.ResetDesk(WithTickets);
             ResetModuleStateForSession();
             WireOrderTracker();
-            if (WithTickets)
+            if (WithTickets || IsCleaning)
             {
                 orderTracker.StopTracking();
                 sharedOrderSession?.BeginSession(null);
@@ -355,7 +356,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             ShowScreen(TrainingUiScreen.TrainingHud);
             SetGameplayForMenu(false);
             if (player != null) player.SetCursorLock(true);
-            if (WashOnly) desk.BeginWash(true);
+            if (IsCleaning) desk.Closing.Begin(_module);
+            else if (WashOnly) desk.BeginWash(true);
             else if (FrontOnly)
             {
                 desk.Shift.Begin(availableOrders);
@@ -451,6 +453,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         /// </summary>
         public void RequestFinishFromHud()
         {
+            if (IsCleaning) { hud?.FlashError(desk.Closing.Hint); return; }
             if (servingController && (servingController.CanPourSoup || servingController.PouringSoup))
             {
                 hud?.FlashError("请完成浇汤后再结算");
@@ -497,6 +500,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 TrainingModuleId.NoodleServing => "米线煮制与装碗",
                 TrainingModuleId.CounterOrder => "吧台点餐",
                 TrainingModuleId.FrontService => "前厅服务",
+                TrainingModuleId.CleanHall => "前厅打扫",
+                TrainingModuleId.CleanKitchen => "后厨打扫",
+                TrainingModuleId.CloseStore => "打烊综合联训",
                 TrainingModuleId.Dishwashing => "餐具清洗",
                 TrainingModuleId.FullWorkflow => "全流程联训",
                 TrainingModuleId.StationAssessment => "岗位考核",
@@ -518,6 +524,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public string GetCurrentTaskText()
         {
+            if (IsCleaning) return desk.Closing.Title;
             if (servingController && servingController.CanPourSoup) return "米线已装碗，浇入左炉汤底和配菜";
             if (servingController && servingController.PouringSoup) return "正在浇汤并将汤锅放回左炉";
             if (desk && desk.Active && desk.Next != null) return desk.Next;
@@ -535,6 +542,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public string GetCurrentStepHint()
         {
+            if (IsCleaning) return desk.Closing.Hint;
             if (servingController && servingController.CanPourSoup) return "对准出餐碗按 [E] 浇汤";
             if (servingController && servingController.PouringSoup) return "等待汤锅复位";
             if (desk && desk.Active && (WashOnly || FrontOnly || stockController.IsStockReady) && desk.Next != null) return desk.Next;
@@ -583,6 +591,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 case TrainingModuleId.CounterOrder:
                 case TrainingModuleId.FrontService:
                     return .64f * desk.Shift.Progress + .36f * desk.Wash.Progress;
+                case TrainingModuleId.CleanHall:
+                case TrainingModuleId.CleanKitchen:
+                case TrainingModuleId.CloseStore:
+                    return desk.Closing.Progress;
                 case TrainingModuleId.Dishwashing:
                     return desk.Wash.Progress;
                 case TrainingModuleId.FullWorkflow:
@@ -731,14 +743,14 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private void ResetModuleStateForSession()
         {
             if (stockController != null &&
-                (_module == TrainingModuleId.ChickenStock || _module == TrainingModuleId.FullWorkflow ||
+                (IsCleaning || _module == TrainingModuleId.ChickenStock || _module == TrainingModuleId.FullWorkflow ||
                  _module == TrainingModuleId.StationAssessment))
             {
                 stockController.ResetTraining();
             }
 
             if (brothController != null &&
-                (WashOnly || FrontOnly || _module == TrainingModuleId.BrothPrep || _module == TrainingModuleId.FullWorkflow ||
+                (IsCleaning || WashOnly || FrontOnly || _module == TrainingModuleId.BrothPrep || _module == TrainingModuleId.FullWorkflow ||
                  _module == TrainingModuleId.StationAssessment || _module == TrainingModuleId.NoodleServing))
             {
                 if (_order != null && availableOrders != null)

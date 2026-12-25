@@ -26,6 +26,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         readonly Set[] dishes = new Set[3];
         TicketDesk desk;
         WashFixtures fx;
+        internal WashFixtures Fixtures => fx;
         WashWater water;
         Step step;
         Carry carrying;

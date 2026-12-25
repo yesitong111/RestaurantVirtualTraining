@@ -84,7 +84,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             string errors = ReadField(summary, "错误：");
             if (string.IsNullOrEmpty(errors)) errors = ReadInline(summary, "错误：");
             string time = ReadField(summary, "用时：");
-            string order = ReadField(summary, "订单：");
+            string order = ReadField(summary, flow.IsCleaning ? "任务：" : "订单：");
             string result = ReadField(summary, "结果：");
             string modeLine = FirstLine(summary);
             bool passed = flow.LastPassed;
@@ -114,6 +114,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             string errorLine = string.IsNullOrEmpty(errors) ? "本次摘要未单列错误步骤。" : "累计错误 " + errors.Trim() + " 次。";
             string deduction = BuildDeduction(summary, errors, passed);
 
+            if(flow.IsCleaning)
+            {
+                correct="分区清洁与工具归位均已完成。";
+                deduction=flow.SessionErrorCount>0?"选错工具或顺序，每次扣 5 分。":"无操作扣分。";
+            }
             if (correctText != null && errorStepsText != null && deductionText != null)
             {
                 if (evidenceText != null) evidenceText.text = "完成情况\n" + completion;
@@ -131,7 +136,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
 
             if (adviceText != null)
-                adviceText.text = BuildAdvice(passed, errors, time);
+                adviceText.text = flow.IsCleaning ? ReadField(summary,"建议：") : BuildAdvice(passed, errors, time);
         }
 
         private static string BuildDeduction(string summary, string errors, bool passed)
@@ -159,7 +164,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (string.IsNullOrEmpty(summary)) return "本次训练已结束。";
             var sb = new System.Text.StringBuilder();
             if (!string.IsNullOrEmpty(modeLine)) sb.AppendLine(modeLine);
-            sb.Append("订单：").Append(string.IsNullOrEmpty(order) ? "—" : order).Append('\n');
+            sb.Append(summary.Contains("任务：") ? "任务：" : "订单：").Append(string.IsNullOrEmpty(order) ? "—" : order).Append('\n');
             if (!string.IsNullOrEmpty(time)) sb.Append("用时：").Append(time).Append('\n');
             if (!string.IsNullOrEmpty(errors)) sb.Append("错误：").Append(errors.Trim()).Append('\n');
             if (!string.IsNullOrEmpty(progress)) sb.Append("进度：").Append(progress).Append('\n');
