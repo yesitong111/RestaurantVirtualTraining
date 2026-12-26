@@ -30,7 +30,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             public string started = "", summary = "", details = "";
         }
 
-        [Serializable] private class LearningList { public LearningRow[] items = null; }
+        [Serializable] private class LearningList
+        {
+            public LearningRow[] items = null;
+            public CourseInfo[] courses = null;
+        }
         private TrainingAppFlowController learningFlow;
         private CognitionPanelController cognition;
         private LearningRow selection;
@@ -67,6 +71,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             var card = Box(layer,"LearningCard",0,0,960,718,Color.white);
             MakeButton(card,"MyTasks","培训任务",-348,298,192,Green,Color.white,()=>Load(false));
             MakeButton(card,"MyRecords","学习档案",-138,298,192,Pale,Green,()=>Load(true));
+            MakeButton(card,"MyCourses","岗位课堂",72,298,192,Pale,Green,()=>Load(false,true));
             MakeButton(card,"CloseLearning","返回主菜单",337,298,214,Pale,Green,CloseLearning);
             notice = Label(card,"",0,216,892,68,21,Green);
             content = Box(card,"Contents",0,-78,898,502,Color.clear);
@@ -216,6 +221,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             version++;
             if (learningPanel) learningPanel.SetActive(false);
             rows = null;
+            paper = null;
             ClearContent();
         }
 
@@ -225,7 +231,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             foreach (Transform t in content) { t.gameObject.SetActive(false); Destroy(t.gameObject); }
         }
 
-        private async void Load(bool records)
+        private async void Load(bool records, bool classroom=false)
         {
             if (account == null) return;
             int current = ++version;
@@ -254,9 +260,12 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     return;
                 }
                 res.EnsureSuccessStatusCode();
-                rows = JsonUtility.FromJson<LearningList>(json)?.items;
+                var list = JsonUtility.FromJson<LearningList>(json);
+                rows = list?.items;
+                courses = list?.courses ?? Array.Empty<CourseInfo>();
                 if (rows == null) throw new HttpRequestException();
-                RenderPage();
+                if (classroom) ShowCourses();
+                else RenderPage();
             }
             catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException || e is ArgumentException)
             {
@@ -271,7 +280,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         };
 
         private string ModuleName(LearningRow row) =>
-            Enum.TryParse(row.module,out TrainingModuleId module) ? learningFlow.GetModuleDisplayName(module) : row.module;
+            courses.FirstOrDefault(c=>c.module==row.module)?.name ??
+            (Enum.TryParse(row.module,out TrainingModuleId module) ? learningFlow.GetModuleDisplayName(module) : row.module);
 
         private static string Stats(LearningRow row) => row.state=="started" ? "尚未结算" :
             $"用时 {TrainingAppFlowController.FormatTime(row.seconds)}   错误 {row.errors} 次   "+
@@ -305,9 +315,12 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             ClearContent();
             notice.text = ModuleName(row)+"   ·   "+StateText(row.state);
+            var course = courses.FirstOrDefault(c=>c.module==row.module);
+            if (course!=null && history && row.state!="interrupted") { ReadPaper(row.id); return; }
             Label(content,row.title,0,199,860,90,26,Green);
             string text = history ? row.started+"   "+Stats(row)+"\n"+row.summary+"\n"+row.details :
-                "截止 "+row.due+"\n"+Regex.Replace(row.instructions,@"\s+"," ")+"\n"+(row.module=="IngredientKnowledge"?
+                "截止 "+row.due+"\n"+Regex.Replace(row.instructions,@"\s+"," ")+"\n"+(course!=null ?
+                    $"完成 {course.steps} 步示范，再答 {course.questions} 道题。{course.pass} 分通过，可中途续学。" : row.module=="IngredientKnowledge"?
                     "浏览两个分类下的全部条目，返回主菜单后记为通过。":"按原模块标准结算，通过后完成任务。");
             var body = Label(content,text,0,14,840,286,21,Green);
             body.alignment = TextAlignmentOptions.TopLeft;
@@ -326,6 +339,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 MakeButton(content,"NextDetail","下页",300,-198,130,Pale,Green,()=>Turn(1));
             }
             MakeButton(content,"BackToList","返回列表",-170,-198,244,Pale,Green,RenderPage);
+            if (course!=null && row.state!="withdrawn")
+                MakeButton(content,"LaunchTask",row.state=="started"?"继续学习":"开始学习",170,-198,244,Green,Color.white,
+                    ()=>BeginCourse(course.module,row.id));
             if (!history && row.state!="withdrawn" && Enum.TryParse(row.module,out TrainingModuleId module))
                 MakeButton(content,"LaunchTask",row.state=="passed"?"再次练习":"开始训练",170,-198,244,Green,Color.white,()=>
                 {

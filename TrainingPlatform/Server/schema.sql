@@ -65,3 +65,13 @@ CREATE TABLE IF NOT EXISTS attempts (
     FOREIGN KEY (assignment_id) REFERENCES assignments(id),
     INDEX (assignment_id, id)
 );
+
+CREATE TABLE IF NOT EXISTS theory_runs (
+    attempt_id INT PRIMARY KEY,
+    paper MEDIUMTEXT NOT NULL,
+    answers TEXT NOT NULL,
+    step_count INT NOT NULL DEFAULT 0,
+    revision INT NOT NULL DEFAULT 0,
+    updated DATETIME NOT NULL,
+    FOREIGN KEY (attempt_id) REFERENCES attempts(id)
+);

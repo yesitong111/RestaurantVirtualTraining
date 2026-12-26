@@ -23,17 +23,20 @@ static class Learning
 
     public static void Map(RouteGroupBuilder api,Func<MySqlConnection> open)
     {
+        // 普通实操上报仍只接受原模块。理论考试单独由服务端判分。
+        var catalog = new Dictionary<string,string>(Modules);
+        foreach (var course in Courses.All) catalog.Add(course.Module, "理论 · "+course.Name);
         var admin=api.MapGroup("/training");
         admin.AddEndpointFilter(async (ctx,next) => Current(ctx.HttpContext).Role=="admin"
             ? await next(ctx) : Results.StatusCode(403));
 
         admin.MapGet("/assignments", async () => Results.Ok(new {
-            modules=Modules, items=await Tasks(open,null)
+            modules=catalog, courses=Courses.All, items=await Tasks(open,null)
         }));
         admin.MapPost("/assignments", async Task<IResult>(HttpContext ctx,Issue request) =>
         {
             if (request.Employees is not {Length:>0 and <=500} || request.Module==null ||
-                !Modules.ContainsKey(request.Module) || string.IsNullOrWhiteSpace(request.Title) ||
+                !catalog.ContainsKey(request.Module) || string.IsNullOrWhiteSpace(request.Title) ||
                 request.Title.Length>60 || request.Title.Any(char.IsControl) ||
                 request.Instructions?.Length>200 || request.Due<DateOnly.FromDateTime(DateTime.Today))
                 return Invalid("请选择有效员工、模块和截止日期，标题限 60 字，说明限 200 字。");
@@ -58,11 +61,20 @@ static class Learning
         admin.MapPost("/assignments/{id:int:min(1)}/withdraw", async Task<IResult>(int id) =>
         {
             await using var db=open();
+            await db.OpenAsync();
+            await using var tx=await db.BeginTransactionAsync();
             var changed=await db.ExecuteAsync("""
                 UPDATE assignments SET withdrawn=NOW() WHERE id=@id AND withdrawn IS NULL
                 AND NOT EXISTS (SELECT 1 FROM attempts WHERE assignment_id=@id AND state='passed')
-                """,new {id});
-            return changed==1 ? Results.NoContent() : Results.Conflict(new {message="任务已通过、已撤回或不存在。"});
+                """,new {id},tx);
+            if (changed!=1) return Results.Conflict(new {message="任务已通过、已撤回或不存在。"});
+            await db.ExecuteAsync("""
+                UPDATE attempts a JOIN theory_runs r ON r.attempt_id=a.id
+                SET a.state='interrupted',a.finished=NOW(),a.summary=CONCAT(a.summary,' · 任务已撤回')
+                WHERE a.assignment_id=@id AND a.state='started'
+                """,new {id},tx);
+            await tx.CommitAsync();
+            return Results.NoContent();
         });
         admin.MapGet("/employees/{id:int:min(1)}", async (int id)=> Results.Ok(new {
             assignments=await Tasks(open,id), records=await Records(open,id)
@@ -72,9 +84,10 @@ static class Learning
         mine.AddEndpointFilter(async (ctx,next) => Current(ctx.HttpContext).Role=="employee"
             ? await next(ctx) : Results.StatusCode(403));
         mine.MapGet("/assignments", async (HttpRequest request) =>
-            Results.Ok(new {items=await Tasks(open,Current(request.HttpContext).Id)}));
+            Results.Ok(new {items=await Tasks(open,Current(request.HttpContext).Id),courses=Theory.Catalog}));
         mine.MapGet("/records", async (HttpRequest request) =>
-            Results.Ok(new {items=await Records(open,Current(request.HttpContext).Id)}));
+            Results.Ok(new {items=await Records(open,Current(request.HttpContext).Id),courses=Theory.Catalog}));
+        Theory.Map(mine,open);
         mine.MapPost("/attempts", (HttpContext c,Attempt a)=> Save(open,Current(c).Id,a));
     }
 

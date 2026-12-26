@@ -98,6 +98,67 @@ $otherTask=(Request-TrainingApi GET learning/assignments 200 $null $otherTicket)
 Request-TrainingApi POST "training/assignments/$otherTask/withdraw" 204 $null $manager
 $attempt.assignmentId=$otherTask
 Request-TrainingApi POST learning/attempts 409 $attempt $otherTicket | Out-Null
+# 单独验证所有理论课程。只在 Smoke.ps1 已验证的沙盒内使用测试员工。
+$catalog=Request-TrainingApi GET training/assignments 200 $null $manager
+if ($catalog.courses.Count -ne 5){throw '课程数量异常'}
+$issued=@{title='理论指定任务'; module='TheoryService'; employees=@($id,$secondId); due=$issue.due}
+Request-TrainingApi POST training/assignments 200 $issued $manager | Out-Null
+$assigned=((Request-TrainingApi GET learning/assignments 200 $null $ticket).items|Where-Object module -eq 'TheoryService').id
+$begin=@{module='TheoryService';assignmentId=$assigned}
+Request-TrainingApi POST learning/theory 409 $begin $otherTicket | Out-Null
+Request-TrainingApi POST learning/theory 403 $begin $manager | Out-Null
+$forged=@{module='TheoryService';assignmentId=$assigned;state='passed';score=100;key=[guid]::NewGuid().ToString('N')}
+Request-TrainingApi POST learning/attempts 400 $forged $ticket | Out-Null
+$otherId=((Request-TrainingApi GET learning/assignments 200 $null $otherTicket).items|Where-Object module -eq 'TheoryService').id
+$cancelled=(Request-TrainingApi POST learning/theory 200 @{module='TheoryService';assignmentId=$otherId} $otherTicket).id
+Request-TrainingApi POST "training/assignments/$otherId/withdraw" 204 $null $manager
+Request-TrainingApi POST "learning/theory/$cancelled" 409 @{action='advance';revision=0} $otherTicket | Out-Null
+if ((Request-TrainingApi GET learning/records 200 $null $otherTicket).items[0].state -ne 'interrupted'){throw '撤回后状态错误'}
+
+# 首次指定任务 60 分，随后自主学习不代替指定任务通过，再以 80 分复训。
+foreach ($round in 0..6) {
+    $bank=$catalog.courses[($round -eq 6 ? 0 : $round%5)]
+    $linked=$round -in 0,6
+    $begin=@{module=$bank.module;assignmentId=($linked ? $assigned : 0)}
+    $n=(Request-TrainingApi POST learning/theory 200 $begin $ticket).id
+    $path="learning/theory/$n"
+    Request-TrainingApi GET $path 404 $null $otherTicket | Out-Null
+    $run=Request-TrainingApi GET $path 200 $null $ticket
+    if ($run.questions.Count -ne 5 -or $run.steps.Count -ne 4 -or ($run.questions|Where-Object {$_.correct -ne -1 -or $_.why})){throw '试卷不完整或提前给出答案'}
+    Request-TrainingApi POST $path 400 @{action='answer';revision=0;index=0;choice=0} $ticket | Out-Null
+    foreach ($step in $run.steps){
+        if ($step.path.Count -ne 3){throw '操作示意节点缺失'}
+        $run=Request-TrainingApi POST $path 200 @{action='advance';revision=$run.revision} $ticket
+    }
+    Request-TrainingApi POST $path 409 @{action='advance';revision=0} $ticket | Out-Null
+    Request-TrainingApi POST $path 400 @{action='submit';revision=$run.revision} $ticket | Out-Null
+    Request-TrainingApi POST $path 400 @{action='answer';revision=$run.revision;index=0;choice=3} $ticket | Out-Null
+    $wrong=switch ($round) {0 {2} 6 {1} default {0}}
+    for ($i=0;$i -lt 5;$i++) {
+        $q=$run.questions[$i]
+        $standard=$bank.questions|Where-Object prompt -eq $q.prompt
+        $answer=[Array]::IndexOf($q.options,$standard.options[$standard.correct])
+        if($answer -lt 0){throw '题目与选项不一致'}
+        if($i -lt $wrong){$answer=($answer+1)%3}
+        $run=Request-TrainingApi POST $path 200 @{action='answer';revision=$run.revision;index=$i;choice=$answer} $ticket
+        if ($i -eq 1) {
+            if ((Request-TrainingApi POST learning/theory 200 $begin $ticket).id -ne $n){throw '续答重复建档'}
+            $run=Request-TrainingApi GET $path 200 $null $ticket
+            if ($run.answers[1] -ne $answer){throw '未保存选项'}
+        }
+    }
+    $submit=@{action='submit';revision=$run.revision;score=0}
+    $result=Request-TrainingApi POST $path 200 $submit $ticket
+    $again=Request-TrainingApi POST $path 200 $submit $ticket
+    if ($result.score -ne 100-20*$wrong -or $again.score -ne $result.score -or !$result.questions[0].why){throw '评分、解析或幂等错误'}
+    Request-TrainingApi POST $path 409 @{action='answer';revision=$result.revision;index=0;choice=1} $ticket|Out-Null
+    $t=(Request-TrainingApi GET learning/assignments 200 $null $ticket).items | Where-Object id -eq $assigned
+    if ($t.state -ne ($round -eq 6 ? 'passed' : 'failed')){throw '自主学习与任务进度错误'}
+}
+$profile=Request-TrainingApi GET "training/employees/$id" 200 $null $manager
+$grades=@($profile.records|Where-Object assignmentId -eq $assigned)
+if($grades.Count -ne 2 -or $grades[0].score -ne 80 -or $grades[1].score -ne 60 -or $grades[1].details -notmatch '正解'){throw '理论学习档案错误'}
+
 $other.enabled=$false
 $other.revision=1
 Request-TrainingApi PUT "employees/$secondId" 204 $other $manager

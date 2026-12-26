@@ -5,6 +5,10 @@ import {Plus, Refresh} from '@element-plus/icons-vue'
 
 const props=defineProps(['api','page','positions'])
 const archive=props.page==='学习档案'
+const catalog=props.page==='课程与题库'
+const courses=ref([]), courseIndex=ref(0)
+const course=computed(()=>courses.value[courseIndex.value])
+const chosen=computed(()=>courses.value.find(c=>c.module===draft.value.module))
 const states={pending:'待学习',started:'已开始',failed:'待复训',interrupted:'已中断',passed:'已通过',withdrawn:'已撤回'}
 const busy=ref(false), error=ref(''), search=ref(''), status=ref(''), module=ref('')
 const staff=ref([]), selected=ref(0), tasks=ref([]), modules=ref({}), records=ref([])
@@ -45,6 +49,7 @@ async function refresh(){
   const [people,data]=await Promise.all([props.api('employees'),props.api('training/assignments')])
   staff.value=people
   modules.value=data.modules
+  courses.value=data.courses
   if(archive){
     if(!employee.value)selected.value=people[0]?.id||0
     await loadProfile()
@@ -54,6 +59,10 @@ function create(){
   job.value=''
   error.value=''
   draft.value={title:'',module:'',instructions:'',due:date(7),employees:[]}
+  if(catalog){
+    draft.value.module=course.value.module
+    draft.value.title=course.value.name+' · 岗位理论考核'
+  }
   dialog.value=true
 }
 function issue(){
@@ -76,14 +85,37 @@ onMounted(()=>execute(refresh))
 <template>
   <div class="heading">
     <div><h1>{{page}}</h1>
-      <p v-if="!archive">按人统计 · {{current.length}} 份有效任务，{{passed}} 份已通过，{{current.filter(t=>t.overdue).length}} 份已逾期</p>
+      <p v-if="catalog">{{courses.length}} 门岗位课 · 操作示范与情境单选题 · 交卷后自动判分</p>
+      <p v-else-if="!archive">按人统计 · {{current.length}} 份有效任务，{{passed}} 份已通过，{{current.filter(t=>t.overdue).length}} 份已逾期</p>
       <p v-else>{{employee ? positions[employee.position]+' · '+(employee.enabled?'在用账号':'已停用') : '请先添加员工'}}</p>
     </div>
     <select v-if="archive" v-model="selected" aria-label="选择员工" :disabled="busy" @change="execute(loadProfile)">
       <option v-for="e in staff" :key="e.id" :value="e.id">{{e.number}} · {{e.name}}</option>
     </select>
-    <button v-else class="primary" :disabled="busy" @click="create"><el-icon><Plus/></el-icon>下发任务</button>
+    <button v-else class="primary" :disabled="busy||(catalog&&!course)" @click="create"><el-icon><Plus/></el-icon>{{catalog?'下发本课':'下发任务'}}</button>
   </div>
+  <template v-if="catalog">
+    <p class="error" v-if="error&&!dialog" role="alert">{{error}}</p>
+    <div class="syllabus" v-if="course">
+      <section class="index">
+        <button v-for="(c,i) in courses" :key="c.module" :aria-pressed="courseIndex===i" @click="courseIndex=i">
+          <span>0{{i+1}}</span>{{c.name}}
+        </button>
+      </section>
+      <section class="lesson">
+        <small>操作示范 {{course.steps.length}} 步　 /　单选 {{course.questions.length}} 题　 /　通过线 {{course.pass}} 分</small>
+        <h2>{{course.name}}</h2><p>{{course.goal}}</p>
+        <ol><li v-for="s in course.steps" :key="s.title"><b>{{s.title}}</b> · {{s.action}}<small class="on">{{s.path?.join(' → ')}}</small><small>{{s.effect}}</small></li></ol>
+        <h3>考题与解析</h3>
+        <details v-for="(q,i) in course.questions" :key="q.prompt">
+          <summary>{{i+1}}. {{q.prompt}}</summary>
+          <p v-for="(option,k) in q.options" :key="option" :class="{on:q.correct===k}">{{q.correct===k?'正确答案 · ':'备选 · '}}{{option}}</p>
+          <p>{{q.why}}</p>
+        </details>
+      </section>
+    </div>
+  </template>
+  <template v-else>
   <div class="stats" v-if="archive">
     <section>任务通过<b>{{passed}} / {{current.length}}</b></section>
     <section>学习次数<b>{{records.length}}</b></section>
@@ -113,7 +145,7 @@ onMounted(()=>execute(refresh))
       <table v-else><thead><tr><th>学习内容</th><th>开始时间</th><th>用时</th><th>错误</th><th>分数</th><th>结果</th><th>记录</th></tr></thead>
         <tbody><tr v-for="r in list" :key="r.id">
           <td><b>{{modules[r.module]}}</b><small>{{r.title}} {{r.assignmentId?'#'+r.assignmentId:''}}</small></td>
-          <td>{{r.started}}</td><td>{{r.finished?duration(r.seconds):'—'}}</td><td>{{r.finished?r.errors:'—'}}</td><td>{{r.score>=0?r.score:'—'}}</td>
+          <td>{{r.started}}</td><td>{{r.finished||r.seconds?duration(r.seconds):'—'}}</td><td>{{r.finished?r.errors:'—'}}</td><td>{{r.score>=0?r.score:'—'}}</td>
           <td><span :class="['badge',r.state]">{{states[r.state]}}</span></td>
           <td><button @click="detail=r">明细</button></td>
         </tr></tbody>
@@ -122,12 +154,14 @@ onMounted(()=>execute(refresh))
     <p v-if="!list.length" class="empty">{{busy?'正在读取…':archive?'没有符合条件的学习记录':'没有符合条件的任务'}}</p>
   </section>
   <p v-if="archive">学习次数包含自主学习、中断和复训。用时与错误按已回传结果累计，未计分的模块显示“—”。</p>
+  </template>
   <el-dialog v-model="dialog" title="下发培训任务" width="min(560px,94vw)" :show-close="!busy" :close-on-click-modal="false" :close-on-press-escape="!busy">
     <form @submit.prevent="issue">
       <div class="fields">
         <label>训练模块<select v-model="draft.module" required><option value="" disabled>请选择模块</option><option v-for="(v,k) in modules" :key="k" :value="k">{{v}}</option></select></label>
         <label>截止日期<input type="date" :min="date()" max="9999-12-31" required v-model="draft.due"></label>
       </div>
+      <p v-if="chosen">{{chosen.goal}} 示范 {{chosen.steps.length}} 步，单选 {{chosen.questions.length}} 题，{{chosen.pass}} 分通过。</p>
       <label>任务标题<input required maxlength="60" v-model.trim="draft.title" placeholder="例如 新员工首周接单练习"></label>
       <label>训练要求（选填）<input maxlength="200" v-model.trim="draft.instructions" placeholder="例如 核对桌号后再模拟收款"></label>
       <div class="recipients">
@@ -148,12 +182,25 @@ onMounted(()=>execute(refresh))
     <template v-if="detail"><b>{{modules[detail.module]}} · {{states[detail.state]}}</b>
       <p>{{detail.title}} · {{detail.started}} 至 {{detail.finished||'未收到结算'}}</p>
       <h3>操作与结果</h3><pre>{{detail.summary||'暂无结算摘要'}}</pre>
-      <h3>错误步骤与提示</h3><pre>{{detail.details||(detail.errors?'模块仅提供了错误次数':'暂无错误明细')}}</pre>
+      <h3>{{detail.module.startsWith('Theory')?'错题与解析':'错误步骤与提示'}}</h3><pre>{{detail.details||(detail.errors?'模块仅提供了错误次数':'暂无错误明细')}}</pre>
     </template>
   </el-dialog>
 </template>
 
 <style>
+.syllabus{display:grid;grid-template-columns:235px 1fr;gap:20px;align-items:start}
+.syllabus .index{padding:12px}
+.syllabus button{justify-content:start;text-align:left;width:100%;padding:14px 12px;gap:14px}
+.syllabus span{font-weight:400;opacity:.7}
+.syllabus button[aria-pressed=true]{background:var(--green);color:white}
+.lesson{padding:28px 32px}
+.lesson h2{margin:12px 0 0}
+.lesson ol{background:#edf5f0;border-radius:12px;padding:16px 18px 16px 42px}
+.lesson li{padding:6px 0}
+.lesson details{border-top:1px solid #e0e9e4;padding:14px 0}
+.lesson summary{cursor:pointer}
+.lesson .on{font-weight:600}
+@media(max-width:730px){.syllabus{grid-template-columns:1fr}nav{flex-wrap:wrap}}
 nav,.stats,.recipients{display:flex;gap:12px}
 nav{border-bottom:1px solid #d3dfd8;margin-top:22px}
 nav button{padding:12px 18px;color:#5d7268;font-size:16px;border-radius:0}

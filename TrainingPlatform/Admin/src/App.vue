@@ -5,7 +5,7 @@ import {Bowl, Plus, Search, Refresh, SwitchButton, UserFilled} from '@element-pl
 import Learning from './Learning.vue'
 
 const page = ref('员工管理')
-const pages = ['员工管理','培训任务','学习档案']
+const pages = ['员工管理','课程与题库','培训任务','学习档案']
 function navigate(next) {
   error.value = ''
   page.value = next
