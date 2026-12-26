@@ -1,0 +1,10 @@
+!Server/Training.Api.csproj
+**/bin/
+**/obj/
+Server/wwwroot/
+Admin/node_modules/
+.env*
+*.local.*
+*.user
+*.log
+.vs/

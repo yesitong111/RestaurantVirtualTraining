@@ -126,6 +126,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 ShowMainMenu();
             else
                 EnterFreePlay();
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
+            if (mainMenuPanel) EmployeeLogin.Mount(mainMenuPanel);
+#endif
         }
 
         private void OnDestroy()

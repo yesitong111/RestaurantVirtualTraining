@@ -1,0 +1,275 @@
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
+using System;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Threading.Tasks;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace RestaurantVirtualTraining.UI.TrainingApp
+{
+    /// <summary>可选的本机员工会话。仅挂在主菜单下，未登录时不发出任何请求。</summary>
+    public sealed class EmployeeLogin : MonoBehaviour
+    {
+        [Serializable]
+        private class LoginData
+        {
+            public string username, password;
+            public string role = "employee";
+        }
+
+        [Serializable]
+        private class Account
+        {
+            public string token = "", name = "", position = "";
+        }
+
+        private static readonly Color Green = new Color32(18, 77, 65, 255);
+        private static readonly Color Pale = new Color32(233, 241, 237, 255);
+        private static readonly Vector2 Center = new Vector2(.5f, .5f);
+        private static readonly HttpClient Client = new HttpClient(new HttpClientHandler
+        {
+            UseProxy = false, AllowAutoRedirect = false, UseCookies = false
+        })
+        {
+            BaseAddress = new Uri("http://127.0.0.1:5186/api/"),
+            Timeout = TimeSpan.FromSeconds(5)
+        };
+
+        private TMP_FontAsset font;
+        private TMP_InputField username, password;
+        private TMP_Text entry, hint, heading, action;
+        private GameObject shade, fields;
+        private Button confirm;
+        private Account account;
+        private bool pending;
+        private float nextCheck;
+        private int generation;
+
+        public string EmployeeName => account?.name;
+        public string Position => account?.position;
+
+        public static void Mount(GameObject panel)
+        {
+            var sample = panel.GetComponentInChildren<TMP_Text>(true);
+            if (!sample || !sample.font || panel.TryGetComponent<EmployeeLogin>(out _)) return;
+            var login = panel.AddComponent<EmployeeLogin>();
+            login.font = sample.font;
+            login.Build();
+        }
+
+        private void Build()
+        {
+            var button = MakeButton(transform, "EmployeeAccount", "员工登录", 0, 0, 290, Green, Color.white, Open);
+            entry = button.GetComponentInChildren<TMP_Text>();
+            var rect = (RectTransform)button.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+            rect.anchoredPosition = new Vector2(-36, -36);
+
+            var layer = Box(transform, "EmployeeModal", 0, 0, 0, 0, new Color(0,.08f,.06f,.55f));
+            layer.anchorMin = Vector2.zero;
+            layer.anchorMax = Vector2.one;
+            shade = layer.gameObject;
+            var card = Box(layer, "LoginCard", 0, 0, 590, 480, Color.white);
+            heading = Label(card, "员工登录", 0, 177, 510, 60, 34, Green);
+            fields = Box(card, "Fields", 0, 38, 510, 180, Color.clear).gameObject;
+            username = Field("Username", "员工账号", 46, false);
+            password = Field("Password", "登录密码", -46, true);
+            hint = Label(card, "", 0, -91, 530, 76, 21, Green);
+            MakeButton(card, "CloseLogin", "返回主菜单", -130, -175, 238, Pale, Green, Close);
+            confirm = MakeButton(card, "SubmitLogin", "登录", 130, -175, 238, Green, Color.white, Submit);
+            action = confirm.GetComponentInChildren<TMP_Text>();
+            shade.SetActive(false);
+        }
+
+        private void Open()
+        {
+            shade.SetActive(true);
+            fields.SetActive(account == null);
+            heading.text = account == null ? "员工登录" : entry.text;
+            action.text = account == null ? "登录" : "退出账号";
+            hint.text = account == null ? "使用店长创建的账号登录，也可返回主菜单直接练习。" : "当前账号已登录";
+            if (account == null) username.ActivateInputField();
+        }
+
+        private void Close()
+        {
+            generation++;
+            pending = false;
+            confirm.interactable = true;
+            password.text = "";
+            shade.SetActive(false);
+        }
+
+        private void OnDisable()
+        {
+            if (shade) Close();
+            nextCheck = 0;
+        }
+
+        private void Update()
+        {
+            if (!shade) return;
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (shade.activeSelf && kb != null && kb.escapeKey.wasPressedThisFrame) Close();
+            if (account != null && !pending && Time.unscaledTime >= nextCheck)
+            {
+                nextCheck = Time.unscaledTime + 60;
+                _ = Validate(account);
+            }
+        }
+
+        private static async Task<bool> Send(Account user, bool logout)
+        {
+            using var request = new HttpRequestMessage(logout ? HttpMethod.Post : HttpMethod.Get, logout ? "logout" : "me");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", user.token);
+            try
+            {
+                using var response = await Client.SendAsync(request);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException) { return false; }
+        }
+
+        private async Task Validate(Account current)
+        {
+            bool valid = await Send(current, false);
+            if (!this || account != current || valid) return;
+            account = null;
+            entry.text = "员工登录";
+            if (shade.activeSelf)
+            {
+                Open();
+                hint.text = "登录失效或服务已断开，请重新登录。";
+            }
+        }
+
+        private async void Submit()
+        {
+            if (pending) return;
+            if (account != null)
+            {
+                _ = Send(account, true);
+                account = null;
+                entry.text = "员工登录";
+                username.text = "";
+                Close();
+                return;
+            }
+
+            var login = new LoginData { username = username.text.Trim(), password = password.text };
+            if (login.username.Length == 0 || login.password.Length == 0)
+            {
+                hint.text = "请填写账号和密码。";
+                return;
+            }
+            int current = ++generation;
+            pending = true;
+            confirm.interactable = false;
+            hint.text = "正在验证账号…";
+            try
+            {
+                using var body = new StringContent(JsonUtility.ToJson(login), Encoding.UTF8, "application/json");
+                using var response = await Client.PostAsync("login", body);
+                var json = await response.Content.ReadAsStringAsync();
+                if (!response.IsSuccessStatusCode)
+                {
+                    if (this && current == generation)
+                        hint.text = response.StatusCode == HttpStatusCode.Unauthorized
+                            ? "请核对员工账号、密码及启用状态。"
+                            : (int)response.StatusCode == 429 ? "尝试过于频繁，请稍后重试。" : "服务暂时不可用，请稍后重试。";
+                    return;
+                }
+                var user = JsonUtility.FromJson<Account>(json);
+                if (user == null || string.IsNullOrEmpty(user.token)) throw new HttpRequestException();
+                if (!this || current != generation)
+                {
+                    _ = Send(user, true);
+                    return;
+                }
+                account = user;
+                nextCheck = Time.unscaledTime + 60;
+                string job = user.position == "hall" ? "前厅" : user.position == "kitchen" ? "后厨" : "综合岗位";
+                entry.text = job + "  ·  " + user.name;
+                Close();
+            }
+            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException || e is ArgumentException)
+            {
+                if (this && current == generation) hint.text = "未连接到本机培训服务。返回主菜单仍可练习。";
+            }
+            finally
+            {
+                if (this && current == generation)
+                {
+                    pending = false;
+                    confirm.interactable = true;
+                    password.text = "";
+                }
+            }
+        }
+
+        private TMP_InputField Field(string key, string placeholder, int y, bool secret)
+        {
+            var root = Box(fields.transform, key, 0, y, 500, 72, Pale);
+            Label(root, placeholder, -183, 0, 128, 58, 21, Green);
+            var area = Box(root, "Text Area", 60, 0, 350, 60, Color.clear);
+            area.gameObject.AddComponent<RectMask2D>();
+            var value = Label(area, "", 0, 0, 350, 60, 24, Green);
+            value.alignment = TextAlignmentOptions.MidlineLeft;
+            value.overflowMode = TextOverflowModes.Overflow;
+            var input = root.gameObject.AddComponent<TMP_InputField>();
+            input.textViewport = area;
+            input.textComponent = value;
+            input.targetGraphic = root.GetComponent<Image>();
+            input.characterLimit = secret ? 64 : 32;
+            input.richText = false;
+            if (secret) input.contentType = TMP_InputField.ContentType.Password;
+            input.onSubmit.AddListener(_ => { if (secret) Submit(); else password.ActivateInputField(); });
+            return input;
+        }
+
+        private static RectTransform Box(Transform parent,string key,int x,int y,int w,int h,Color color)
+        {
+            var obj = new GameObject(key,typeof(RectTransform),typeof(Image));
+            var r = (RectTransform)obj.transform;
+            r.SetParent(parent,false);
+            r.anchorMin = r.anchorMax = r.pivot = Center;
+            r.sizeDelta = new Vector2(w,h);
+            r.anchoredPosition = new Vector2(x,y);
+            obj.GetComponent<Image>().color = color;
+            return r;
+        }
+
+        private TMP_Text Label(Transform parent,string text,int x,int y,int w,int h,int size,Color color)
+        {
+            var t = new GameObject("Text",typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            t.transform.SetParent(parent,false);
+            t.rectTransform.sizeDelta = new Vector2(w,h);
+            t.rectTransform.anchoredPosition = new Vector2(x,y);
+            t.font = font;
+            t.fontSize = size;
+            t.color = color;
+            t.richText = false;
+            t.raycastTarget = false;
+            t.alignment = TextAlignmentOptions.Center;
+            t.overflowMode = TextOverflowModes.Ellipsis;
+            t.text = text;
+            return t;
+        }
+
+        private Button MakeButton(Transform parent,string key,string caption,int x,int y,int w,
+            Color bg,Color fg,UnityEngine.Events.UnityAction click)
+        {
+            var rect = Box(parent,key,x,y,w,64,bg);
+            var b = rect.gameObject.AddComponent<Button>();
+            b.targetGraphic = rect.GetComponent<Image>();
+            b.onClick.AddListener(click);
+            Label(rect,caption,0,0,w-14,48,23,fg).textWrappingMode = TextWrappingModes.NoWrap;
+            return b;
+        }
+    }
+}
+#endif
