@@ -12,7 +12,7 @@ using UnityEngine.UI;
 namespace RestaurantVirtualTraining.UI.TrainingApp
 {
     /// <summary>可选的本机员工会话。仅挂在主菜单下，未登录时不发出任何请求。</summary>
-    public sealed class EmployeeLogin : MonoBehaviour
+    public sealed partial class EmployeeLogin : MonoBehaviour
     {
         [Serializable]
         private class LoginData
@@ -24,6 +24,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         [Serializable]
         private class Account
         {
+            public int id = 0;
             public string token = "", name = "", position = "";
         }
 
@@ -52,13 +53,14 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public string EmployeeName => account?.name;
         public string Position => account?.position;
 
-        public static void Mount(GameObject panel)
+        public static void Mount(GameObject panel, TrainingAppFlowController flow)
         {
             var sample = panel.GetComponentInChildren<TMP_Text>(true);
             if (!sample || !sample.font || panel.TryGetComponent<EmployeeLogin>(out _)) return;
             var login = panel.AddComponent<EmployeeLogin>();
             login.font = sample.font;
             login.Build();
+            login.BindLearning(flow);
         }
 
         private void Build()
@@ -92,11 +94,14 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             heading.text = account == null ? "员工登录" : entry.text;
             action.text = account == null ? "登录" : "退出账号";
             hint.text = account == null ? "使用店长创建的账号登录，也可返回主菜单直接练习。" : "当前账号已登录";
+            if (account == null && unsent.Count>0)
+                hint.text = "有学习记录待同步，请在关闭程序前重新登录原账号。";
             if (account == null) username.ActivateInputField();
         }
 
         private void Close()
         {
+            CloseLearning();
             generation++;
             pending = false;
             confirm.interactable = true;
@@ -114,6 +119,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             if (!shade) return;
             var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (learningPanel && learningPanel.activeSelf && kb != null && kb.escapeKey.wasPressedThisFrame)
+                CloseLearning();
             if (shade.activeSelf && kb != null && kb.escapeKey.wasPressedThisFrame) Close();
             if (account != null && !pending && Time.unscaledTime >= nextCheck)
             {
@@ -139,7 +146,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             bool valid = await Send(current, false);
             if (!this || account != current || valid) return;
             account = null;
-            entry.text = "员工登录";
+            ShowLearningEntry();
+            entry.text = LoginCaption;
             if (shade.activeSelf)
             {
                 Open();
@@ -154,7 +162,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             {
                 _ = Send(account, true);
                 account = null;
-                entry.text = "员工登录";
+                ShowLearningEntry();
+                entry.text = LoginCaption;
                 username.text = "";
                 Close();
                 return;
@@ -191,6 +200,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     return;
                 }
                 account = user;
+                ShowLearningEntry();
                 nextCheck = Time.unscaledTime + 60;
                 string job = user.position == "hall" ? "前厅" : user.position == "kitchen" ? "后厨" : "综合岗位";
                 entry.text = job + "  ·  " + user.name;

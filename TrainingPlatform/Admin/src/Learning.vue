@@ -1,0 +1,175 @@
+<script setup>
+import {computed, onMounted, ref} from 'vue'
+import {ElDialog, ElMessage, ElMessageBox} from 'element-plus'
+import {Plus, Refresh} from '@element-plus/icons-vue'
+
+const props=defineProps(['api','page','positions'])
+const archive=props.page==='学习档案'
+const states={pending:'待学习',started:'已开始',failed:'待复训',interrupted:'已中断',passed:'已通过',withdrawn:'已撤回'}
+const busy=ref(false), error=ref(''), search=ref(''), status=ref(''), module=ref('')
+const staff=ref([]), selected=ref(0), tasks=ref([]), modules=ref({}), records=ref([])
+const dialog=ref(false), draft=ref({}), job=ref(''), detail=ref(null)
+const active=computed(()=>staff.value.filter(e=>e.enabled && (!job.value||e.position===job.value)))
+const employee=computed(()=>staff.value.find(e=>e.id===selected.value))
+const current=computed(()=>tasks.value.filter(t=>t.state!=='withdrawn'))
+const passed=computed(()=>current.value.filter(t=>t.state==='passed').length)
+const elapsed=computed(()=>records.value.reduce((sum,r)=>sum+r.seconds,0))
+const list=computed(()=>(archive?records.value:tasks.value).filter(t=>
+  (!module.value||t.module===module.value) &&
+  (!status.value||t.state===status.value) &&
+  [t.title,t.name,t.number,modules.value[t.module]].some(x=>x?.toLowerCase().includes(search.value.trim().toLowerCase()))
+))
+function duration(n){return Math.floor(n/60)+' 分 '+n%60+' 秒'}
+function date(days=0){
+  const d=new Date()
+  d.setDate(d.getDate()+days)
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+}
+async function execute(fn){
+  if(busy.value)return
+  busy.value=true
+  error.value=''
+  try { await fn() }
+  catch(e) {error.value=e instanceof TypeError||e.name==='TimeoutError'?'无法连接培训服务，请稍后刷新。':e.message}
+  finally {busy.value=false}
+}
+async function loadProfile(){
+  tasks.value=[]
+  records.value=[]
+  if(!selected.value)return
+  const data=await props.api('training/employees/'+selected.value)
+  tasks.value=data.assignments
+  records.value=data.records
+}
+async function refresh(){
+  const [people,data]=await Promise.all([props.api('employees'),props.api('training/assignments')])
+  staff.value=people
+  modules.value=data.modules
+  if(archive){
+    if(!employee.value)selected.value=people[0]?.id||0
+    await loadProfile()
+  }else tasks.value=data.items
+}
+function create(){
+  job.value=''
+  error.value=''
+  draft.value={title:'',module:'',instructions:'',due:date(7),employees:[]}
+  dialog.value=true
+}
+function issue(){
+  execute(async()=>{
+    const res=await props.api('training/assignments','POST',draft.value)
+    dialog.value=false
+    search.value=status.value=module.value=''
+    ElMessage.success('已下发给 '+res.count+' 名员工')
+    await refresh()
+  })
+}
+async function withdraw(t){
+  try {await ElMessageBox.confirm('撤回 '+t.name+' 的「'+t.title+'」？已保存的记录会保留，未同步的结果将无法提交。','撤回任务',{confirmButtonText:'撤回',cancelButtonText:'取消'})}
+  catch{return}
+  execute(async()=>{await props.api('training/assignments/'+t.id+'/withdraw','POST');await refresh()})
+}
+onMounted(()=>execute(refresh))
+</script>
+
+<template>
+  <div class="heading">
+    <div><h1>{{page}}</h1>
+      <p v-if="!archive">按人统计 · {{current.length}} 份有效任务，{{passed}} 份已通过，{{current.filter(t=>t.overdue).length}} 份已逾期</p>
+      <p v-else>{{employee ? positions[employee.position]+' · '+(employee.enabled?'在用账号':'已停用') : '请先添加员工'}}</p>
+    </div>
+    <select v-if="archive" v-model="selected" aria-label="选择员工" :disabled="busy" @change="execute(loadProfile)">
+      <option v-for="e in staff" :key="e.id" :value="e.id">{{e.number}} · {{e.name}}</option>
+    </select>
+    <button v-else class="primary" :disabled="busy" @click="create"><el-icon><Plus/></el-icon>下发任务</button>
+  </div>
+  <div class="stats" v-if="archive">
+    <section>任务通过<b>{{passed}} / {{current.length}}</b></section>
+    <section>学习次数<b>{{records.length}}</b></section>
+    <section>累计用时<b>{{duration(elapsed)}}</b></section>
+    <section>累计错误<b>{{records.reduce((s,r)=>s+r.errors,0)}} 次</b></section>
+  </div>
+  <section>
+    <div class="tools">
+      <input v-model="search" aria-label="查找记录" :placeholder="archive?'搜索标题或模块':'搜索工号、姓名或任务'">
+      <select v-model="module" aria-label="筛选模块"><option value="">全部模块</option><option v-for="(v,k) in modules" :key="k" :value="k">{{v}}</option></select>
+      <select v-model="status" aria-label="筛选进度"><option value="">全部进度</option>
+        <template v-for="(v,k) in states" :key="k"><option v-if="!archive || !['pending','withdrawn'].includes(k)" :value="k">{{v}}</option></template>
+      </select>
+      <button :disabled="busy" @click="execute(refresh)"><el-icon><Refresh/></el-icon>刷新</button>
+    </div>
+    <p class="error" role="alert" v-if="error&&!dialog">{{error}}</p>
+    <div class="scroll">
+      <table v-if="!archive"><thead><tr><th>任务 / 模块</th><th>员工</th><th>截止日期</th><th>尝试次数</th><th>进度</th><th>操作</th></tr></thead>
+        <tbody><tr v-for="t in list" :key="t.id">
+          <td><b>{{t.title}}</b><small>{{modules[t.module]}} · #{{t.id}}</small><small v-if="t.instructions">{{t.instructions}}</small></td>
+          <td>{{t.name}}<small>{{t.number}}</small></td>
+          <td>{{t.due}}<small v-if="t.overdue" class="off">已逾期</small></td><td>{{t.attempts}}</td>
+          <td><span :class="['badge',t.state]">{{states[t.state]}}</span></td>
+          <td><button v-if="!['passed','withdrawn'].includes(t.state)" :disabled="busy" @click="withdraw(t)">撤回</button></td>
+        </tr></tbody>
+      </table>
+      <table v-else><thead><tr><th>学习内容</th><th>开始时间</th><th>用时</th><th>错误</th><th>分数</th><th>结果</th><th>记录</th></tr></thead>
+        <tbody><tr v-for="r in list" :key="r.id">
+          <td><b>{{modules[r.module]}}</b><small>{{r.title}} {{r.assignmentId?'#'+r.assignmentId:''}}</small></td>
+          <td>{{r.started}}</td><td>{{r.finished?duration(r.seconds):'—'}}</td><td>{{r.finished?r.errors:'—'}}</td><td>{{r.score>=0?r.score:'—'}}</td>
+          <td><span :class="['badge',r.state]">{{states[r.state]}}</span></td>
+          <td><button @click="detail=r">明细</button></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <p v-if="!list.length" class="empty">{{busy?'正在读取…':archive?'没有符合条件的学习记录':'没有符合条件的任务'}}</p>
+  </section>
+  <p v-if="archive">学习次数包含自主学习、中断和复训。用时与错误按已回传结果累计，未计分的模块显示“—”。</p>
+  <el-dialog v-model="dialog" title="下发培训任务" width="min(560px,94vw)" :show-close="!busy" :close-on-click-modal="false" :close-on-press-escape="!busy">
+    <form @submit.prevent="issue">
+      <div class="fields">
+        <label>训练模块<select v-model="draft.module" required><option value="" disabled>请选择模块</option><option v-for="(v,k) in modules" :key="k" :value="k">{{v}}</option></select></label>
+        <label>截止日期<input type="date" :min="date()" max="9999-12-31" required v-model="draft.due"></label>
+      </div>
+      <label>任务标题<input required maxlength="60" v-model.trim="draft.title" placeholder="例如 新员工首周接单练习"></label>
+      <label>训练要求（选填）<input maxlength="200" v-model.trim="draft.instructions" placeholder="例如 核对桌号后再模拟收款"></label>
+      <div class="recipients">
+        <select v-model="job" aria-label="按岗位选人" @change="draft.employees=[]"><option value="">全部岗位</option><option v-for="(v,k) in positions" :key="k" :value="k">{{v}}</option></select>
+        <button type="button" @click="draft.employees=active.map(e=>e.id)">全选</button>
+        <button type="button" @click="draft.employees=[]">清空</button>
+        <span>已选 {{draft.employees?.length}} 人</span>
+      </div>
+      <div class="people">
+        <label v-for="e in active" :key="e.id"><input type="checkbox" :value="e.id" v-model="draft.employees"> {{e.name}} · {{e.number}} · {{positions[e.position]}}</label>
+        <p v-if="!active.length">该范围没有已启用的员工</p>
+      </div>
+      <p class="error" v-if="error" role="alert">{{error}}</p>
+      <div class="actions"><button type="button" :disabled="busy" @click="dialog=false;error=''">取消</button><button class="primary" :disabled="busy||!draft.employees?.length">确认下发</button></div>
+    </form>
+  </el-dialog>
+  <el-dialog :model-value="!!detail" @close="detail=null" title="学习记录明细" width="min(560px,94vw)">
+    <template v-if="detail"><b>{{modules[detail.module]}} · {{states[detail.state]}}</b>
+      <p>{{detail.title}} · {{detail.started}} 至 {{detail.finished||'未收到结算'}}</p>
+      <h3>操作与结果</h3><pre>{{detail.summary||'暂无结算摘要'}}</pre>
+      <h3>错误步骤与提示</h3><pre>{{detail.details||(detail.errors?'模块仅提供了错误次数':'暂无错误明细')}}</pre>
+    </template>
+  </el-dialog>
+</template>
+
+<style>
+nav,.stats,.recipients{display:flex;gap:12px}
+nav{border-bottom:1px solid #d3dfd8;margin-top:22px}
+nav button{padding:12px 18px;color:#5d7268;font-size:16px;border-radius:0}
+nav button[aria-current]{color:var(--green);border-bottom:3px solid var(--green)}
+nav+.heading{margin-top:32px;flex-wrap:wrap;gap:16px}
+.heading select{max-width:100%}
+.stats{margin-bottom:18px;flex-wrap:wrap}
+.stats section{flex:1;min-width:115px;padding:18px 23px;color:#637a70;font-size:14px}
+.stats b{display:block;color:var(--green);margin-top:6px;font-size:22px}
+.tools>input{margin-right:auto}
+small{display:block;color:#62776e;font-size:13px;white-space:pre-line}
+.badge{display:inline-block;padding:4px 10px;border-radius:6px;color:#496460;background:#eef3f2;white-space:nowrap}
+.badge.passed{color:#10624b;background:#e2f3eb}
+.badge.failed,.badge.interrupted{color:#994619;background:#fff0df}
+.recipients{align-items:center;flex-wrap:wrap;margin:20px 0 10px}
+.people{border:1px solid #dbe4df;padding:8px 16px;border-radius:8px;max-height:140px;overflow:auto}
+.people label{margin:0;padding:6px 0;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.7;background:#f2f6f3;padding:12px}
+</style>

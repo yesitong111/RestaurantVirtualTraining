@@ -42,6 +42,66 @@ Request-TrainingApi PUT "employees/$id" 403 $employee $ticket | Out-Null
 $list = Request-TrainingApi GET employees 200 $null $manager
 $found = $list | Where-Object id -eq $id
 if (!$found -or ($found.PSObject.Properties.Name -match 'password|hash')) { throw '员工列表异常' }
+# 任务权限、原子下发、补交和复训。另建一名员工验证档案隔离。
+$other = $employee.Clone()
+$other.number=$other.username=$code+'-2'
+$secondId=(Request-TrainingApi POST employees 201 $other $manager).id
+$otherTicket=(Request-TrainingApi POST login 200 @{username=$other.username;password=$other.password;role='employee'}).token
+$issue=@{title='测试培训';instructions='依序打扫';module='CleanHall';employees=@($id,$secondId);due=(Get-Date).AddDays(3).ToString('yyyy-MM-dd')}
+Request-TrainingApi POST training/assignments 403 $issue $ticket | Out-Null
+Request-TrainingApi GET "training/employees/$id" 403 $null $ticket | Out-Null
+Request-TrainingApi GET learning/records 403 $null $manager | Out-Null
+$issue.module='Unknown'
+Request-TrainingApi POST training/assignments 400 $issue $manager | Out-Null
+$issue.module='CleanHall'
+$issue.employees=@($id,-1)
+Request-TrainingApi POST training/assignments 400 $issue $manager | Out-Null
+$issue.employees=@($id,$secondId,$id)
+if ((Request-TrainingApi POST training/assignments 200 $issue $manager).count -ne 2){throw '下发人数异常'}
+$mine=(Request-TrainingApi GET learning/assignments 200 $null $ticket).items
+if ($mine.Count -ne 1 -or $mine[0].userId -ne $id -or $mine[0].state -ne 'pending'){throw '任务归属或状态错误'}
+$task=$mine[0].id
+$attempt=@{assignmentId=$task;module='CleanHall';state='started';key=[guid]::NewGuid().ToString('N');score=-1;errors=0;seconds=0}
+Request-TrainingApi POST learning/attempts 409 $attempt $otherTicket | Out-Null
+$attempt.module='CleanKitchen'
+Request-TrainingApi POST learning/attempts 409 $attempt $ticket | Out-Null
+$attempt.module='CleanHall'
+Request-TrainingApi POST learning/attempts 204 $attempt $ticket
+$attempt.state='failed'
+$attempt.score=75
+$attempt.errors=5
+$attempt.seconds=42
+$attempt.details='先取前厅抹布'
+Request-TrainingApi POST learning/attempts 204 $attempt $ticket
+$attempt.state='passed'
+Request-TrainingApi POST learning/attempts 204 $attempt $ticket
+$first=(Request-TrainingApi GET learning/records 200 $null $ticket).items
+if ($first.Count -ne 1 -or $first[0].state -ne 'failed' -or $first[0].details -ne $attempt.details){throw '重复结算覆盖结果'}
+$attempt.key=[guid]::NewGuid().ToString('N')
+$attempt.score=100
+$attempt.errors=0
+$attempt.details=''
+Request-TrainingApi POST learning/attempts 204 $attempt $ticket
+$attempt.state='started'
+Request-TrainingApi POST learning/attempts 204 $attempt $ticket
+$attempt.key=[guid]::NewGuid().ToString('N')
+$attempt.assignmentId=0
+$attempt.state='interrupted'
+Request-TrainingApi POST learning/attempts 204 $attempt $ticket
+$archive=Request-TrainingApi GET "training/employees/$id" 200 $null $manager
+if ($archive.assignments[0].state -ne 'passed' -or $archive.assignments[0].attempts -ne 2 -or
+    $archive.records.Count -ne 3 -or $archive.records[0].assignmentId -ne 0 -or
+    $archive.records[1].score -ne 100 -or $archive.records[2].errors -ne 5){throw '档案或复训状态异常'}
+if ((Request-TrainingApi GET learning/records 200 $null $otherTicket).items.Count -ne 0){throw '档案未隔离'}
+Request-TrainingApi POST "training/assignments/$task/withdraw" 409 $null $manager | Out-Null
+$otherTask=(Request-TrainingApi GET learning/assignments 200 $null $otherTicket).items[0].id
+Request-TrainingApi POST "training/assignments/$otherTask/withdraw" 204 $null $manager
+$attempt.assignmentId=$otherTask
+Request-TrainingApi POST learning/attempts 409 $attempt $otherTicket | Out-Null
+$other.enabled=$false
+$other.revision=1
+Request-TrainingApi PUT "employees/$secondId" 204 $other $manager
+
 $employee.revision = $found.revision
 $employee.password = [guid]::NewGuid().ToString()
 $employee.position = 'general'

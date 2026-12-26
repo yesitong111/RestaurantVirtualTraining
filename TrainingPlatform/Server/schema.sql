@@ -30,3 +30,38 @@ CREATE TABLE IF NOT EXISTS sessions (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     INDEX (expires_at)
 );
+
+CREATE TABLE IF NOT EXISTS assignments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    issued_by INT NOT NULL,
+    module VARCHAR(32) NOT NULL,
+    title VARCHAR(60) NOT NULL,
+    instructions VARCHAR(200) NOT NULL,
+    due DATE NOT NULL,
+    issued DATETIME NOT NULL,
+    withdrawn DATETIME,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (issued_by) REFERENCES users(id),
+    INDEX (user_id, due)
+);
+
+CREATE TABLE IF NOT EXISTS attempts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    client_key CHAR(32) NOT NULL,
+    assignment_id INT,
+    module VARCHAR(32) NOT NULL,
+    state VARCHAR(16) NOT NULL,
+    started DATETIME NOT NULL,
+    finished DATETIME,
+    seconds INT NOT NULL DEFAULT 0,
+    errors INT NOT NULL DEFAULT 0,
+    score INT,
+    summary TEXT NOT NULL,
+    details TEXT NOT NULL,
+    UNIQUE (user_id, client_key),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (assignment_id) REFERENCES assignments(id),
+    INDEX (assignment_id, id)
+);

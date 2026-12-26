@@ -1,0 +1,158 @@
+using Dapper;
+using MySqlConnector;
+
+static class Learning
+{
+    // 键与 Unity TrainingModuleId 对应。网页同样从此处读取模块目录。
+    static readonly Dictionary<string,string> Modules = new()
+    {
+        ["IngredientKnowledge"]="食材与设备认知", ["ChickenStock"]="鸡汤熬制",
+        ["BrothPrep"]="汤底调制", ["NoodleServing"]="米线煮制与装碗",
+        ["CounterOrder"]="吧台点餐", ["FrontService"]="前厅服务",
+        ["Dishwashing"]="餐具清洗", ["CleanHall"]="前厅打扫",
+        ["CleanKitchen"]="后厨打扫", ["CloseStore"]="打烊综合联训",
+        ["FullWorkflow"]="全流程联训", ["StationAssessment"]="岗位考核"
+    };
+
+    record Issue(string? Title,string? Module,string? Instructions,DateOnly Due,int[]? Employees);
+    record Attempt(string? Key,int AssignmentId,string? Module,string? State,int Seconds,
+        int Errors,int Score,string? Summary,string? Details);
+
+    static Account Current(HttpContext context) => (Account)context.Items["account"]!;
+    static IResult Invalid(string message) => Results.BadRequest(new {message});
+
+    public static void Map(RouteGroupBuilder api,Func<MySqlConnection> open)
+    {
+        var admin=api.MapGroup("/training");
+        admin.AddEndpointFilter(async (ctx,next) => Current(ctx.HttpContext).Role=="admin"
+            ? await next(ctx) : Results.StatusCode(403));
+
+        admin.MapGet("/assignments", async () => Results.Ok(new {
+            modules=Modules, items=await Tasks(open,null)
+        }));
+        admin.MapPost("/assignments", async Task<IResult>(HttpContext ctx,Issue request) =>
+        {
+            if (request.Employees is not {Length:>0 and <=500} || request.Module==null ||
+                !Modules.ContainsKey(request.Module) || string.IsNullOrWhiteSpace(request.Title) ||
+                request.Title.Length>60 || request.Title.Any(char.IsControl) ||
+                request.Instructions?.Length>200 || request.Due<DateOnly.FromDateTime(DateTime.Today))
+                return Invalid("请选择有效员工、模块和截止日期，标题限 60 字，说明限 200 字。");
+
+            var ids=request.Employees.Distinct().Order().ToArray();
+            await using var db=open();
+            await db.OpenAsync();
+            await using var tx=await db.BeginTransactionAsync();
+            var valid=await db.QueryAsync<int>("""
+                SELECT id FROM users WHERE id IN @ids AND role='employee' AND enabled=1 FOR UPDATE
+                """,new {ids},tx);
+            if (valid.Count()!=ids.Length) return Invalid("包含已停用或不存在的员工，请刷新后重新选择。");
+            await db.ExecuteAsync("""
+                INSERT INTO assignments(user_id,issued_by,module,title,instructions,due,issued)
+                VALUES (@id,@issuer,@Module,@title,@note,@due,NOW())
+                """,ids.Select(id=>new { id,issuer=Current(ctx).Id,request.Module,
+                    title=request.Title.Trim(),note=request.Instructions?.Trim()??"",
+                    due=request.Due.ToDateTime(TimeOnly.MinValue)}),tx);
+            await tx.CommitAsync();
+            return Results.Ok(new {count=ids.Length});
+        });
+        admin.MapPost("/assignments/{id:int:min(1)}/withdraw", async Task<IResult>(int id) =>
+        {
+            await using var db=open();
+            var changed=await db.ExecuteAsync("""
+                UPDATE assignments SET withdrawn=NOW() WHERE id=@id AND withdrawn IS NULL
+                AND NOT EXISTS (SELECT 1 FROM attempts WHERE assignment_id=@id AND state='passed')
+                """,new {id});
+            return changed==1 ? Results.NoContent() : Results.Conflict(new {message="任务已通过、已撤回或不存在。"});
+        });
+        admin.MapGet("/employees/{id:int:min(1)}", async (int id)=> Results.Ok(new {
+            assignments=await Tasks(open,id), records=await Records(open,id)
+        }));
+
+        var mine=api.MapGroup("/learning");
+        mine.AddEndpointFilter(async (ctx,next) => Current(ctx.HttpContext).Role=="employee"
+            ? await next(ctx) : Results.StatusCode(403));
+        mine.MapGet("/assignments", async (HttpRequest request) =>
+            Results.Ok(new {items=await Tasks(open,Current(request.HttpContext).Id)}));
+        mine.MapGet("/records", async (HttpRequest request) =>
+            Results.Ok(new {items=await Records(open,Current(request.HttpContext).Id)}));
+        mine.MapPost("/attempts", (HttpContext c,Attempt a)=> Save(open,Current(c).Id,a));
+    }
+
+    static async Task<IEnumerable<dynamic>> Tasks(Func<MySqlConnection> open,int? owner)
+    {
+        await using var db=open();
+        return await db.QueryAsync("""
+            SELECT t.id,t.user_id AS userId,u.name,u.number,t.module,t.title,t.instructions,
+              DATE_FORMAT(t.due,'%Y-%m-%d') AS due, DATE_FORMAT(t.issued,'%Y-%m-%d %H:%i') AS issued,
+              IF(t.due<CURDATE() AND t.withdrawn IS NULL AND p.passed IS NULL,1,0) AS overdue,
+              COALESCE(p.total,0) AS attempts,
+              CASE WHEN t.withdrawn IS NOT NULL THEN 'withdrawn'
+                   WHEN p.passed IS NOT NULL THEN 'passed'
+                   ELSE COALESCE(a.state,'pending') END AS state
+            FROM assignments t JOIN users u ON u.id=t.user_id
+            LEFT JOIN (SELECT assignment_id,MAX(id) AS latest,COUNT(*) AS total,
+                        MAX(CASE WHEN state='passed' THEN id END) AS passed
+                       FROM attempts WHERE assignment_id IS NOT NULL
+                       AND (@owner IS NULL OR user_id=@owner) GROUP BY assignment_id) p ON p.assignment_id=t.id
+            LEFT JOIN attempts a ON a.id=p.latest
+            WHERE (@owner IS NULL OR t.user_id=@owner)
+            ORDER BY t.withdrawn IS NOT NULL,p.passed IS NOT NULL,t.due,t.id DESC
+            """,new {owner});
+    }
+
+    static async Task<IEnumerable<dynamic>> Records(Func<MySqlConnection> open,int owner)
+    {
+        await using var db=open();
+        return await db.QueryAsync("""
+            SELECT a.id,a.module,COALESCE(a.assignment_id,0) AS assignmentId,COALESCE(t.title,'自主学习') AS title,
+              DATE_FORMAT(a.started,'%Y-%m-%d %H:%i:%s') AS started,
+              DATE_FORMAT(a.finished,'%Y-%m-%d %H:%i:%s') AS finished,
+              a.seconds,a.errors,COALESCE(a.score,-1) AS score,a.state,a.summary,a.details
+            FROM attempts a LEFT JOIN assignments t ON t.id=a.assignment_id
+            WHERE a.user_id=@owner ORDER BY a.id DESC
+            """,new {owner});
+    }
+
+    static async Task<IResult> Save(Func<MySqlConnection> open,int owner,Attempt a)
+    {
+        if (!Guid.TryParseExact(a.Key,"N",out _) || a.Module==null || !Modules.ContainsKey(a.Module) ||
+            a.AssignmentId<0 || a.State is not ("started" or "passed" or "failed" or "interrupted") ||
+            a.Seconds is <0 or >604800 || a.Errors<0 || a.Score is <-1 or >100 ||
+            a.Summary?.Length>1600 || a.Details?.Length>1200)
+            return Invalid("学习记录格式错误。");
+
+        await using var db=open();
+        await db.OpenAsync();
+        await using var tx=await db.BeginTransactionAsync();
+        var args=new {owner,a.Key,a.Module,a.AssignmentId,a.State,a.Seconds,a.Errors,
+            score=a.State is "passed" or "failed" ? a.Score : -1,
+            summary=a.Summary??"", details=a.Details??""};
+        if (a.AssignmentId!=0)
+        {
+            var task=await db.QuerySingleOrDefaultAsync<int?>("""
+                SELECT id FROM assignments WHERE id=@AssignmentId AND user_id=@owner
+                AND module=@Module AND withdrawn IS NULL FOR UPDATE
+                """,args,tx);
+            if (task==null) return Results.Conflict(new {message="任务不可用，请刷新列表。"});
+        }
+        // 同一轮使用固定键。允许先收到结算，晚到的开始通知和重复结算均不覆盖终态。
+        await db.ExecuteAsync("""
+            INSERT INTO attempts(user_id,client_key,assignment_id,module,state,started,summary,details)
+            VALUES (@owner,@Key,NULLIF(@AssignmentId,0),@Module,'started',NOW(),'','')
+            ON DUPLICATE KEY UPDATE id=id
+            """,args,tx);
+        var match=await db.ExecuteScalarAsync<int>("""
+            SELECT COUNT(*) FROM attempts WHERE user_id=@owner AND client_key=@Key
+            AND module=@Module AND COALESCE(assignment_id,0)=@AssignmentId
+            """,args,tx);
+        if (match==0) return Results.Conflict();
+        if (a.State!="started")
+            await db.ExecuteAsync("""
+                UPDATE attempts SET state=@State,finished=NOW(),seconds=@Seconds,errors=@Errors,
+                    score=NULLIF(@score,-1),summary=@summary,details=@details
+                WHERE user_id=@owner AND client_key=@Key AND state='started'
+                """,args,tx);
+        await tx.CommitAsync();
+        return Results.NoContent();
+    }
+}

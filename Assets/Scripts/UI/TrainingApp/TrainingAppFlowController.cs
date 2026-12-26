@@ -89,6 +89,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public event Action<TrainingUiScreen> OnScreenChanged;
         public event Action OnSessionStarted;
+        public event Action OnSessionRestarting;
+        public System.Collections.Generic.IReadOnlyList<string> BrothErrorLog => brothController?.Score?.errorLog;
         public event Action OnSessionEnded;
         public event Action OnOrderCompleted;
 
@@ -127,7 +129,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             else
                 EnterFreePlay();
 #if UNITY_EDITOR || UNITY_STANDALONE_WIN
-            if (mainMenuPanel) EmployeeLogin.Mount(mainMenuPanel);
+            if (mainMenuPanel) EmployeeLogin.Mount(mainMenuPanel, this);
 #endif
         }
 
@@ -338,6 +340,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public void BeginSession()
         {
+            if (_sessionActive) OnSessionRestarting?.Invoke();
             _sessionActive = true;
             _paused = false;
             _sessionErrors = 0;

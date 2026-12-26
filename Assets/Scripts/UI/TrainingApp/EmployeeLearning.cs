@@ -1,0 +1,341 @@
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace RestaurantVirtualTraining.UI.TrainingApp
+{
+    public sealed partial class EmployeeLogin
+    {
+        [Serializable] private class Attempt
+        {
+            public string key, module, state, summary = "", details = "";
+            public int assignmentId, seconds, errors, score = -1;
+        }
+
+        [Serializable] private class LearningRow
+        {
+            public int id = 0, seconds = 0, errors = 0, score = -1, overdue = 0;
+            public string module = "", state = "", title = "", instructions = "", due = "";
+            public string started = "", summary = "", details = "";
+        }
+
+        [Serializable] private class LearningList { public LearningRow[] items = null; }
+        private TrainingAppFlowController learningFlow;
+        private CognitionPanelController cognition;
+        private LearningRow selection;
+        private Attempt activeAttempt;
+        private float startedAt;
+        private readonly Dictionary<string,(int owner,Attempt value)> unsent = new();
+        private readonly HashSet<string> sending = new();
+        private readonly HashSet<int> withdrawn = new();
+
+        private Button learningEntry;
+        private GameObject learningPanel;
+        private RectTransform content;
+        private TMP_Text notice;
+        private LearningRow[] rows;
+        private int page, version;
+        private bool history;
+        private const int PageSize = 4;
+
+        private void BindLearning(TrainingAppFlowController flow)
+        {
+            learningFlow = flow;
+            flow.OnSessionStarted += StartAttempt;
+            flow.OnSessionRestarting += Interrupt;
+            flow.OnScreenChanged += ScreenChanged;
+            learningEntry = MakeButton(transform,"MyLearning","我的学习",0,0,214,Green,Color.white,()=>Load(false));
+            var rect = (RectTransform)learningEntry.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+            rect.anchoredPosition = new Vector2(-342,-36);
+            learningEntry.gameObject.SetActive(false);
+            var layer = Box(transform,"LearningPanel",0,0,0,0,new Color(0,.08f,.06f,.60f));
+            layer.anchorMin = Vector2.zero;
+            layer.anchorMax = Vector2.one;
+            learningPanel = layer.gameObject;
+            var card = Box(layer,"LearningCard",0,0,960,718,Color.white);
+            MakeButton(card,"MyTasks","培训任务",-348,298,192,Green,Color.white,()=>Load(false));
+            MakeButton(card,"MyRecords","学习档案",-138,298,192,Pale,Green,()=>Load(true));
+            MakeButton(card,"CloseLearning","返回主菜单",337,298,214,Pale,Green,CloseLearning);
+            notice = Label(card,"",0,216,892,68,21,Green);
+            content = Box(card,"Contents",0,-78,898,502,Color.clear);
+            learningPanel.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (!learningFlow) return;
+            learningFlow.OnSessionStarted -= StartAttempt;
+            learningFlow.OnSessionRestarting -= Interrupt;
+            learningFlow.OnScreenChanged -= ScreenChanged;
+        }
+
+        private void ShowLearningEntry()
+        {
+            CloseLearning();
+            learningEntry.gameObject.SetActive(account != null);
+            if (account != null) RetryPending();
+        }
+
+        private string LoginCaption => unsent.Count > 0 ? "员工登录 · 待同步" : "员工登录";
+
+        private void ScreenChanged(TrainingUiScreen screen)
+        {
+            if (account == null) return;
+            switch (screen)
+            {
+                case TrainingUiScreen.IngredientKnowledge:
+                    cognition = FindAnyObjectByType<CognitionPanelController>();
+                    StartAttempt();
+                    break;
+                case TrainingUiScreen.Result:
+                    Finish(learningFlow.LastPassed ? "passed" : "failed", learningFlow.LastResultSummary);
+                    break;
+                case TrainingUiScreen.MainMenu:
+                case TrainingUiScreen.ModuleSelect:
+                    Interrupt();
+                    selection = null;
+                    RetryPending();
+                    break;
+            }
+        }
+
+        private void StartAttempt()
+        {
+            if (account == null || learningFlow.CurrentMode == TrainingSessionMode.FreePlay) return;
+            string module = learningFlow.CurrentModule.ToString();
+            if (module != selection?.module) selection = null;
+            startedAt = Time.time;
+            activeAttempt = new Attempt { key=Guid.NewGuid().ToString("N"), module=module,
+                assignmentId=selection?.id ?? 0, state="started" };
+            _ = Upload(account, activeAttempt, false);
+        }
+
+        private void Interrupt()
+        {
+            if (activeAttempt == null) return;
+            if (activeAttempt.module == nameof(TrainingModuleId.IngredientKnowledge) && cognition)
+            {
+                bool all = cognition.EntryCount > 0 && cognition.ViewedCount == cognition.EntryCount;
+                Finish(all ? "passed" : "interrupted", $"已浏览 {cognition.ViewedCount}/{cognition.EntryCount} 项食材与设备。");
+                return;
+            }
+            Finish("interrupted","本轮在结算前结束。");
+        }
+
+        private static string Limit(string value,int max)
+        {
+            if (string.IsNullOrEmpty(value)) return "";
+            if (value.Length <= max) return value;
+            return value.Substring(0,char.IsHighSurrogate(value[max-2]) ? max-2 : max-1) + "…";
+        }
+
+        private void Finish(string state,string summary)
+        {
+            var a = activeAttempt;
+            if (a == null || account == null) return;
+            activeAttempt = null;
+            a.state = state;
+            a.seconds = Mathf.Max(0,Mathf.FloorToInt(Time.time-startedAt));
+            a.summary = Limit(summary,1600);
+            if (a.module != nameof(TrainingModuleId.IngredientKnowledge))
+            {
+                a.errors = learningFlow.SessionErrorCount;
+                // 使用结算报告原有总分，只有进度或通过判定的模块不推算分数。
+                var total = Regex.Match(a.summary,@"(?:^|\n)总分：\s*(\d+)");
+                if (total.Success && int.TryParse(total.Groups[1].Value,out int points)) a.score = points;
+                var log = new List<string>();
+                var shared = learningFlow.SharedOrderSession;
+                if (shared && shared.ErrorLog != null) log.AddRange(shared.ErrorLog);
+                if (a.module is "BrothPrep" or "FullWorkflow" or "StationAssessment" or "NoodleServing"
+                    && learningFlow.BrothErrorLog != null) log.AddRange(learningFlow.BrothErrorLog);
+                a.details = Limit(string.Join("\n",log.Select(RelativeTime)),1200);
+            }
+            unsent[a.key] = (account.id,a);
+            RetryPending();
+        }
+
+        private string RelativeTime(string line)
+        {
+            if (string.IsNullOrEmpty(line)) return "";
+            // 原始日志中的时间来自游戏启动时钟，转换为本轮内的时间。
+            int end = line.IndexOf(']');
+            if (line[0]!='[' || end<2 || !float.TryParse(line.Substring(1,end-1),
+                NumberStyles.Float,CultureInfo.CurrentCulture,out float time)) return line;
+            return "["+TrainingAppFlowController.FormatTime(Mathf.Max(0,time-startedAt))+line.Substring(end);
+        }
+
+        private void RetryPending()
+        {
+            if (account == null) return;
+            foreach (var item in unsent.Values.ToArray())
+                if (item.owner == account.id && sending.Add(item.value.key)) _ = Upload(account,item.value,true);
+            UpdateSyncLabel();
+        }
+
+        private void UpdateSyncLabel()
+        {
+            if (account == null) { entry.text = LoginCaption; return; }
+            bool pendingSync = unsent.Values.Any(x=>x.owner==account.id);
+            learningEntry.GetComponentInChildren<TMP_Text>().text = pendingSync ? "我的学习 · 待同步" : "我的学习";
+        }
+
+        private async Task Upload(Account owner, Attempt data, bool final)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post,"learning/attempts");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer",owner.token);
+            request.Content = new StringContent(JsonUtility.ToJson(data),Encoding.UTF8,"application/json");
+            try
+            {
+                using var res = await Client.SendAsync(request);
+                if (!this) return;
+                if (res.StatusCode == HttpStatusCode.Conflict) withdrawn.Add(data.assignmentId);
+                if (final && (res.IsSuccessStatusCode || res.StatusCode == HttpStatusCode.Conflict))
+                    unsent.Remove(data.key);
+            }
+            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException) { }
+            finally
+            {
+                if (final && this) { sending.Remove(data.key); UpdateSyncLabel(); }
+            }
+        }
+
+        private void CloseLearning()
+        {
+            version++;
+            if (learningPanel) learningPanel.SetActive(false);
+            rows = null;
+            ClearContent();
+        }
+
+        private void ClearContent()
+        {
+            if (!content) return;
+            foreach (Transform t in content) { t.gameObject.SetActive(false); Destroy(t.gameObject); }
+        }
+
+        private async void Load(bool records)
+        {
+            if (account == null) return;
+            int current = ++version;
+            learningPanel.SetActive(true);
+            ClearContent();
+            notice.text = "正在同步学习记录…";
+            history = records;
+            page = 0;
+            RetryPending();
+            while (sending.Count > 0 && current == version) await Task.Delay(60);
+            if (!this || current != version) return;
+            using var request = new HttpRequestMessage(HttpMethod.Get,records ? "learning/records" : "learning/assignments");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer",account.token);
+            try
+            {
+                using var res = await Client.SendAsync(request);
+                var json = await res.Content.ReadAsStringAsync();
+                if (!this || current != version) return;
+                if (res.StatusCode == HttpStatusCode.Unauthorized)
+                {
+                    account = null;
+                    ShowLearningEntry();
+                    entry.text = LoginCaption;
+                    Open();
+                    hint.text = "登录已失效，请重新登录后同步。";
+                    return;
+                }
+                res.EnsureSuccessStatusCode();
+                rows = JsonUtility.FromJson<LearningList>(json)?.items;
+                if (rows == null) throw new HttpRequestException();
+                RenderPage();
+            }
+            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException || e is ArgumentException)
+            {
+                if (this && current == version) notice.text = "服务未连接，请检查后台后再点上方标签重试。";
+            }
+        }
+
+        private static string StateText(string state) => state switch
+        {
+            "passed"=>"已通过", "failed"=>"待复训", "interrupted"=>"已中断",
+            "started"=>"已开始", "withdrawn"=>"已撤回", _=>"待学习"
+        };
+
+        private string ModuleName(LearningRow row) =>
+            Enum.TryParse(row.module,out TrainingModuleId module) ? learningFlow.GetModuleDisplayName(module) : row.module;
+
+        private static string Stats(LearningRow row) => row.state=="started" ? "尚未结算" :
+            $"用时 {TrainingAppFlowController.FormatTime(row.seconds)}   错误 {row.errors} 次   "+
+            (row.score<0 ? "未计分" : $"{row.score} 分");
+
+        private void RenderPage()
+        {
+            ClearContent();
+            int pages = Mathf.Max(1,(rows.Length+PageSize-1)/PageSize);
+            notice.text = (history ? "学习档案" : "培训任务")+$"   ·   共 {rows.Length} 条";
+            if (unsent.Values.Any(x=>x.owner==account.id)) notice.text += "   ·   记录待同步，请在退出前重试";
+            if (rows.Any(r=>r.state=="withdrawn" && withdrawn.Contains(r.id))) notice.text += "   ·   有任务已撤回，未能提交";
+            if (rows.Length == 0) Label(content,history?"暂无学习记录":"暂无培训任务",0,40,800,80,28,Green);
+            int i=0;
+            foreach (var row in rows.Skip(page*PageSize).Take(PageSize))
+            {
+                var line = Box(content,"LearningRow",0,194-109*i++,886,99,Pale);
+                var title = Label(line,ModuleName(row)+"   ·   "+row.title,-93,21,650,41,24,Green);
+                title.alignment = TextAlignmentOptions.MidlineLeft;
+                title.textWrappingMode = TextWrappingModes.NoWrap;
+                var info = history ? row.started+"   "+Stats(row) : "截止 "+row.due+(row.overdue==1?"（已逾期）":"");
+                Label(line,StateText(row.state)+"   "+info,-93,-21,650,40,19,Green).alignment = TextAlignmentOptions.MidlineLeft;
+                MakeButton(line,"View"+row.id,history?"明细":"查看",340,0,156,Green,Color.white,()=>ShowRow(row));
+            }
+            if (page>0) MakeButton(content,"Previous","上一页",-202,-218,170,Pale,Green,()=>{page--; RenderPage();});
+            Label(content,$"{page+1} / {pages}",0,-218,180,60,22,Green);
+            if (page+1<pages) MakeButton(content,"Next","下一页",202,-218,170,Pale,Green,()=>{page++; RenderPage();});
+        }
+
+        private void ShowRow(LearningRow row)
+        {
+            ClearContent();
+            notice.text = ModuleName(row)+"   ·   "+StateText(row.state);
+            Label(content,row.title,0,199,860,90,26,Green);
+            string text = history ? row.started+"   "+Stats(row)+"\n"+row.summary+"\n"+row.details :
+                "截止 "+row.due+"\n"+Regex.Replace(row.instructions,@"\s+"," ")+"\n"+(row.module=="IngredientKnowledge"?
+                    "浏览两个分类下的全部条目，返回主菜单后记为通过。":"按原模块标准结算，通过后完成任务。");
+            var body = Label(content,text,0,14,840,286,21,Green);
+            body.alignment = TextAlignmentOptions.TopLeft;
+            body.overflowMode = TextOverflowModes.Page;
+            body.ForceMeshUpdate();
+            int count = body.textInfo.pageCount;
+            if (history && count>1)
+            {
+                var counter = Label(content,"1 / "+count,160,-198,125,60,20,Green);
+                void Turn(int delta)
+                {
+                    body.pageToDisplay = Mathf.Clamp(body.pageToDisplay+delta,1,count);
+                    counter.text = body.pageToDisplay+" / "+count;
+                }
+                MakeButton(content,"PrevDetail","上页",20,-198,130,Pale,Green,()=>Turn(-1));
+                MakeButton(content,"NextDetail","下页",300,-198,130,Pale,Green,()=>Turn(1));
+            }
+            MakeButton(content,"BackToList","返回列表",-170,-198,244,Pale,Green,RenderPage);
+            if (!history && row.state!="withdrawn" && Enum.TryParse(row.module,out TrainingModuleId module))
+                MakeButton(content,"LaunchTask",row.state=="passed"?"再次练习":"开始训练",170,-198,244,Green,Color.white,()=>
+                {
+                    CloseLearning();
+                    if (module==TrainingModuleId.StationAssessment) learningFlow.OnClickStationAssessment();
+                    else learningFlow.OnClickStartTraining();
+                    selection = row;
+                    learningFlow.OnSelectModule(module);
+                });
+        }
+    }
+}
+#endif

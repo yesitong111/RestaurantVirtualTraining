@@ -34,6 +34,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private Transform _previewPivot;
         private GameObject _previewInstance;
         private bool _built;
+        private readonly HashSet<CognitionEntry> viewed = new HashSet<CognitionEntry>();
+        public int ViewedCount => viewed.Count;
+        public int EntryCount => _entries.Count;
 
         private void Awake()
         {
@@ -43,6 +46,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void OnEnable()
         {
+            viewed.Clear();
             EnsureCatalog();
             EnsureUi();
             SelectCategory(CognitionCategory.Ingredient, force: true);
@@ -268,6 +272,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
             _selectedIndex = Mathf.Clamp(index, 0, _filteredCache.Count - 1);
             var entry = _filteredCache[_selectedIndex];
+            viewed.Add(entry);
+            if (_title) _title.text = $"食材与设备认知  {ViewedCount}/{EntryCount}";
             if (_detail != null)
             {
                 _detail.text =

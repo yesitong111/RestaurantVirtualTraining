@@ -2,7 +2,15 @@
 import {computed, reactive, ref, onMounted} from 'vue'
 import {ElDialog, ElMessage, ElMessageBox, ElIcon} from 'element-plus'
 import {Bowl, Plus, Search, Refresh, SwitchButton, UserFilled} from '@element-plus/icons-vue'
+import Learning from './Learning.vue'
 
+const page = ref('员工管理')
+const pages = ['员工管理','培训任务','学习档案']
+function navigate(next) {
+  error.value = ''
+  page.value = next
+  if (next==='员工管理') execute(refresh)
+}
 const positions = {hall:'前厅', kitchen:'后厨', general:'综合岗位'}
 const token = ref(sessionStorage.getItem('session') || '')
 const auth = reactive({username:'admin', password:'', role:'admin'})
@@ -15,6 +23,7 @@ const visible = computed(() => rows.value.filter(e =>
   [e.name, e.number, e.username].some(v => v.toLowerCase().includes(filter.value.trim().toLowerCase()))
 ))
 function clear() {
+  page.value = '员工管理'
   sessionStorage.removeItem('session')
   token.value = ''
   dialog.value = false
@@ -90,7 +99,7 @@ onMounted(()=>{if(token.value) execute(refresh)})
     <form @submit.prevent="login">
       <el-icon class="seal" size="32"><UserFilled/></el-icon>
       <h1>管理员登录</h1>
-      <p>管理员在这里维护员工账号和岗位。员工请从 Unity 主菜单登录。</p>
+      <p>管理员可下发培训任务、查看学习档案。员工请从 Unity 主菜单登录。</p>
       <label>管理员账号<input v-model.trim="auth.username" required autocomplete="username"></label>
       <label>密码<input type="password" v-model="auth.password" required autocomplete="current-password" placeholder="输入管理员密码"></label>
       <p v-if="error" class="error" role="alert">{{error}}</p>
@@ -98,6 +107,9 @@ onMounted(()=>{if(token.value) execute(refresh)})
     </form>
   </main>
   <main v-else>
+    <nav><button v-for="p in pages" :key="p" :disabled="busy" :aria-current="page===p?'page':null" @click="navigate(p)">{{p}}</button></nav>
+    <Learning v-if="page!=='员工管理'" :key="page" :page="page" :api="api" :positions="positions"/>
+    <template v-else>
     <div class="heading"><div><h1>员工管理</h1><p>共 {{rows.length}} 名员工，其中 {{rows.filter(r=>r.enabled).length}} 名已启用</p></div>
       <button class="primary" :disabled="busy" @click="edit()"><el-icon><Plus/></el-icon>新增员工</button>
     </div>
@@ -118,6 +130,7 @@ onMounted(()=>{if(token.value) execute(refresh)})
       </table></div>
       <p v-if="!visible.length" class="empty">{{busy?'正在读取…':rows.length?'没有符合条件的员工':'尚无员工，点击“新增员工”创建第一个培训账号。'}}</p>
     </section>
+    </template>
   </main>
   <el-dialog v-model="dialog" :title="item.id?'编辑员工':'新增员工'" width="min(520px,94vw)" :close-on-click-modal="false" :show-close="!busy" :close-on-press-escape="!busy" @closed="item.password=''">
     <form @submit.prevent="save">
