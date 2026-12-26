@@ -95,6 +95,10 @@ if ($archive.assignments[0].state -ne 'passed' -or $archive.assignments[0].attem
 if ((Request-TrainingApi GET learning/records 200 $null $otherTicket).items.Count -ne 0){throw '档案未隔离'}
 Request-TrainingApi POST "training/assignments/$task/withdraw" 409 $null $manager | Out-Null
 $otherTask=(Request-TrainingApi GET learning/assignments 200 $null $otherTicket).items[0].id
+$partial=(Request-TrainingApi GET "training/analytics?employee=$id" 200 $null $manager).profiles[0]
+if ($partial.practice -ne 100 -or $null -ne $partial.theory -or $null -ne $partial.composite){
+    throw '单项缺分时不应推算综合成绩'
+}
 Request-TrainingApi POST "training/assignments/$otherTask/withdraw" 204 $null $manager
 $attempt.assignmentId=$otherTask
 Request-TrainingApi POST learning/attempts 409 $attempt $otherTicket | Out-Null
@@ -159,6 +163,36 @@ $profile=Request-TrainingApi GET "training/employees/$id" 200 $null $manager
 $grades=@($profile.records|Where-Object assignmentId -eq $assigned)
 if($grades.Count -ne 2 -or $grades[0].score -ne 80 -or $grades[1].score -ne 60 -or $grades[1].details -notmatch '正解'){throw '理论学习档案错误'}
 
+# 统计只读权限、筛选和复训口径。只核对本轮新建的两名员工。
+Request-TrainingApi GET training/analytics 401 | Out-Null
+Request-TrainingApi GET training/analytics 403 $null $ticket | Out-Null
+Request-TrainingApi GET 'training/analytics?position=unknown' 400 $null $manager | Out-Null
+Request-TrainingApi GET 'training/analytics?from=2025-02-01&to=2025-01-01' 400 $null $manager | Out-Null
+$url="training/analytics?employee=$id"
+$report=Request-TrainingApi GET "$url&position=hall" 200 $null $manager
+$s=$report.summary
+$row=$report.profiles[0]
+if ($s.staff -ne 1 -or $s.assigned -ne 2 -or $s.completed -ne 2 -or $s.rounds -ne 9 -or
+    $s.passed -ne 7 -or $report.byRole[0].completed -ne 2 -or $report.timeline.Count -ne 9 -or
+    $row.theory -ne 96 -or $row.practice -ne 100 -or $row.composite -ne 98 -or $s.composite -ne 98){
+    throw '统计未正确处理复训、中断或综合评价'
+}
+if ($s.errors -ne 8 -or $s.classified -ne 4 -or
+    ($report.errors | Where-Object kind -eq theory | Measure-Object count -Sum).Sum -ne 3){
+    throw '错题统计或历史错误归类异常'
+}
+$empty=Request-TrainingApi GET "$url&to=2001-01-01" 200 $null $manager
+$cancelledReport=Request-TrainingApi GET "training/analytics?employee=$secondId" 200 $null $manager
+foreach ($result in $empty,$cancelledReport) {
+    if ($result.summary.assigned -or $result.summary.rounds -or $null -ne $result.summary.composite){
+        throw '日期或撤回任务过滤异常'
+    }
+}
+$unscored=@{module='IngredientKnowledge';assignmentId=0;state='passed';score=-1;key=[guid]::NewGuid().ToString('N')}
+Request-TrainingApi POST learning/attempts 204 $unscored $ticket
+$s=(Request-TrainingApi GET $url 200 $null $manager).summary
+if ($s.rounds -ne 10 -or $s.scored -ne 9 -or $s.composite -ne 98){throw '未计分学习影响了成绩'}
+
 $other.enabled=$false
 $other.revision=1
 Request-TrainingApi PUT "employees/$secondId" 204 $other $manager
@@ -178,5 +212,8 @@ $employee.password=''
 Request-TrainingApi PUT "employees/$id" 204 $employee $manager
 Request-TrainingApi GET me 401 $null $ticket | Out-Null
 Request-TrainingApi POST login 401 $login | Out-Null
+if ((Request-TrainingApi GET $url 200 $null $manager).summary.staff){throw '默认统计包含停用员工'}
+$past=Request-TrainingApi GET "$url&includeDisabled=true&position=general" 200 $null $manager
+if ($past.summary.staff -ne 1 -or $past.summary.completed -ne 2){throw '岗位变更后历史统计异常'}
 Request-TrainingApi POST logout 204 $null $manager
 Request-TrainingApi GET employees 401 $null $manager | Out-Null

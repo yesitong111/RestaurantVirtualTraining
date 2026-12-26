@@ -29,6 +29,7 @@ static class Learning
         var admin=api.MapGroup("/training");
         admin.AddEndpointFilter(async (ctx,next) => Current(ctx.HttpContext).Role=="admin"
             ? await next(ctx) : Results.StatusCode(403));
+        Analytics.Map(admin,open,catalog);
 
         admin.MapGet("/assignments", async () => Results.Ok(new {
             modules=catalog, courses=Courses.All, items=await Tasks(open,null)

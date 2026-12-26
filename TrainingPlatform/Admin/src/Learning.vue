@@ -3,7 +3,7 @@ import {computed, onMounted, ref} from 'vue'
 import {ElDialog, ElMessage, ElMessageBox} from 'element-plus'
 import {Plus, Refresh} from '@element-plus/icons-vue'
 
-const props=defineProps(['api','page','positions'])
+const props=defineProps(['api','page','positions','archiveId'])
 const archive=props.page==='学习档案'
 const catalog=props.page==='课程与题库'
 const courses=ref([]), courseIndex=ref(0)
@@ -11,7 +11,7 @@ const course=computed(()=>courses.value[courseIndex.value])
 const chosen=computed(()=>courses.value.find(c=>c.module===draft.value.module))
 const states={pending:'待学习',started:'已开始',failed:'待复训',interrupted:'已中断',passed:'已通过',withdrawn:'已撤回'}
 const busy=ref(false), error=ref(''), search=ref(''), status=ref(''), module=ref('')
-const staff=ref([]), selected=ref(0), tasks=ref([]), modules=ref({}), records=ref([])
+const staff=ref([]), selected=ref(props.archiveId||0), tasks=ref([]), modules=ref({}), records=ref([])
 const dialog=ref(false), draft=ref({}), job=ref(''), detail=ref(null)
 const active=computed(()=>staff.value.filter(e=>e.enabled && (!job.value||e.position===job.value)))
 const employee=computed(()=>staff.value.find(e=>e.id===selected.value))

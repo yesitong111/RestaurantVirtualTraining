@@ -1,12 +1,15 @@
 <script setup>
-import {computed, reactive, ref, onMounted} from 'vue'
+import {computed, reactive, ref, onMounted, defineAsyncComponent} from 'vue'
 import {ElDialog, ElMessage, ElMessageBox, ElIcon} from 'element-plus'
 import {Bowl, Plus, Search, Refresh, SwitchButton, UserFilled} from '@element-plus/icons-vue'
 import Learning from './Learning.vue'
 
 const page = ref('员工管理')
-const pages = ['员工管理','课程与题库','培训任务','学习档案']
-function navigate(next) {
+const Dashboard=defineAsyncComponent(()=>import('./Dashboard.vue'))
+const archiveId=ref(0)
+const pages = ['员工管理','课程与题库','培训任务','学习档案','培训看板']
+function navigate(next,id=0) {
+  archiveId.value=id
   error.value = ''
   page.value = next
   if (next==='员工管理') execute(refresh)
@@ -108,7 +111,8 @@ onMounted(()=>{if(token.value) execute(refresh)})
   </main>
   <main v-else>
     <nav><button v-for="p in pages" :key="p" :disabled="busy" :aria-current="page===p?'page':null" @click="navigate(p)">{{p}}</button></nav>
-    <Learning v-if="page!=='员工管理'" :key="page" :page="page" :api="api" :positions="positions"/>
+    <Dashboard v-if="page==='培训看板'" :api="api" :positions="positions" @archive="navigate('学习档案',$event)"/>
+    <Learning v-else-if="page!=='员工管理'" :key="page" :page="page" :api="api" :positions="positions" :archive-id="archiveId"/>
     <template v-else>
     <div class="heading"><div><h1>员工管理</h1><p>共 {{rows.length}} 名员工，其中 {{rows.filter(r=>r.enabled).length}} 名已启用</p></div>
       <button class="primary" :disabled="busy" @click="edit()"><el-icon><Plus/></el-icon>新增员工</button>
