@@ -10,7 +10,8 @@ import Guide from './Guide.vue'
 const page = ref('首页')
 const user=ref(null),signin=ref(false),panel=ref(''),destination=ref('首页')
 const admin=computed(()=>user.value?.role==='admin')
-const students=['首页','我的任务','岗位课堂','三维实训','学习档案']
+const students=['首页','我的任务','岗位课堂','三维实训','学习档案','岗位评价']
+const Evaluation=defineAsyncComponent(()=>import('./Evaluation.vue'))
 const Dashboard=defineAsyncComponent(()=>import('./Dashboard.vue'))
 const archiveId=ref(0)
 const pages = ['首页','员工管理','课程与题库','培训任务','学习档案','培训看板']
@@ -144,7 +145,8 @@ onMounted(()=>{if(token.value) execute(async()=>{user.value=await api('me')})})
   </main>
   <main v-else>
     <nav><button v-for="p in (admin?pages:students)" :key="p" :disabled="busy" :aria-current="page===p?'page':null" @click="navigate(p)">{{p}}</button></nav>
-    <Study v-if="!admin" :api="api" :user="user" :page="page" @go="navigate" @help="panel='操作说明'"/>
+    <Evaluation v-if="!admin && page==='岗位评价'" :api="api" :positions="positions" @go="navigate"/>
+    <Study v-else-if="!admin" :api="api" :user="user" :page="page" @go="navigate" @help="panel='操作说明'"/>
     <Portal v-else-if="page==='首页'" :api="api" :user="user" @go="navigate"/>
     <Dashboard v-else-if="page==='培训看板'" :api="api" :positions="positions" @archive="navigate('学习档案',$event)"/>
     <Learning v-else-if="page!=='员工管理'" :key="page" :page="page" :api="api" :positions="positions" :archive-id="archiveId" @archive="navigate('学习档案',$event)"/>

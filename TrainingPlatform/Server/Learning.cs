@@ -32,7 +32,6 @@ static class Learning
         var admin=api.MapGroup("/training");
         admin.AddEndpointFilter(async (ctx,next) => Current(ctx.HttpContext).Role=="admin"
             ? await next(ctx) : Results.StatusCode(403));
-        Analytics.Map(admin,open,catalog);
 
         admin.MapGet("/assignments", async () => Results.Ok(new {
             modules=catalog, courses=Courses.All, items=await Tasks(open,null)
@@ -117,6 +116,7 @@ static class Learning
         var mine=api.MapGroup("/learning");
         mine.AddEndpointFilter(async (ctx,next) => Current(ctx.HttpContext).Role=="employee"
             ? await next(ctx) : Results.StatusCode(403));
+        Analytics.Map(admin,mine,open,catalog);
         // 同机网页和 Unity 不交换登录凭据。短期选择仅用于定位模块，接收时按本人实时任务复核。
         var launches = new System.Collections.Concurrent.ConcurrentDictionary<int,(Launch item,DateTime expires,int revision)>();
         mine.MapPost("/launch", async Task<IResult> (HttpContext c, Launch item) =>

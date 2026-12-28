@@ -106,6 +106,14 @@ Request-TrainingApi POST $reviewPath 409 @{attemptId=2147483647;note='模拟过�
 Request-TrainingApi POST $reviewPath 204 $coach $manager
 Request-TrainingApi POST $reviewPath 409 $coach $manager | Out-Null
 $retryTask=(Request-TrainingApi GET learning/assignments 200 $null $ticket).items[0]
+Request-TrainingApi GET learning/evaluation 401 | Out-Null
+Request-TrainingApi GET learning/evaluation 403 $null $manager | Out-Null
+$waiting=(Request-TrainingApi GET learning/evaluation 200 $null $ticket)
+if ($waiting.progress.retry -ne 1 -or $waiting.progress.afterCoach -or $waiting.progress.pairs -or
+    $waiting.profiles[0].skills[1].status -ne '需复习'){throw '待复训或未结算配对异常'}
+$isolated=Request-TrainingApi GET "learning/evaluation?employee=$id" 200 $null $otherTicket
+if ($isolated.profiles.Count -ne 1 -or $isolated.profiles[0].id -ne $secondId -or
+    $isolated.progress.coached -or $isolated.progress.items[0].rounds){throw '员工岗位报告越权'}
 if ($retryTask.feedback -ne $coach.note -or $retryTask.due -ne $coach.due -or $retryTask.state -ne 'failed'){throw '复训反馈或期限未同步'}
 if ((Request-TrainingApi GET learning/assignments 200 $null $otherTicket).items[0].feedback){throw '其他员工可见反馈'}
 $attempt.key=[guid]::NewGuid().ToString('N')
@@ -207,6 +215,17 @@ $url="training/analytics?employee=$id"
 $report=Request-TrainingApi GET "$url&position=hall" 200 $null $manager
 $s=$report.summary
 $row=$report.profiles[0]
+$progress=$report.progress
+$mine=Request-TrainingApi GET learning/evaluation 200 $null $ticket
+if ($progress.settled -ne 2 -or $progress.firstPass -ne 0 -or $progress.retry -ne 2 -or
+    $progress.recovered -ne 2 -or $progress.coached -ne 1 -or $progress.afterCoach -ne 1 -or
+    $progress.pairs -ne 2 -or $progress.change -ne 22.5 -or $mine.progress.change -ne $progress.change -or
+    ($progress.items | Where-Object id -eq $task).history[0].note -ne $coach.note){
+    throw '首考、复训指导或前后成绩异常'
+}
+if ($row.skills.Count -ne 2 -or $row.met -ne 1 -or $row.skills[0].status -ne '待补测' -or
+    $row.skills[1].status -ne '已通过' -or $row.skills[0].items[0].score -ne 80 -or
+    $mine.profiles[0].met -ne $row.met){throw '岗位能力评价与模块最新结果不一致'}
 if ($s.staff -ne 1 -or $s.assigned -ne 2 -or $s.completed -ne 2 -or $s.rounds -ne 9 -or
     $s.passed -ne 7 -or $report.byRole[0].completed -ne 2 -or $report.timeline.Count -ne 9 -or
     $row.theory -ne 96 -or $row.practice -ne 100 -or $row.composite -ne 98 -or $s.composite -ne 98){
@@ -219,6 +238,9 @@ if ($s.errors -ne 8 -or $s.classified -ne 4 -or
 $empty=Request-TrainingApi GET "$url&to=2001-01-01" 200 $null $manager
 $cancelledReport=Request-TrainingApi GET "training/analytics?employee=$secondId" 200 $null $manager
 foreach ($result in $empty,$cancelledReport) {
+    if ($result.progress.items.Count -or $null -ne $result.progress.change -or $result.profiles[0].met){
+        throw '空范围或撤回任务影响复训、能力结果'
+    }
     if ($result.summary.assigned -or $result.summary.rounds -or $null -ne $result.summary.composite){
         throw '日期或撤回任务过滤异常'
     }
@@ -227,6 +249,24 @@ $unscored=@{module='IngredientKnowledge';assignmentId=0;state='passed';score=-1;
 Request-TrainingApi POST learning/attempts 204 $unscored $ticket
 $s=(Request-TrainingApi GET $url 200 $null $manager).summary
 if ($s.rounds -ne 10 -or $s.scored -ne 9 -or $s.composite -ne 98){throw '未计分学习影响了成绩'}
+
+# 已通过后再次练习未通过，不冲销任务，也不应虚构未计分实操的分数。
+$repeat=@{module='CleanHall';assignmentId=$task;state='failed';score=-1;key=[guid]::NewGuid().ToString('N')}
+Request-TrainingApi POST learning/attempts 204 $repeat $ticket
+$current=Request-TrainingApi GET $url 200 $null $manager
+$clean=$current.progress.items|Where-Object id -eq $task
+if (!$clean.passed -or $clean.rounds -ne 3 -or $clean.final -ne 100 -or $clean.change -ne 25 -or
+    $current.progress.recovered -ne 2 -or $current.profiles[0].skills[1].status -ne '需复习' -or
+    $null -ne $current.profiles[0].skills[1].items[1].score -or $current.summary.composite -ne 98){
+    throw '通过后练习覆盖任务或未计分结算覆盖分数'
+}
+$repeat.state='passed'
+$repeat.key=[guid]::NewGuid().ToString('N')
+Request-TrainingApi POST learning/attempts 204 $repeat $ticket
+$now=Request-TrainingApi GET learning/evaluation 200 $null $ticket
+if ($now.profiles[0].met -ne 1 -or $now.progress.pairs -ne 2 -or $now.progress.change -ne 22.5){
+    throw '未计分通过或重复练习导致统计异常'
+}
 
 $other.enabled=$false
 $other.revision=1
@@ -249,6 +289,7 @@ Request-TrainingApi GET me 401 $null $ticket | Out-Null
 Request-TrainingApi POST login 401 $login | Out-Null
 if ((Request-TrainingApi GET $url 200 $null $manager).summary.staff){throw '默认统计包含停用员工'}
 $past=Request-TrainingApi GET "$url&includeDisabled=true&position=general" 200 $null $manager
+if ($past.profiles[0].skills.Count -ne 5 -or $past.progress.coached -ne 1){throw '综合岗位缺少复训记录或能力项'}
 if ($past.summary.staff -ne 1 -or $past.summary.completed -ne 2){throw '岗位变更后历史统计异常'}
 Request-TrainingApi POST logout 204 $null $manager
 Request-TrainingApi GET employees 401 $null $manager | Out-Null

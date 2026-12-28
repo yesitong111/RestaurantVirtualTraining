@@ -3,6 +3,10 @@ import {computed,onMounted,ref,watch} from 'vue'
 import {ElDialog,ElIcon} from 'element-plus'
 import {Refresh,DataLine,DocumentChecked,User,Clock,InfoFilled} from '@element-plus/icons-vue'
 import ScoreTrend from './ScoreTrend.vue'
+import TrainingReport from './TrainingReport.vue'
+import RetryStats from './RetryStats.vue'
+import SkillCoverage from './SkillCoverage.vue'
+import {ratio,needs} from './report.js'
 
 const props=defineProps(['api','positions'])
 const emit=defineEmits(['archive'])
@@ -11,6 +15,14 @@ const error=ref(''),busy=ref(false),report=ref(null),staff=ref([])
 const kind=ref(''),query=ref(''),role=ref(''),rules=ref(false),profile=ref(null),problem=ref(null)
 const rangeStart=ref(day(29)),rangeEnd=ref(day(0))
 const summary=computed(()=>report.value?.summary)
+const preview=ref(false)
+const group=ref(null)
+const follow=computed(()=>report.value.progress.items.filter(t=>t.retry&&!t.passed))
+const owners=computed(()=>new Map(report.value.profiles.map(p=>[p.id,p])))
+function showReport(value){
+  preview.value=value
+  window.scrollTo(0,0)
+}
 const selectable=computed(()=>staff.value.filter(p=>(disabled.value||p.enabled)&&(!position.value||p.position===position.value)))
 const participants=computed(()=>report.value.profiles.filter(p=>
   (!role.value || (role.value==='overdue'?p.overdue>0:role.value==='missing'?p.composite==null:p.completed<p.assigned)) &&
@@ -19,7 +31,6 @@ const participants=computed(()=>report.value.profiles.filter(p=>
 const errors=computed(()=>report.value.errors.filter(e=>!kind.value||e.kind===kind.value))
 const affected=computed(()=>report.value.profiles.filter(p=>problem.value?.employees.includes(p.id)))
 const who=computed(()=>staff.value.find(p=>p.id===employee.value))
-const ratio=(part,total)=>total?Number((part/total*100).toFixed(1))+'%':'—'
 const duration=s=>s>=3600?Math.floor(s/3600)+' 小时 '+Math.floor(s%3600/60)+' 分':Math.floor(s/60)+' 分 '+s%60+' 秒'
 const score=v=>v??'—'
 const gap=p=>p.theory==null&&p.practice==null?'两项待补测':p.theory==null?'缺理论成绩':p.practice==null?'缺实操成绩':p.theory===p.practice?'两项持平':p.theory<p.practice?'理论较弱':'实操较弱'
@@ -43,7 +54,7 @@ async function refresh(){
   error.value=''
   report.value=null
   busy.value=true
-  problem.value=profile.value=null
+  problem.value=profile.value=group.value=null
   try{
     const params=new URLSearchParams()
     if(period.value==='custom'){
@@ -61,18 +72,22 @@ async function refresh(){
     if(key!==request)return
     staff.value=people
     if(employee.value&&!selectable.value.some(p=>p.id===employee.value)){
+      preview.value=false
       employee.value=0
       return
     }
     report.value=data
   }catch(e){
-    if(key===request)error.value=e instanceof TypeError||e.name==='TimeoutError'?'无法连接培训服务，请检查后台后刷新。':e.message
+    if(key===request){
+      preview.value=false
+      error.value=e instanceof TypeError||e.name==='TimeoutError'?'无法连接培训服务，请检查后台后刷新。':e.message
+    }
   }finally{if(key===request)busy.value=false}
 }
 function focus(id){
   employee.value=id
   query.value=role.value=kind.value=''
-  profile.value=problem.value=null
+  profile.value=problem.value=group.value=null
   window.scrollTo({top:0,behavior:'smooth'})
 }
 function reset(){
@@ -90,11 +105,15 @@ onMounted(refresh)
 </script>
 
 <template>
-<div class="dashboard">
+<TrainingReport v-if="preview && report" :data="report" :positions="positions" :personal="!!employee"
+  :scope="(positions[position]||'全部岗位')+(disabled?' · 包含停用员工':' · 启用员工')"
+  @back="showReport(false)" @archive="emit('archive',$event)"/>
+<div v-else class="dashboard">
   <div class="topline">
     <div><h1>培训看板</h1><p>{{who ? who.number+' · '+who.name : (positions[position]||'全部岗位')}}<span v-if="report">　更新于 {{report.generated}}</span></p></div>
     <div class="buttons"><button @click="rules=true"><el-icon><InfoFilled/></el-icon>统计口径</button>
-      <button class="primary" :disabled="busy" @click="refresh"><el-icon><Refresh/></el-icon>刷新</button></div>
+      <button :disabled="busy" @click="refresh"><el-icon><Refresh/></el-icon>刷新</button>
+      <button class="primary" :disabled="!report" @click="showReport(true)"><el-icon><DocumentChecked/></el-icon>{{employee?'个人报告':'培训报告'}}与导出</button></div>
   </div>
   <div class="filters">
     <select aria-label="统计周期" v-model="period"><option value="7">近 7 天</option><option value="30">近 30 天</option><option value="90">近 90 天</option><option value="all">全部时间</option><option value="custom">自选日期</option></select>
@@ -138,6 +157,17 @@ onMounted(refresh)
       </section>
     </div>
     <section class="panel">
+      <div class="between"><h2>复训成效</h2><button @click="showReport(true)">查看逐轮记录 ›</button></div>
+      <RetryStats :progress="report.progress"/>
+      <small>按下发任务统计，包含跨期复训和自行重试。分差对比首考与首次达标成绩，未通过时取最近一次。</small>
+      <div class="follow" v-if="follow.length">
+        <button v-for="t in follow" :key="t.id" @click="emit('archive',t.owner)">
+          <span>{{owners.get(t.owner).name}}　{{t.title}}</span>
+          <span :class="{off:t.late}">{{t.due}} {{t.late?'逾期':'截止'}}　{{t.coached?'查看复训':'跟进指导'}} ›</span>
+        </button>
+      </div>
+    </section>
+    <section class="panel">
       <div class="between"><h2>高频错误</h2>
         <div class="tabs"><button v-for="(label,k) in {'':'全部',theory:'理论错题',practice:'实操失误'}" :key="k" :aria-pressed="kind===k" @click="kind=k">{{label}}</button></div>
       </div>
@@ -152,25 +182,39 @@ onMounted(refresh)
       </div>
       <p v-else class="placeholder compact">没有可归类的错误明细</p>
     </section>
+    <section class="panel">
+      <div class="between"><h2>岗位能力分布</h2><small>按员工当前岗位统计 · 选择需跟进的专项查看名单</small></div>
+      <SkillCoverage :profiles="report.profiles" interactive @select="group=$event"/>
+    </section>
     <section class="roster">
       <div class="between panel-title"><h2>员工综合评价</h2>
         <div class="buttons"><input type="search" v-model="query" aria-label="查找员工" placeholder="姓名或工号">
           <select aria-label="筛选跟进项" v-model="role"><option value="">全部状态</option><option value="pending">任务未完成</option><option value="overdue">有逾期任务</option><option value="missing">成绩待补测</option></select></div></div>
       <div class="scroll"><table>
-        <thead><tr><th>员工 / 岗位</th><th>已通过任务</th><th>理论</th><th>实操</th><th>综合分</th><th>跟进提示</th><th>查看</th></tr></thead>
+        <thead><tr><th>员工 / 岗位</th><th>已通过任务</th><th>理论</th><th>实操</th><th>综合分</th><th>岗位能力</th><th>查看</th></tr></thead>
         <tbody><tr v-for="p in participants" :key="p.id">
           <td><b>{{p.name}}</b>{{p.enabled?'':'（停用）'}}<small>{{p.number}} · {{positions[p.position]}}</small></td>
           <td>{{p.completed}} / {{p.assigned}}<small class="off" v-if="p.overdue">逾期 {{p.overdue}} 份</small></td>
           <td>{{score(p.theory)}}</td><td>{{score(p.practice)}}</td>
           <td><strong v-if="p.composite!=null">{{p.composite}}</strong><small v-else>待补测</small></td>
-          <td>{{gap(p)}}<small v-if="p.upcoming">待完成 · {{p.upcoming}}</small></td>
-          <td><div class="links"><button @click="profile=p">明细</button><button @click="focus(p.id)">趋势</button><button @click="emit('archive',p.id)">档案</button></div></td>
+          <td>{{p.met}} / {{p.skills.length}} 项通过<small>{{needs(p)[0]?.name||gap(p)}}</small><small v-if="p.upcoming">待完成 · {{p.upcoming}}</small></td>
+          <td><div class="links"><button @click="profile=p">明细</button><button @click="focus(p.id)">趋势</button><button @click="focus(p.id);showReport(true)">报告</button><button @click="emit('archive',p.id)">档案</button></div></td>
         </tr></tbody>
       </table></div>
       <p v-if="!participants.length" class="placeholder compact">此范围内没有符合条件的员工</p>
     </section>
+    <el-dialog :model-value="!!group" :title="group?.name+' · 跟进名单'" width="min(560px,94vw)" @close="group=null">
+      <template v-if="group">
+        <div v-for="p in [...group.review,...group.missing]" :key="p.id" class="between line">
+          <div>{{p.name}} · {{p.number}}<small>{{positions[p.position]}} · {{group.review.includes(p)?'需复习':'待补测'}}</small>
+            <small>{{p.skills.find(s=>s.name===group.name).items.filter(i=>i.passed!==true).map(i=>i.name).join('、')}}</small></div>
+          <button @click="focus(p.id);showReport(true)">个人报告 ›</button>
+        </div>
+      </template>
+    </el-dialog>
     <el-dialog :model-value="!!profile" title="综合评价明细" width="min(540px,94vw)" @close="profile=null">
       <template v-if="profile"><b>{{profile.name}} · {{profile.number}}</b>
+        <div class="between line" v-for="s in profile.skills" :key="s.name"><span>{{s.name}}<small>{{s.items.filter(i=>i.passed!==true).map(i=>i.name).join('、')}}</small></span><b>{{s.status}}</b></div>
         <p>{{gap(profile)}}。同一模块只取最近一次有分数的结算。</p>
         <p v-if="profile.upcoming">最早到期的未通过任务　{{profile.upcoming}} · {{profile.due}}</p>
         <div class="between line" v-for="s in profile.scores" :key="s.name"><span>{{s.name}}<small>{{s.date}}</small></span><b>{{s.score}} 分 · {{s.passed?'通过':'未通过'}}</b></div>
@@ -189,6 +233,8 @@ onMounted(refresh)
     <p>学习按结算日期筛选，包含指定任务和自主学习的所有已通过或未通过记录。中断和未交卷不计。趋势只显示有分数的记录。</p>
     <p>每人每个模块取最近一次计分，分别求理论和实操均分，各占 50%。认知浏览及未计分记录不计分。任一项缺失时标记待补测。综合均分只计算双项齐全的员工。</p>
     <p>综合分仅作培训参考，不改变原模块的通过条件。点“档案”查看该员工全部历史。</p>
+    <p>岗位能力按专项最近一次结算判断，全部通过才算该项通过。复训按首次未通过的任务统计，指导后通过率以接受过指导的任务为分母，未再次结算也保留。仅有两轮可比较分数的任务进入分差计算。</p>
+    <p>导出范围以顶部日期、岗位和员工为准。下方姓名搜索与错误类别只用于查找。</p>
   </el-dialog>
 </div>
 </template>
@@ -242,6 +288,9 @@ small{color:#60766d;display:block;font-size:13px;margin-top:4px;font-weight:400}
 .panel-title{padding:18px 23px}
 .roster td,.roster th{padding:14px}
 .links button{white-space:nowrap}
+.follow{margin-top:12px;max-height:220px;overflow:auto}
+.follow button{width:100%;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:10px 0;text-align:left;border-top:1px solid #edf1ee;border-radius:0}
+.follow span{overflow-wrap:anywhere}
 .line{padding:10px 0;border-bottom:1px solid #e2e9e5}
 @media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}
 @media(max-width:570px){
