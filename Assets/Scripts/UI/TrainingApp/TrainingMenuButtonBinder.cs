@@ -199,7 +199,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             Bind(startTrainingButton, () => flow?.OnClickStartTraining());
             Bind(ingredientButton, () => flow?.OnClickIngredientKnowledge());
             Bind(noodlePracticeButton, () => flow?.OnClickNoodlePractice());
-            Bind(assessmentButton, () => flow?.OnClickStationAssessment());
+            Bind(assessmentButton, () => flow?.ChooseAssessment());
             Bind(instructionsButton, () => flow?.OnClickInstructions());
             Bind(exitButton, () => flow?.OnClickExitApplication());
 

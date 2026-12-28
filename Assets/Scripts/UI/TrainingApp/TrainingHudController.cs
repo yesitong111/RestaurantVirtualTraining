@@ -132,7 +132,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             ShowPaper(p.kind switch
             {
                 TicketPoint.Kind.CounterCopy => shift.Orders[p.table].Receipt.Front,
-                TicketPoint.Kind.BowlCopy => shift.Orders[p.table].Receipt.Kitchen,
+                TicketPoint.Kind.BowlCopy => (shift.Orders[p.table].KitchenCopy ?? shift.Orders[p.table].Receipt).Kitchen,
                 TicketPoint.Kind.Kitchen => p.desk.kitchenText.text,
                 TicketPoint.Kind.Front => p.desk.frontText.text,
                 _ => null
@@ -166,7 +166,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (promptText != null) promptText.text = "交互：[E]    暂停：[Esc]";
 
             if (timeText != null)
-                timeText.text = $"时间 {TrainingAppFlowController.FormatTime(app.SessionElapsedSeconds)}";
+                timeText.text = app.IsDeliveryExam && app.Exam!=null ? app.Exam.Clock :
+                    $"时间 {TrainingAppFlowController.FormatTime(app.SessionElapsedSeconds)}";
 
             if (errorText != null)
             {

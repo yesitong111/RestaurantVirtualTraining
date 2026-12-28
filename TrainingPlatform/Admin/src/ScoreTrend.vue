@@ -16,7 +16,7 @@ function draw(){
   const defs=[['theory','理论','#176952','circle'],['practice','实操','#bf662f','diamond']]
   chart.setOption({
     aria:{enabled:true},
-    animationDuration:300,
+    animation:!document.documentElement.classList.contains('still'),animationDuration:300,
     textStyle:{fontFamily:'Microsoft YaHei, sans-serif'},
     grid:{left:38,right:28,top:17,bottom:zoom?66:34},
     xAxis:{type:'category',data:data.map((_,i)=>i),axisTick:{show:false},axisLine:{show:false},

@@ -11,10 +11,12 @@ static class Learning
         ["CounterOrder"]="吧台点餐", ["FrontService"]="前厅服务",
         ["Dishwashing"]="餐具清洗", ["CleanHall"]="前厅打扫",
         ["CleanKitchen"]="后厨打扫", ["CloseStore"]="打烊综合联训",
-        ["FullWorkflow"]="全流程联训", ["StationAssessment"]="岗位考核"
+        ["FullWorkflow"]="全流程联训", ["StationAssessment"]="岗位考核",
+        ["DeliveryCheck"]="单项考核 · 核单送餐", ["DeliveryIncident"]="突发考核 · 错票处置"
     };
 
     record Issue(string? Title,string? Module,string? Instructions,DateOnly Due,int[]? Employees);
+    record Launch(string Module,int AssignmentId);
     record Attempt(string? Key,int AssignmentId,string? Module,string? State,int Seconds,
         int Errors,int Score,string? Summary,string? Details);
 
@@ -84,8 +86,40 @@ static class Learning
         var mine=api.MapGroup("/learning");
         mine.AddEndpointFilter(async (ctx,next) => Current(ctx.HttpContext).Role=="employee"
             ? await next(ctx) : Results.StatusCode(403));
-        mine.MapGet("/assignments", async (HttpRequest request) =>
-            Results.Ok(new {items=await Tasks(open,Current(request.HttpContext).Id),courses=Theory.Catalog}));
+        // 同机网页和 Unity 不交换登录凭据。短期选择仅用于定位模块，接收时按本人实时任务复核。
+        var launches = new System.Collections.Concurrent.ConcurrentDictionary<int,(Launch item,DateTime expires,int revision)>();
+        mine.MapPost("/launch", async Task<IResult> (HttpContext c, Launch item) =>
+        {
+            var user=Current(c);
+            if (item.AssignmentId==0 && item.Module=="") {
+                launches.TryRemove(user.Id,out _);
+                return Results.NoContent();
+            }
+            if (item.Module==null || !Modules.ContainsKey(item.Module) || item.AssignmentId<0)
+                return Invalid("请选择有效的三维实训模块。");
+            if (item.AssignmentId>0)
+            {
+                await using var db=open();
+                if (await db.ExecuteScalarAsync<int>("""
+                    SELECT COUNT(*) FROM assignments WHERE id=@AssignmentId AND user_id=@Id
+                      AND module=@Module AND withdrawn IS NULL
+                    """,new {item.AssignmentId,user.Id,item.Module})!=1)
+                    return Results.Conflict(new {message="任务已撤回或不可用，请刷新列表。"});
+            }
+            launches[user.Id]=(item,DateTime.UtcNow.AddMinutes(15),user.Revision);
+            return Results.NoContent();
+        });
+        mine.MapGet("/assignments", async (HttpContext c) =>
+        {
+            var user=Current(c);
+            var items=await Tasks(open,user.Id);
+            Launch? launch=null;
+            if (launches.TryGetValue(user.Id,out var selected) && selected.expires>DateTime.UtcNow &&
+                selected.revision==user.Revision && (selected.item.AssignmentId==0 ||
+                items.Any(t=>t.id==selected.item.AssignmentId && t.module==selected.item.Module && t.state!="withdrawn")))
+                launch=selected.item;
+            return Results.Ok(new {items,courses=Theory.Catalog,modules=Modules,launch});
+        });
         mine.MapGet("/records", async (HttpRequest request) =>
             Results.Ok(new {items=await Records(open,Current(request.HttpContext).Id),courses=Theory.Catalog}));
         Theory.Map(mine,open);

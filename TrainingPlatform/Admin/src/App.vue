@@ -1,14 +1,21 @@
 <script setup>
 import {computed, reactive, ref, onMounted, defineAsyncComponent} from 'vue'
 import {ElDialog, ElMessage, ElMessageBox, ElIcon} from 'element-plus'
-import {Bowl, Plus, Search, Refresh, SwitchButton, UserFilled} from '@element-plus/icons-vue'
+import {Bowl, Plus, Search, Refresh, SwitchButton, Setting, QuestionFilled} from '@element-plus/icons-vue'
 import Learning from './Learning.vue'
+import Portal from './Portal.vue'
+import Study from './Study.vue'
+import Guide from './Guide.vue'
 
-const page = ref('员工管理')
+const page = ref('首页')
+const user=ref(null),signin=ref(false),panel=ref(''),destination=ref('首页')
+const admin=computed(()=>user.value?.role==='admin')
+const students=['首页','我的任务','岗位课堂','三维实训','学习档案']
 const Dashboard=defineAsyncComponent(()=>import('./Dashboard.vue'))
 const archiveId=ref(0)
-const pages = ['员工管理','课程与题库','培训任务','学习档案','培训看板']
+const pages = ['首页','员工管理','课程与题库','培训任务','学习档案','培训看板']
 function navigate(next,id=0) {
+  window.scrollTo(0,0)
   archiveId.value=id
   error.value = ''
   page.value = next
@@ -16,7 +23,13 @@ function navigate(next,id=0) {
 }
 const positions = {hall:'前厅', kitchen:'后厨', general:'综合岗位'}
 const token = ref(sessionStorage.getItem('session') || '')
-const auth = reactive({username:'admin', password:'', role:'admin'})
+const auth = reactive({username:'', password:'', role:'employee'})
+function showLogin(role,next='首页'){
+  destination.value=next
+  Object.assign(auth,{role,username:role==='admin'?'admin':'',password:''})
+  error.value=''
+  signin.value=true
+}
 const rows = ref([]), filter = ref(''), job = ref(''), state = ref('')
 const busy = ref(false), dialog = ref(false), error = ref('')
 const item = ref({})
@@ -26,7 +39,10 @@ const visible = computed(() => rows.value.filter(e =>
   [e.name, e.number, e.username].some(v => v.toLowerCase().includes(filter.value.trim().toLowerCase()))
 ))
 function clear() {
-  page.value = '员工管理'
+  page.value = '首页'
+  user.value=null
+  panel.value=''
+  error.value=''
   sessionStorage.removeItem('session')
   token.value = ''
   dialog.value = false
@@ -36,14 +52,16 @@ function clear() {
   filter.value = job.value = state.value = ''
 }
 async function api(path, method='GET', payload) {
+  const session=token.value
   const res = await fetch('/api/' + path, {
     method, body:JSON.stringify(payload),
     headers:{'Content-Type':'application/json', Authorization:'Bearer '+token.value},
     signal:AbortSignal.timeout(8000)
   })
   const data = await res.json().catch(() => null)
+  if(session!==token.value)throw new Error('登录状态已变更')
   if (res.ok) return data
-  if (res.status === 401 && path !== 'login') clear()
+  if (res.status === 401 && path !== 'login') { clear();ElMessage.warning('会话已失效，请重新登录') }
   throw new Error(data?.message || ({401:'请重新登录',403:'需要管理员权限',429:'尝试过于频繁，请稍后重试'}[res.status] || '请求失败，请检查输入和本地服务。'))
 }
 async function execute(fn) {
@@ -63,7 +81,9 @@ function login() {
     token.value = data.token
     auth.password = ''
     sessionStorage.setItem('session',token.value)
-    await refresh()
+    user.value=data
+    signin.value=false
+    navigate(destination.value)
   })
 }
 function logout() {
@@ -86,32 +106,47 @@ async function save() {
     dialog.value = false
     e.password = ''
     filter.value = job.value = state.value = ''
-    ElMessage.success(e.id?'已更新员工资料':'已创建员工，可在 Unity 主菜单登录')
+    ElMessage.success(e.id?'已更新员工资料':'已创建员工，可在网页或 Unity 主菜单登录')
     await refresh()
   })
 }
-onMounted(()=>{if(token.value) execute(refresh)})
+onMounted(()=>{if(token.value) execute(async()=>{user.value=await api('me')})})
 </script>
 
 <template>
-  <header><div class="bar">
-    <el-icon size="30"><Bowl/></el-icon> 杭州平哥餐饮 <span>培训管理</span>
-    <button v-if="token" :disabled="busy" @click="logout"><el-icon><SwitchButton/></el-icon>退出登录</button>
+  <header class="mast"><div class="wrap">
+    <button class="brand" :disabled="busy" @click="navigate('首页')"><el-icon><Bowl/></el-icon>杭州平哥餐饮<span>培训中心</span></button>
+    <button @click="panel='操作说明'"><el-icon><QuestionFilled/></el-icon>操作说明</button>
+    <button @click="panel='系统设置'"><el-icon><Setting/></el-icon>设置</button>
+    <template v-if="user">
+      <span class="identity">{{admin?'管理员':positions[user.position]}} · {{user.name}}</span>
+      <button :disabled="busy" @click="logout"><el-icon><SwitchButton/></el-icon>退出登录</button>
+    </template>
+    <button v-else class="primary" :disabled="busy" @click="showLogin('employee')">登录系统</button>
   </div></header>
-  <main v-if="!token" class="login">
+  <Guide v-model="panel" :user="user"/>
+  <el-dialog v-model="signin" :title="auth.role==='admin'?'管理员登录':'员工登录'" width="min(438px,94vw)" :close-on-click-modal="!busy" :show-close="!busy" :close-on-press-escape="!busy" @closed="auth.password=''">
     <form @submit.prevent="login">
-      <el-icon class="seal" size="32"><UserFilled/></el-icon>
-      <h1>管理员登录</h1>
-      <p>管理员可下发培训任务、查看学习档案。员工请从 Unity 主菜单登录。</p>
-      <label>管理员账号<input v-model.trim="auth.username" required autocomplete="username"></label>
-      <label>密码<input type="password" v-model="auth.password" required autocomplete="current-password" placeholder="输入管理员密码"></label>
+      <div class="split"><button type="button" v-for="(label,role) in {employee:'员工学习',admin:'培训管理'}" :key="role" :disabled="busy" :aria-pressed="role===auth.role" @click="showLogin(role)">{{label}}</button></div>
+      <label>登录账号<input v-model.trim="auth.username" required autocomplete="username" placeholder="请输入登录账号"></label>
+      <label>密码<input type="password" v-model="auth.password" required autocomplete="current-password" placeholder="请输入密码"></label>
       <p v-if="error" class="error" role="alert">{{error}}</p>
-      <button class="primary" :disabled="busy">{{busy?'正在登录…':'登录管理后台'}}</button>
+      <button class="primary submit" :disabled="busy">{{busy?'正在登录…':auth.role==='admin'?'登录管理后台':'进入学习中心'}}</button>
+      <p>{{auth.role==='admin'?'请使用本机培训管理员账号。':'账号由管理员创建，和 Unity 客户端共用。'}}</p>
     </form>
+  </el-dialog>
+  <main v-if="!user">
+    <p v-if="token&&busy" class="empty">正在恢复登录…</p>
+    <template v-else>
+      <p v-if="token&&error" role="alert" class="error">{{error}} <button @click="clear">返回登录</button></p>
+      <Portal @login="showLogin" @help="panel='操作说明'"/>
+    </template>
   </main>
   <main v-else>
-    <nav><button v-for="p in pages" :key="p" :disabled="busy" :aria-current="page===p?'page':null" @click="navigate(p)">{{p}}</button></nav>
-    <Dashboard v-if="page==='培训看板'" :api="api" :positions="positions" @archive="navigate('学习档案',$event)"/>
+    <nav><button v-for="p in (admin?pages:students)" :key="p" :disabled="busy" :aria-current="page===p?'page':null" @click="navigate(p)">{{p}}</button></nav>
+    <Study v-if="!admin" :api="api" :user="user" :page="page" @go="navigate" @help="panel='操作说明'"/>
+    <Portal v-else-if="page==='首页'" :api="api" :user="user" @go="navigate"/>
+    <Dashboard v-else-if="page==='培训看板'" :api="api" :positions="positions" @archive="navigate('学习档案',$event)"/>
     <Learning v-else-if="page!=='员工管理'" :key="page" :page="page" :api="api" :positions="positions" :archive-id="archiveId"/>
     <template v-else>
     <div class="heading"><div><h1>员工管理</h1><p>共 {{rows.length}} 名员工，其中 {{rows.filter(r=>r.enabled).length}} 名已启用</p></div>

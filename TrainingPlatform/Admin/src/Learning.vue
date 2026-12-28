@@ -162,6 +162,7 @@ onMounted(()=>execute(refresh))
         <label>截止日期<input type="date" :min="date()" max="9999-12-31" required v-model="draft.due"></label>
       </div>
       <p v-if="chosen">{{chosen.goal}} 示范 {{chosen.steps.length}} 步，单选 {{chosen.questions.length}} 题，{{chosen.pass}} 分通过。</p>
+      <p v-else-if="['DeliveryCheck','DeliveryIncident'].includes(draft.module)">出餐后限时 {{draft.module==='DeliveryIncident'?180:120}} 秒，按时送达且达到 80 分通过。步骤 50 分，规范 35 分，时效 15 分。</p>
       <label>任务标题<input required maxlength="60" v-model.trim="draft.title" placeholder="例如 新员工首周接单练习"></label>
       <label>训练要求（选填）<input maxlength="200" v-model.trim="draft.instructions" placeholder="例如 核对桌号后再模拟收款"></label>
       <div class="recipients">

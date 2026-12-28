@@ -226,7 +226,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             var module=flow.CurrentModule;
             if(flow.IsCleaning)return desk.Closing.Guide;
-            bool full=module==TrainingModuleId.FullWorkflow;
+            bool full=module is TrainingModuleId.FullWorkflow or TrainingModuleId.StationAssessment;
             if (desk && desk.State==TicketDesk.Phase.Washing) return desk.Wash.Guide;
             if (serving && serving.IsServing) return default;
             if (serving && serving.CanPourSoup) return ("ServingInteractZone","浇汤和配菜",false);

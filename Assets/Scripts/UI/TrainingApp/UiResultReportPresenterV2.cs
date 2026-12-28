@@ -119,6 +119,13 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 correct="分区清洁与工具归位均已完成。";
                 deduction=flow.SessionErrorCount>0?"选错工具或顺序，每次扣 5 分。":"无操作扣分。";
             }
+            if (flow.IsDeliveryExam && flow.Exam != null)
+            {
+                completion=$"{modeLine}    {ReadField(summary,"情景：")}\n{order}\n用时 {time}    完成度 {progress}";
+                correct=flow.Exam.Evidence;
+                errorLine=flow.Exam.Mistake;
+                deduction=flow.Exam.Breakdown;
+            }
             if (correctText != null && errorStepsText != null && deductionText != null)
             {
                 if (evidenceText != null) evidenceText.text = "完成情况\n" + completion;
@@ -136,7 +143,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
 
             if (adviceText != null)
-                adviceText.text = flow.IsCleaning ? ReadField(summary,"建议：") : BuildAdvice(passed, errors, time);
+                adviceText.text = flow.IsDeliveryExam || flow.IsCleaning ? ReadField(summary,"建议：") : BuildAdvice(passed, errors, time);
         }
 
         private static string BuildDeduction(string summary, string errors, bool passed)

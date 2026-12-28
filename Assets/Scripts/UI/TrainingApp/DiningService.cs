@@ -306,6 +306,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     meal.SetPositionAndRotation(TablePosition + offset,Quaternion.LookRotation(-offset));
                     meal.GetComponent<Collider>().enabled = true;
                     stains.position = meal.position;
+                    if (desk.flow.IsDeliveryExam)
+                    {
+                        desk.flow.Exam.Deliver();
+                        return;
+                    }
                     Advance(Phase.Eating);
                     StartCoroutine(Dine());
                     break;

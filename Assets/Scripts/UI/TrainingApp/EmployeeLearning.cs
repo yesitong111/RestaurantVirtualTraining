@@ -30,8 +30,14 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             public string started = "", summary = "", details = "";
         }
 
+        [Serializable] private class WebSelection
+        {
+            public int assignmentId = 0;
+            public string module = "";
+        }
         [Serializable] private class LearningList
         {
+            public WebSelection launch = null;
             public LearningRow[] items = null;
             public CourseInfo[] courses = null;
         }
@@ -69,10 +75,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             layer.anchorMax = Vector2.one;
             learningPanel = layer.gameObject;
             var card = Box(layer,"LearningCard",0,0,960,718,Color.white);
-            MakeButton(card,"MyTasks","培训任务",-348,298,192,Green,Color.white,()=>Load(false));
-            MakeButton(card,"MyRecords","学习档案",-138,298,192,Pale,Green,()=>Load(true));
-            MakeButton(card,"MyCourses","岗位课堂",72,298,192,Pale,Green,()=>Load(false,true));
-            MakeButton(card,"CloseLearning","返回主菜单",337,298,214,Pale,Green,CloseLearning);
+            MakeButton(card,"MyTasks","培训任务",-364,298,168,Green,Color.white,()=>Load(false));
+            MakeButton(card,"MyRecords","学习档案",-182,298,168,Pale,Green,()=>Load(true));
+            MakeButton(card,"MyCourses","岗位课堂",0,298,168,Pale,Green,()=>Load(false,true));
+            MakeButton(card,"WebTraining","网页实训",182,298,168,Green,Color.white,()=>Load(false,false,true));
+            MakeButton(card,"CloseLearning","返回主菜单",364,298,168,Pale,Green,CloseLearning);
             notice = Label(card,"",0,216,892,68,21,Green);
             content = Box(card,"Contents",0,-78,898,502,Color.clear);
             learningPanel.SetActive(false);
@@ -108,6 +115,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     Finish(learningFlow.LastPassed ? "passed" : "failed", learningFlow.LastResultSummary);
                     break;
                 case TrainingUiScreen.MainMenu:
+                case TrainingUiScreen.AssessmentSelect:
                 case TrainingUiScreen.ModuleSelect:
                     Interrupt();
                     selection = null;
@@ -153,6 +161,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             activeAttempt = null;
             a.state = state;
             a.seconds = Mathf.Max(0,Mathf.FloorToInt(Time.time-startedAt));
+            if (learningFlow.IsDeliveryExam && learningFlow.Exam != null)
+                a.seconds = Mathf.FloorToInt(learningFlow.Exam.Elapsed);
             a.summary = Limit(summary,1600);
             if (a.module != nameof(TrainingModuleId.IngredientKnowledge))
             {
@@ -166,6 +176,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 if (a.module is "BrothPrep" or "FullWorkflow" or "StationAssessment" or "NoodleServing"
                     && learningFlow.BrothErrorLog != null) log.AddRange(learningFlow.BrothErrorLog);
                 a.details = Limit(string.Join("\n",log.Select(RelativeTime)),1200);
+                if (learningFlow.IsDeliveryExam && learningFlow.Exam != null)
+                    a.details = Limit(learningFlow.Exam.Details,1200);
             }
             unsent[a.key] = (account.id,a);
             RetryPending();
@@ -231,7 +243,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             foreach (Transform t in content) { t.gameObject.SetActive(false); Destroy(t.gameObject); }
         }
 
-        private async void Load(bool records, bool classroom=false)
+        private async void Load(bool records, bool classroom=false, bool web=false)
         {
             if (account == null) return;
             int current = ++version;
@@ -264,7 +276,20 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 rows = list?.items;
                 courses = list?.courses ?? Array.Empty<CourseInfo>();
                 if (rows == null) throw new HttpRequestException();
-                if (classroom) ShowCourses();
+                if (web)
+                {
+                    var choice=list.launch;
+                    if (choice==null || string.IsNullOrEmpty(choice.module))
+                    {
+                        notice.text="暂未收到实训。请在网页用同一员工账号发送，15 分钟内点击“网页实训”。";
+                        return;
+                    }
+                    var task=choice.assignmentId==0 ? new LearningRow { module=choice.module, title="网页自主实训",state="pending" }
+                        : rows.FirstOrDefault(r=>r.id==choice.assignmentId && r.module==choice.module && r.state!="withdrawn");
+                    if (task!=null) ShowRow(task);
+                    else notice.text="该任务已不可用，请刷新网页。";
+                }
+                else if (classroom) ShowCourses();
                 else RenderPage();
             }
             catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException || e is ArgumentException)
@@ -319,9 +344,12 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (course!=null && history && row.state!="interrupted") { ReadPaper(row.id); return; }
             Label(content,row.title,0,199,860,90,26,Green);
             string text = history ? row.started+"   "+Stats(row)+"\n"+row.summary+"\n"+row.details :
-                "截止 "+row.due+"\n"+Regex.Replace(row.instructions,@"\s+"," ")+"\n"+(course!=null ?
+                (row.id==0?"自主练习不抵扣指定任务。":"截止 "+row.due)+"\n"+Regex.Replace(row.instructions,@"\s+"," ")+"\n"+(course!=null ?
                     $"完成 {course.steps} 步示范，再答 {course.questions} 道题。{course.pass} 分通过，可中途续学。" : row.module=="IngredientKnowledge"?
-                    "浏览两个分类下的全部条目，返回主菜单后记为通过。":"按原模块标准结算，通过后完成任务。");
+                    "浏览两个分类下的全部条目，返回主菜单后记为通过。":
+                    row.module is "DeliveryIncident" or "DeliveryCheck" ?
+                    $"出餐后限时 {(row.module=="DeliveryIncident"?180:120)} 秒。核对两联，异常先退回，复核后送餐。\n步骤 50 分，规范 35 分，时效 15 分。按时送达且达到 80 分通过。":
+                    "按原模块标准结算，通过后完成任务。");
             var body = Label(content,text,0,14,840,286,21,Green);
             body.alignment = TextAlignmentOptions.TopLeft;
             body.overflowMode = TextOverflowModes.Page;

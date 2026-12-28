@@ -29,7 +29,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         };
         public string GetInteractionPrompt() => desk.InDining ? "[E] " + (kind == Kind.Customer ? $"送至 {table:00} 桌" : desk.Dining.Instruction) : "[E] " + (kind switch
         {
-            Kind.BowlCopy => "读后厨联 " + desk.Shift.Read(table),
+            Kind.BowlCopy => desk.flow.IsDeliveryExam ? "查看碗下后厨联" : "读后厨联 " + desk.Shift.Read(table),
             Kind.CounterCopy => "核对前台联 " + desk.Shift.Read(table),
             Kind.Customer => table == 0 ? (desk.AtCounter ? "吧台代点" : "接待堂食顾客    [Shift+E] 打包") : $"扫码点单 · {table:00} 桌",
             Kind.Kitchen => "取后厨联 " + desk.Summary,

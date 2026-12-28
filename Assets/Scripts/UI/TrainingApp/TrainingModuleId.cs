@@ -14,7 +14,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         CounterOrder = 9,
         CleanHall = 10,
         CleanKitchen = 11,
-        CloseStore = 12
+        CloseStore = 12,
+        DeliveryCheck = 13,
+        DeliveryIncident = 14
     }
 
     public enum TrainingSessionMode
@@ -36,6 +38,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         Pause = 5,
         Result = 6,
         IngredientKnowledge = 7,
-        Instructions = 8
+        Instructions = 8,
+        AssessmentSelect = 9,
+        CheckReceipts = 10
     }
 }

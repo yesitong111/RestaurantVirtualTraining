@@ -42,7 +42,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             Phase.Printed => "取下电磁炉旁的后厨小票",
             Phase.InHand => "把小票挂在电磁炉上方的票夹上",
             Phase.Ready => table == 0 ? "回前台确认打包" : "查看碗下后厨联，记住票号、桌号和餐品",
-            Phase.Match => "核对吧台前台联 · " + Summary,
+            Phase.Match => flow.IsDeliveryExam ? "到吧台查看前台联，核对两联" : "核对吧台前台联 · " + Summary,
             _ => InDining ? Dining.Instruction : null
         };
         public int Table => table;
@@ -156,6 +156,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public void Use(TicketPoint.Kind kind, int number)
         {
             if (!CanUse(kind, number)) return;
+            if (flow.IsDeliveryExam && flow.Exam.Tick()) return;
             if (kind is TicketPoint.Kind.CounterCopy or TicketPoint.Kind.BowlCopy)
             {
                 Shift.Check(kind,number);
@@ -300,7 +301,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             Dining = order.Service;
             State = order.State;
             table = order.Table;
-            Summary = order.Receipt != null ? order.Summary : order.Assisted
+            Summary = flow.IsDeliveryExam && State <= Phase.Match ? "核对单号、桌号和餐品" :
+                order.Receipt != null ? order.Summary : order.Assisted
                 ? $"吧台代点 · {table:00} 桌 · {order.Item.DisplayName} ×1" : "等候扫码下单";
             UpdateGate();
         }

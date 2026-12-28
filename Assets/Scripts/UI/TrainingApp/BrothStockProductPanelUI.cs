@@ -134,6 +134,18 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (Application.isPlaying && desk && desk.Active && desk.Shift?.Current != null)
             {
                 var shift = desk.Shift;
+                if (desk.flow.IsDeliveryExam && desk.flow.Exam!=null)
+                {
+                    var exam=desk.flow.Exam;
+                    if (titleText) titleText.text="核单送餐    "+exam.Clock;
+                    if (stationText) stationText.text="步骤 50 分    规范 35 分    时效 15 分";
+                    if (stepText) stepText.text=desk.Next;
+                    if (detailText) detailText.text="送达且满 80 分通过";
+                    SetProgress(exam.Progress);
+                    int count=desk.flow.CurrentModule==TrainingModuleId.DeliveryIncident?8:6;
+                    PaintDots(Mathf.RoundToInt(exam.Progress*count),count,false);
+                    return;
+                }
                 int pending = 0, dining = 0, dirty = 0;
                 foreach (var order in shift.Orders)
                 {

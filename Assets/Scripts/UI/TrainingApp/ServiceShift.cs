@@ -16,6 +16,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             public DiningService Service;
             public TicketPoint Front, Kitchen;
             public OrderReceipt Receipt;
+            public OrderReceipt KitchenCopy;
             public string Id => Receipt?.Id;
             public bool Assisted;
             public BrothOrderDefinition Item;
@@ -75,6 +76,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             foreach (var o in pool)
             {
                 o.Service.ResetMeal();
+                o.KitchenCopy = null;
                 o.Front.gameObject.SetActive(false);
                 o.Kitchen.gameObject.SetActive(false);
             }
@@ -91,7 +93,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 .Select(p => p.table).Distinct().OrderBy(_ => Random.value).ToArray();
             var dishes = menu.Where(m => m).OrderBy(_ => Random.value).ToArray();
             bool practice = desk.flow.CurrentModule == TrainingModuleId.CounterOrder;
-            int count = practice ? 1 : Mathf.Min(pool.Length,seats.Length);
+            int count = practice || desk.flow.IsDeliveryExam ? 1 : Mathf.Min(pool.Length,seats.Length);
             // One customer at most at this single till. Convert per-guest rate to batch probability.
             bool assisted = practice || (desk.counterRate > 0 && Random.value <= desk.counterRate * count);
             float arrival = 0;
@@ -100,7 +102,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 var order = pool[i];
                 order.Service.Seat = seats[i];
                 order.Receipt = null;
-                order.Assisted = assisted && i == count-1;
+                order.Assisted = !desk.flow.IsDeliveryExam && assisted && i == count-1;
                 order.Service.Stage = Phase.Arriving;
                 order.Item = i < 2 ? dishes[i%dishes.Length] : dishes[Random.Range(0,dishes.Length)];
                 orders.Add(order);
@@ -151,7 +153,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (seating != null) yield return seating;
             entering--;
             service.Prepare(order.Item);
-            Place(order.Kitchen,order.Receipt.Kitchen,service.Pass);
+            order.KitchenCopy = desk.flow.Exam?.Start(order.Receipt) ?? order.Receipt;
+            Place(order.Kitchen,order.KitchenCopy.Kitchen,service.Pass);
             Change(service,Phase.Ready);
         }
 
@@ -224,6 +227,23 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 desk.flow.NotifyError($"票号不符，请找 {Current.Id} · {Current.Table:00} 桌");
                 return;
             }
+            if (desk.flow.IsDeliveryExam)
+            {
+                desk.flow.CompareReceipts();
+                return;
+            }
+            Release(order);
+        }
+
+        internal void Reissue()
+        {
+            Current.KitchenCopy = Current.Receipt;
+            Place(Current.Kitchen,Current.Receipt.Kitchen,Current.Service.Pass);
+            Change(Current.Service,Phase.Ready);
+        }
+
+        internal void Release(Order order)
+        {
             order.Front.gameObject.SetActive(false);
             order.Kitchen.gameObject.SetActive(false);
             Change(order.Service,Phase.Cutlery);

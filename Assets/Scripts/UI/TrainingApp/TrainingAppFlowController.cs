@@ -62,7 +62,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private float _sessionStartTime;
         private bool _sessionActive;
         private TicketDesk desk;
-        public bool FrontOnly => _module is TrainingModuleId.FrontService or TrainingModuleId.CounterOrder;
+        public bool IsDeliveryExam => _module is TrainingModuleId.DeliveryCheck or TrainingModuleId.DeliveryIncident;
+        public bool FrontOnly => IsDeliveryExam || _module is TrainingModuleId.FrontService or TrainingModuleId.CounterOrder;
+        internal DeliveryExam Exam { get; private set; }
+        private AssessmentPanel assessmentPanel;
         public bool IsCleaning => _module is TrainingModuleId.CleanHall or TrainingModuleId.CleanKitchen or TrainingModuleId.CloseStore;
         public bool WashOnly => _module == TrainingModuleId.Dishwashing;
         private bool WithTickets => desk && (WashOnly || FrontOnly || _module == TrainingModuleId.FullWorkflow || _module == TrainingModuleId.StationAssessment);
@@ -121,6 +124,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 player.SetLockCursorOnStart(false);
 
             var sample = hud ? hud.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
+            if (desk && mainMenuPanel && sample)
+                assessmentPanel = new AssessmentPanel(this, mainMenuPanel.transform.parent, sample.font);
             gameObject.AddComponent<StepGuide>().Bind(this, stockController, brothController,
                 cookingController, servingController, sample ? sample.font : null);
 
@@ -146,6 +151,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
             if (_sessionActive && !_paused)
             {
+                if (IsDeliveryExam && Exam.Tick()) return;
+                if (_screen == TrainingUiScreen.CheckReceipts) assessmentPanel?.UpdateClock();
                 orderTracker?.SetElapsedFromFlow(SessionElapsedSeconds);
                 if (sharedOrderSession != null)
                     _sessionErrors = Mathf.Max(_sessionErrors, sharedOrderSession.ErrorCount);
@@ -226,6 +233,21 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             ShowOrderSelect();
         }
 
+        public void ChooseAssessment()
+        {
+            if (assessmentPanel == null) { OnClickStationAssessment(); return; }
+            _mode = TrainingSessionMode.Assessment;
+            ShowScreen(TrainingUiScreen.AssessmentSelect);
+            SetGameplayForMenu(true);
+        }
+
+        internal void CompareReceipts()
+        {
+            ShowScreen(TrainingUiScreen.CheckReceipts);
+            SetGameplayForMenu(true);
+            if (player) player.SetCursorLock(false);
+        }
+
         public void OnClickStationAssessment()
         {
             _mode = TrainingSessionMode.Assessment;
@@ -259,6 +281,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public void OnSelectModule(TrainingModuleId moduleId)
         {
             _module = moduleId;
+            if (IsDeliveryExam) _mode = TrainingSessionMode.Assessment;
             if (moduleId == TrainingModuleId.IngredientKnowledge)
             {
                 ShowScreen(TrainingUiScreen.IngredientKnowledge);
@@ -350,6 +373,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
             if (WithTickets) _order = null;
             if (desk) desk.ResetDesk(WithTickets);
+            Exam = IsDeliveryExam ? new DeliveryExam(this, desk) : null;
             ResetModuleStateForSession();
             WireOrderTracker();
             if (WithTickets || IsCleaning)
@@ -387,6 +411,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public void ShowMainMenu()
         {
+            Exam = null;
             if (desk) desk.ResetDesk(false);
             orderTracker?.StopTracking();
             _mode = TrainingSessionMode.None;
@@ -400,6 +425,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public void ShowModuleSelect()
         {
+            if (_screen == TrainingUiScreen.Result && (IsDeliveryExam || _module == TrainingModuleId.StationAssessment))
+            {
+                ChooseAssessment();
+                return;
+            }
             ShowScreen(TrainingUiScreen.ModuleSelect);
             SetGameplayForMenu(true);
         }
@@ -420,6 +450,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public void PauseSession()
         {
             if (!_sessionActive || _paused) return;
+            if (_screen == TrainingUiScreen.CheckReceipts) return;
+            Exam?.Pause();
             _paused = true;
             ShowScreen(TrainingUiScreen.Pause);
             PauseMenuReadability.ApplyIfPresent();
@@ -429,6 +461,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public void ResumeSession()
         {
             if (!_sessionActive) return;
+            if (_screen == TrainingUiScreen.CheckReceipts) return;
+            Exam?.Resume();
             _paused = false;
             ShowScreen(TrainingUiScreen.TrainingHud);
             SetGameplayForMenu(false);
@@ -459,6 +493,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         /// </summary>
         public void RequestFinishFromHud()
         {
+            if (IsDeliveryExam) { hud?.FlashError("核对两联，送达正确桌位后自动结算"); return; }
             if (IsCleaning) { hud?.FlashError(desk.Closing.Hint); return; }
             if (servingController && (servingController.CanPourSoup || servingController.PouringSoup))
             {
@@ -506,6 +541,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 TrainingModuleId.NoodleServing => "米线煮制与装碗",
                 TrainingModuleId.CounterOrder => "吧台点餐",
                 TrainingModuleId.FrontService => "前厅服务",
+                TrainingModuleId.DeliveryCheck => "单项考核 · 核单送餐",
+                TrainingModuleId.DeliveryIncident => "突发考核 · 错票处置",
                 TrainingModuleId.CleanHall => "前厅打扫",
                 TrainingModuleId.CleanKitchen => "后厨打扫",
                 TrainingModuleId.CloseStore => "打烊综合联训",
@@ -583,6 +620,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public float GetProgress01()
         {
+            if (IsDeliveryExam && Exam != null) return Exam.Progress;
             switch (_module)
             {
                 case TrainingModuleId.ChickenStock:
@@ -628,6 +666,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     break;
                 case TrainingUiScreen.IngredientKnowledge:
                 case TrainingUiScreen.Instructions:
+                case TrainingUiScreen.AssessmentSelect:
                 case TrainingUiScreen.ModuleSelect:
                 case TrainingUiScreen.Result:
                     ShowMainMenu();
@@ -649,6 +688,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             bool showTrainingHud = screen == TrainingUiScreen.TrainingHud || screen == TrainingUiScreen.Pause;
             ApplyTrainingHudCanvas(showTrainingHud);
             UpdateLegacyHudVisibility(screen);
+            assessmentPanel?.Show(screen);
             OnScreenChanged?.Invoke(screen);
         }
 
@@ -770,7 +810,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     brothController.ResetTraining(keepOrderIndex: true);
                 }
 
-                if (_mode == TrainingSessionMode.Assessment)
+                if (_mode == TrainingSessionMode.Assessment && !IsDeliveryExam)
                     brothController.SetDebugStartWithStockReady(false);
             }
 
@@ -972,6 +1012,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             if (!_sessionActive) return;
             _sessionErrors++;
+            if (IsDeliveryExam) Exam?.Record(message);
             sharedOrderSession?.RecordError(message);
             hud?.FlashError(message);
         }

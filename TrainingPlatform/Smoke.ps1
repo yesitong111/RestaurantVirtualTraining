@@ -61,6 +61,27 @@ if ((Request-TrainingApi POST training/assignments 200 $issue $manager).count -n
 $mine=(Request-TrainingApi GET learning/assignments 200 $null $ticket).items
 if ($mine.Count -ne 1 -or $mine[0].userId -ne $id -or $mine[0].state -ne 'pending'){throw '任务归属或状态错误'}
 $task=$mine[0].id
+# 网页只传递选择。独立客户端仍然使用自己的登录状态读取、开始任务。
+$send=@{module='CleanHall';assignmentId=$task}
+Request-TrainingApi POST learning/launch 401 $send | Out-Null
+Request-TrainingApi POST learning/launch 403 $send $manager | Out-Null
+Request-TrainingApi POST learning/launch 409 $send $otherTicket | Out-Null
+Request-TrainingApi POST learning/launch 204 $send $ticket
+$received=Request-TrainingApi GET learning/assignments 200 $null $ticket
+if ($received.launch.assignmentId -ne $task -or $received.launch.module -ne 'CleanHall' -or
+    !$received.modules.DeliveryCheck -or !$received.modules.DeliveryIncident -or $received.items[0].state -ne 'pending'){
+    throw '网页实训选择、模块或进度异常'
+}
+if ((Request-TrainingApi GET learning/assignments 200 $null $otherTicket).launch){throw '网页实训未按账号隔离'}
+Request-TrainingApi POST learning/launch 400 @{module='TheoryService';assignmentId=0} $ticket | Out-Null
+Request-TrainingApi POST learning/launch 409 @{module='DeliveryIncident';assignmentId=$task} $ticket | Out-Null
+foreach($mode in 'DeliveryCheck','DeliveryIncident'){
+    Request-TrainingApi POST learning/launch 204 @{module=$mode;assignmentId=0} $ticket
+    $selection=(Request-TrainingApi GET learning/assignments 200 $null $ticket).launch
+    if($selection.module -ne $mode -or $selection.assignmentId -ne 0){throw '自主实训选择异常'}
+}
+Request-TrainingApi POST learning/launch 204 @{module='';assignmentId=0} $ticket
+if((Request-TrainingApi GET learning/assignments 200 $null $ticket).launch){throw '网页选择未清除'}
 $attempt=@{assignmentId=$task;module='CleanHall';state='started';key=[guid]::NewGuid().ToString('N');score=-1;errors=0;seconds=0}
 Request-TrainingApi POST learning/attempts 409 $attempt $otherTicket | Out-Null
 $attempt.module='CleanKitchen'
@@ -99,7 +120,9 @@ $partial=(Request-TrainingApi GET "training/analytics?employee=$id" 200 $null $m
 if ($partial.practice -ne 100 -or $null -ne $partial.theory -or $null -ne $partial.composite){
     throw '单项缺分时不应推算综合成绩'
 }
+Request-TrainingApi POST learning/launch 204 @{module='CleanHall';assignmentId=$otherTask} $otherTicket
 Request-TrainingApi POST "training/assignments/$otherTask/withdraw" 204 $null $manager
+if((Request-TrainingApi GET learning/assignments 200 $null $otherTicket).launch){throw '已撤回任务仍可从网页接收'}
 $attempt.assignmentId=$otherTask
 Request-TrainingApi POST learning/attempts 409 $attempt $otherTicket | Out-Null
 # 单独验证所有理论课程。只在 Smoke.ps1 已验证的沙盒内使用测试员工。
