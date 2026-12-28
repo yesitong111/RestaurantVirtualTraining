@@ -27,7 +27,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             public int id = 0, seconds = 0, errors = 0, score = -1, overdue = 0;
             public string module = "", state = "", title = "", instructions = "", due = "";
-            public string started = "", summary = "", details = "";
+            public string started = "", summary = "", details = "", feedback = "";
         }
 
         [Serializable] private class WebSelection
@@ -70,7 +70,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
             rect.anchoredPosition = new Vector2(-342,-36);
             learningEntry.gameObject.SetActive(false);
-            var layer = Box(transform,"LearningPanel",0,0,0,0,new Color(0,.08f,.06f,.60f));
+            var layer = Box(transform,"LearningPanel",0,0,0,0,TrainingView.Shade);
             layer.anchorMin = Vector2.zero;
             layer.anchorMax = Vector2.one;
             learningPanel = layer.gameObject;
@@ -248,6 +248,13 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (account == null) return;
             int current = ++version;
             learningPanel.SetActive(true);
+            string active = records ? "MyRecords" : classroom ? "MyCourses" : web ? "WebTraining" : "MyTasks";
+            foreach (var key in new[] { "MyTasks", "MyRecords", "MyCourses", "WebTraining" })
+            {
+                var tab = content.parent.Find(key);
+                tab.GetComponent<Image>().color = key == active ? Green : Pale;
+                tab.GetComponentInChildren<TMP_Text>().color = key == active ? Color.white : Green;
+            }
             ClearContent();
             notice.text = "正在同步学习记录…";
             history = records;
@@ -328,8 +335,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 title.alignment = TextAlignmentOptions.MidlineLeft;
                 title.textWrappingMode = TextWrappingModes.NoWrap;
                 var info = history ? row.started+"   "+Stats(row) : "截止 "+row.due+(row.overdue==1?"（已逾期）":"");
+                var actionText = !string.IsNullOrEmpty(row.feedback) ? "查看指导" : history ? "明细" : "查看";
                 Label(line,StateText(row.state)+"   "+info,-93,-21,650,40,19,Green).alignment = TextAlignmentOptions.MidlineLeft;
-                MakeButton(line,"View"+row.id,history?"明细":"查看",340,0,156,Green,Color.white,()=>ShowRow(row));
+                MakeButton(line,"View"+row.id,actionText,340,0,156,Green,Color.white,()=>ShowRow(row));
             }
             if (page>0) MakeButton(content,"Previous","上一页",-202,-218,170,Pale,Green,()=>{page--; RenderPage();});
             Label(content,$"{page+1} / {pages}",0,-218,180,60,22,Green);
@@ -350,28 +358,29 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     row.module is "DeliveryIncident" or "DeliveryCheck" ?
                     $"出餐后限时 {(row.module=="DeliveryIncident"?180:120)} 秒。核对两联，异常先退回，复核后送餐。\n步骤 50 分，规范 35 分，时效 15 分。按时送达且达到 80 分通过。":
                     "按原模块标准结算，通过后完成任务。");
+            if (!string.IsNullOrEmpty(row.feedback)) text = "复训指导   " + row.feedback + "\n\n" + text;
             var body = Label(content,text,0,14,840,286,21,Green);
             body.alignment = TextAlignmentOptions.TopLeft;
             body.overflowMode = TextOverflowModes.Page;
             body.ForceMeshUpdate();
             int count = body.textInfo.pageCount;
-            if (history && count>1)
+            if (count>1)
             {
-                var counter = Label(content,"1 / "+count,160,-198,125,60,20,Green);
+                var counter = Label(content,"1 / "+count,0,-198,90,60,20,Green);
                 void Turn(int delta)
                 {
                     body.pageToDisplay = Mathf.Clamp(body.pageToDisplay+delta,1,count);
                     counter.text = body.pageToDisplay+" / "+count;
                 }
-                MakeButton(content,"PrevDetail","上页",20,-198,130,Pale,Green,()=>Turn(-1));
-                MakeButton(content,"NextDetail","下页",300,-198,130,Pale,Green,()=>Turn(1));
+                MakeButton(content,"PrevDetail","上页",-105,-198,108,Pale,Green,()=>Turn(-1));
+                MakeButton(content,"NextDetail","下页",105,-198,108,Pale,Green,()=>Turn(1));
             }
-            MakeButton(content,"BackToList","返回列表",-170,-198,244,Pale,Green,RenderPage);
+            MakeButton(content,"BackToList","返回列表",-310,-198,238,Pale,Green,RenderPage);
             if (course!=null && row.state!="withdrawn")
-                MakeButton(content,"LaunchTask",row.state=="started"?"继续学习":"开始学习",170,-198,244,Green,Color.white,
+                MakeButton(content,"LaunchTask",row.state=="started"?"继续学习":"开始学习",310,-198,238,Green,Color.white,
                     ()=>BeginCourse(course.module,row.id));
             if (!history && row.state!="withdrawn" && Enum.TryParse(row.module,out TrainingModuleId module))
-                MakeButton(content,"LaunchTask",row.state=="passed"?"再次练习":"开始训练",170,-198,244,Green,Color.white,()=>
+                MakeButton(content,"LaunchTask",row.state=="passed"?"再次练习":"开始训练",310,-198,238,Green,Color.white,()=>
                 {
                     CloseLearning();
                     if (module==TrainingModuleId.StationAssessment) learningFlow.OnClickStationAssessment();

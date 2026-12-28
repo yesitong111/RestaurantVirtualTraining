@@ -11,6 +11,27 @@
 5. 在网页编辑员工资料、重置密码或停用账号。保存后服务端立即拒绝该员工的旧会话。Unity 返回主菜单时校验身份，停留在主菜单时每 60 秒复核一次，训练过程中不会强制中断。
 6. 演示结束后退出两个账号，在启动窗口按 Ctrl+C 停止服务。如遇批处理终止提示，按 Y 回车。再次启动保留资料。
 
+## 第六阶段 · Unity 界面与复训跟进
+
+![门店岗位实训主界面](Preview/UnityHome.png)
+
+[模块选择](Preview/Modules.png) · [认知预览](Preview/Equipment.png) · [工位操作](Preview/Station.png) · [考核报告](Preview/AssessmentReport.png)
+
+### 演示复训流程
+
+1. 管理员给测试员工下发一份“单项考核 · 核单送餐”。员工打开“我的任务”，选择该任务并发送到 Unity。在集成场景用同一账号登录，进入“我的学习 → 网页实训”。自主练习另行记录。
+2. 用未通过的指定任务演示复训。管理员在“培训任务”点击“复训跟进”，或从培训看板进入员工档案，打开该任务最新一次未通过的明细。对照错误记录写出具体操作建议，确认新截止日期后发送。
+3. 员工刷新网页后可在首页、任务列表及原记录看到指导。在 Unity 重新进入“我的学习 → 培训任务”，选择“查看指导”。点击开始训练，按原任务复训。理论课支持在网页继续。
+4. 返回管理员档案，核对同一任务的尝试次数、前后成绩及原始反馈。复训通过后任务计为一份通过，不重复计入任务总数。
+
+每次未通过的记录最多接受一条指导，限 160 字。停用员工、自主练习、已撤回、已通过、正在进行及已有更新尝试的记录不接受下发。指导与新期限在同一事务内保存。原任务说明不变，历次成绩不覆盖。任务详情沿用最近一条指导，历史明细只显示对应轮次的指导。
+
+### 界面与兼容性
+
+- Unity 沿用集成场景里的 Canvas、按钮和控制器，运行时排版。保留原始门店视角、方向提示和高亮。岗位模块按后厨制作、前厅服务与清洁分组。说明页分开显示快捷键和操作流程，报告分开显示总成绩、操作失误、评分说明和改进建议。
+- 认知页读取本项目集成场景的可视网格与材质，预览不复制交互脚本。设备改名或层级变化需同步更新 CognitionPanelController 的映射。本阶段没有重新建模。
+- 设计参考包括 [IBM Carbon 按钮层级](https://carbondesignsystem.com/components/button/usage/)、[GOV.UK 任务清单](https://design-system.service.gov.uk/components/task-list/) 和 [Nielsen Norman Group 视觉设计原则](https://www.nngroup.com/articles/principles-visual-design/)。截图来自 Unity 编辑器，成绩为沙盒或模拟输入。仍按本机网页与 Windows Unity 双端演示。
+
 ## 第五阶段 · 系统首页、网页学习和情景考核
 
 ![系统首页，含员工学习入口、管理工作台、操作说明和设置](Preview/Home.png)
@@ -107,6 +128,8 @@ erDiagram
     users ||--o{ attempts : "学习"
     assignments o|--o{ attempts : "任务训练或自主学习"
     attempts ||--o| theory_runs : "理论试卷与进度"
+    attempts ||--o| coaching : "复训意见与前后期限"
+    users ||--o{ coaching : "管理员指导"
     theory_runs {
         int attempt_id PK,FK
         mediumtext paper
@@ -156,6 +179,7 @@ erDiagram
 | PUT /api/employees/{id} | 带版本号更新资料、重设密码、启用或停用 | 管理员 |
 | GET / POST /api/training/assignments | 模块和任务列表、批量下发 | 管理员 |
 | POST /api/training/assignments/{id}/withdraw | 撤回指定任务 | 管理员 |
+| POST /api/training/assignments/{id}/coach | 按 attemptId 提交指导 note 和截止日期 due | 管理员 |
 | GET /api/training/employees/{id} | 查看员工的任务和训练档案 | 管理员 |
 | GET /api/training/analytics | 培训统计，可选 from、to、position、employee、includeDisabled | 管理员 |
 | GET /api/learning/assignments | 本人任务 | 员工 |
@@ -173,6 +197,12 @@ erDiagram
 1. 在第一个窗口运行 `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Start.ps1 -Sandbox`。沙盒目录是 `%LOCALAPPDATA%\PinggeTraining-Sandbox`。
 2. 在另一个 PowerShell 7 窗口运行 `pwsh -NoProfile -ExecutionPolicy RemoteSigned -File .\Smoke.ps1`。每次创建两名随机测试员工，最后停用。连续运行若遇 429，等一分钟重试。
 3. 用 `-Sandbox -ShowAdmin` 参数运行 Start.ps1 可查看沙盒管理员初始密码。按上面的演示流程验证网页与 Unity。
+
+### 2026-12-28 第六阶段验证记录
+
+- 沙盒两次运行 Smoke.ps1，每次通过 249 次接口检查。新增检查包括角色限制、无效意见、历史记录冲突、重复提交、员工隔离及复训后保留原始意见。
+- Edge 验证管理员档案指导与任务页跳转、员工首页、发送到 Unity 和 390 像素宽的任务页。模拟核单任务首轮 70 分未通过，在网页下发指导，同一员工从 Unity 查看指导并完成 6 步，复训 100 分，管理端查到两条独立记录。
+- Unity 集成场景 Play 模式经按钮及交互回调进入 14 个模块，检查 17 项预览均有网格。收银代点完成选餐、选桌、收款和出票。错票情景先尝试误放行，再退回、复核并送达，8 步完成，1 次失误，90 分。未对所有模块逐项执行所有步骤，未构建独立播放器或 WebGL。网页构建仍有看板分块大小提示。
 
 ### 2026-12-28 第五阶段验证记录
 

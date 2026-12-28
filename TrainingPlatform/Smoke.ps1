@@ -98,6 +98,16 @@ $attempt.state='passed'
 Request-TrainingApi POST learning/attempts 204 $attempt $ticket
 $first=(Request-TrainingApi GET learning/records 200 $null $ticket).items
 if ($first.Count -ne 1 -or $first[0].state -ne 'failed' -or $first[0].details -ne $attempt.details){throw '重复结算覆盖结果'}
+$coach=@{attemptId=$first[0].id;note='请先清理桌面再拖地';due=(Get-Date).AddDays(9).ToString('yyyy-MM-dd')}
+$reviewPath="training/assignments/$task/coach"
+Request-TrainingApi POST $reviewPath 403 $coach $ticket | Out-Null
+Request-TrainingApi POST $reviewPath 400 @{attemptId=$first[0].id;note='';due=$coach.due} $manager | Out-Null
+Request-TrainingApi POST $reviewPath 409 @{attemptId=2147483647;note='模拟过期记录';due=$coach.due} $manager | Out-Null
+Request-TrainingApi POST $reviewPath 204 $coach $manager
+Request-TrainingApi POST $reviewPath 409 $coach $manager | Out-Null
+$retryTask=(Request-TrainingApi GET learning/assignments 200 $null $ticket).items[0]
+if ($retryTask.feedback -ne $coach.note -or $retryTask.due -ne $coach.due -or $retryTask.state -ne 'failed'){throw '复训反馈或期限未同步'}
+if ((Request-TrainingApi GET learning/assignments 200 $null $otherTicket).items[0].feedback){throw '其他员工可见反馈'}
 $attempt.key=[guid]::NewGuid().ToString('N')
 $attempt.score=100
 $attempt.errors=0
@@ -110,6 +120,8 @@ $attempt.assignmentId=0
 $attempt.state='interrupted'
 Request-TrainingApi POST learning/attempts 204 $attempt $ticket
 $archive=Request-TrainingApi GET "training/employees/$id" 200 $null $manager
+Request-TrainingApi POST $reviewPath 409 $coach $manager | Out-Null
+if ($archive.records[2].feedback -ne $coach.note -or $archive.records[1].feedback){throw '复训记录关联错误'}
 if ($archive.assignments[0].state -ne 'passed' -or $archive.assignments[0].attempts -ne 2 -or
     $archive.records.Count -ne 3 -or $archive.records[0].assignmentId -ne 0 -or
     $archive.records[1].score -ne 100 -or $archive.records[2].errors -ne 5){throw '档案或复训状态异常'}

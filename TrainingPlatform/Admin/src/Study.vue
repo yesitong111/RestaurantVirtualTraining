@@ -32,12 +32,12 @@ const working=computed(()=>Object.entries(modules.value).filter(([m])=>!scope.va
 const result=t=>[t.score>=0?t.score+' 分':'未计分',Math.floor(t.seconds/60)+' 分 '+t.seconds%60+' 秒',t.errors+' 次错误'].join(' · ')
 function pick(t){
   if(t.state==='withdrawn')return
-  if(theory(t))course.value={module:t.module,task:t.id}
+  if(theory(t))course.value={module:t.module,task:t.id,feedback:t.feedback}
   else delivery.value=t
   window.scrollTo(0,0)
 }
 function inspect(r){
-  if(theory(r)&&r.state!=='interrupted')course.value={record:r.id}
+  if(theory(r)&&r.state!=='interrupted')course.value={record:r.id,feedback:r.feedback}
   else detail.value=r
   window.scrollTo(0,0)
 }
@@ -101,6 +101,10 @@ function print(){window.print()}
         <el-icon><component :is="icon"/></el-icon><b>{{name}} <span>↗</span></b><small>{{txt}}</small>
       </button>
     </div>
+    <div class="hintbox" v-for="t in due.filter(t=>t.feedback)" :key="t.id">
+      <b>{{t.title}} · 复训指导</b><p>{{t.feedback}}</p>
+      <button @click="pick(t)">{{t.due}} 截止　继续任务 ›</button>
+    </div>
     <div class="row linehead"><h2>待办任务</h2><button @click="emit('go','我的任务')">所有任务 ›</button></div>
     <section class="listbox">
       <button class="entry" v-for="t in due.slice(0,4)" :key="t.id" @click="pick(t)"><strong>{{t.title}}</strong><span>{{title(t)}}</span><small :class="{off:t.overdue}">{{t.due}} {{t.overdue?'已逾期':states[t.state]}} ›</small></button>
@@ -133,7 +137,7 @@ function print(){window.print()}
       <div class="entry" v-for="t in rows" :key="t.id">
         <div><b>{{title(t)}}</b><small>{{t.title}} · {{isRecord?t.started:t.due+' 截止'}}</small></div>
         <div><strong :class="{off:t.overdue||t.state==='failed'}">{{states[t.state]}} {{t.overdue?' · 逾期':''}}</strong>
-          <small>{{isRecord?result(t):t.instructions}}</small></div>
+          <small>{{isRecord?result(t):t.instructions}}</small><small v-if="t.feedback">复训指导 · {{t.feedback}}</small></div>
         <button v-if="isRecord" @click="inspect(t)">{{theory(t)&&t.state==='started'?'继续学习':'查看报告'}} ›</button>
         <button v-else :disabled="t.state==='withdrawn'" @click="pick(t)">{{t.state==='passed'?'再次练习':theory(t)?'进入课堂':'打开实训'}} ›</button>
       </div>
@@ -142,7 +146,7 @@ function print(){window.print()}
   </template>
   <el-dialog :model-value="!!delivery" @close="delivery=null" title="发送到 Unity" width="min(510px,94vw)">
     <template v-if="delivery"><h3>{{title(delivery)}}</h3><p>{{delivery.title||'自主实训'}}　{{delivery.instructions}}</p>
-      <p>{{notes[delivery.module]}}</p><p>在本机客户端登录 {{user.username}}，点“我的学习 → 网页实训”接收。新选择会替换之前发送的项目。</p>
+      <p v-if="delivery.feedback" class="hintbox">复训指导 · {{delivery.feedback}}</p><p>{{notes[delivery.module]}}</p><p>在本机客户端登录 {{user.username}}，点“我的学习 → 网页实训”接收。新选择会替换之前发送的项目。</p>
       <div class="actions"><button @click="delivery=null">取消</button><button class="primary" :disabled="busy" @click="send(delivery)">确认发送</button></div>
     </template>
   </el-dialog>
@@ -150,6 +154,7 @@ function print(){window.print()}
     <template v-if="detail"><h3>{{user.name}} · {{title(detail)}}</h3>
       <p>{{detail.title}}　{{detail.started}}　{{states[detail.state]}}</p>
       <pre>{{detail.summary||result(detail)}}</pre>
+      <template v-if="detail.feedback"><h3>复训指导 · {{detail.reviewDue}} 截止</h3><pre>{{detail.feedback}}</pre></template>
       <h3>操作反馈</h3><pre>{{detail.details||(detail.errors?'该模块只记录了错误次数':'没有错误明细')}}</pre>
       <div class="actions"><button @click="detail=null">关闭</button><button class="primary" @click="print">打印记录</button></div>
     </template>

@@ -60,6 +60,12 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void OnEnable()
         {
+            if (Application.isPlaying)
+            {
+                dotDone = TrainingView.Green;
+                dotActive = new Color32(191,127,32,255);
+                dotIdle = TrainingView.Line;
+            }
             if (stock == null) stock = FindAnyObjectByType<ChickenStockPreparationControllerV2>();
             if (broth == null) broth = FindAnyObjectByType<BrothPreparationController>();
             if (stock != null)
@@ -137,7 +143,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 if (desk.flow.IsDeliveryExam && desk.flow.Exam!=null)
                 {
                     var exam=desk.flow.Exam;
-                    if (titleText) titleText.text="核单送餐    "+exam.Clock;
+                    if (titleText) titleText.text=desk.flow.CurrentModule==TrainingModuleId.DeliveryIncident ? "错票处置" : "核单送餐";
                     if (stationText) stationText.text="步骤 50 分    规范 35 分    时效 15 分";
                     if (stepText) stepText.text=desk.Next;
                     if (detailText) detailText.text="送达且满 80 分通过";
@@ -167,7 +173,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             bool brothFocus = broth != null && stockReady;
 
             if (titleText != null)
-                titleText.text = "米线汤底工位";
+                titleText.text = stockFocus ? "开店备汤" : "汤底调制";
 
             if (stockFocus)
             {

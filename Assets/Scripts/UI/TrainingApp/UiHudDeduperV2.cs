@@ -15,6 +15,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         [SerializeField] private TrainingAppFlowController flow;
         [SerializeField] private RectTransform objectiveCard;
 
+        private TMP_Text task;
+
         private void LateUpdate()
         {
             if (flow == null) flow = FindAnyObjectByType<TrainingAppFlowController>();
@@ -33,7 +35,12 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (objectiveCard == null) objectiveCard = hudStepText.transform.parent as RectTransform;
             if (objectiveCard != null)
             {
-                float height = stationShowsStep ? 132f : 176f;
+                if (!task) task = objectiveCard.Find("TaskText")?.GetComponent<TMP_Text>();
+                bool duplicate = stationShowsStep && task && task.text.Length>0 &&
+                    (stationStepText.text.Contains(task.text) || flow && flow.IsCleaning);
+                if (objectiveCard.gameObject.activeSelf == duplicate)
+                    objectiveCard.gameObject.SetActive(!duplicate);
+                float height = stationShowsStep ? 138f : 192f;
                 if (!Mathf.Approximately(objectiveCard.sizeDelta.y, height))
                     objectiveCard.sizeDelta = new Vector2(objectiveCard.sizeDelta.x, height);
             }

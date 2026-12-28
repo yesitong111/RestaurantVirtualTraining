@@ -45,6 +45,7 @@ onMounted(()=>send())
   <p v-if="!run&&busy">正在读取学习进度…</p>
   <template v-if="run">
     <h1>{{run.name}}</h1><p>{{run.goal}}</p>
+    <p v-if="target.feedback" class="hintbox"><b>复训指导</b>　{{target.feedback}}</p>
     <template v-if="graded">
       <section class="lead theory-print"><div class="eyebrow">{{user.name}}　 /　 理论考核报告　 /　 通过线 {{run.pass}} 分</div>
         <h2>{{run.score}} 分 · {{run.state==='passed'?'已通过':'待复训'}}</h2>

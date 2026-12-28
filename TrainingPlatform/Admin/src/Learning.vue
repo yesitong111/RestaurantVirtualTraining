@@ -4,6 +4,7 @@ import {ElDialog, ElMessage, ElMessageBox} from 'element-plus'
 import {Plus, Refresh} from '@element-plus/icons-vue'
 
 const props=defineProps(['api','page','positions','archiveId'])
+const emit=defineEmits(['archive'])
 const archive=props.page==='学习档案'
 const catalog=props.page==='课程与题库'
 const courses=ref([]), courseIndex=ref(0)
@@ -64,6 +65,26 @@ function create(){
     draft.value.title=course.value.name+' · 岗位理论考核'
   }
   dialog.value=true
+}
+const coachNote=ref(''), coachDue=ref('')
+const canCoach=computed(()=>employee.value?.enabled && detail.value?.state==='failed' && !detail.value.feedback &&
+  current.value.some(t=>t.id===detail.value.assignmentId && t.latestAttempt===detail.value.id && t.state==='failed'))
+function inspect(row){
+  coachNote.value=''
+  coachDue.value=date(7)
+  error.value=''
+  detail.value=row
+}
+function coach(){
+  const row=detail.value
+  execute(async()=>{
+    await props.api('training/assignments/'+row.assignmentId+'/coach','POST',{
+      attemptId:row.id, note:coachNote.value.trim(), due:coachDue.value
+    })
+    detail.value=null
+    ElMessage.success('复训意见已发送，原任务截止日期已更新')
+    await loadProfile()
+  })
 }
 function issue(){
   execute(async()=>{
@@ -135,11 +156,11 @@ onMounted(()=>execute(refresh))
     <div class="scroll">
       <table v-if="!archive"><thead><tr><th>任务 / 模块</th><th>员工</th><th>截止日期</th><th>尝试次数</th><th>进度</th><th>操作</th></tr></thead>
         <tbody><tr v-for="t in list" :key="t.id">
-          <td><b>{{t.title}}</b><small>{{modules[t.module]}} · #{{t.id}}</small><small v-if="t.instructions">{{t.instructions}}</small></td>
+          <td><b>{{t.title}}</b><small>{{modules[t.module]}} · #{{t.id}}</small><small v-if="t.instructions">{{t.instructions}}</small><small v-if="t.feedback">复训指导 · {{t.feedback}}</small></td>
           <td>{{t.name}}<small>{{t.number}}</small></td>
           <td>{{t.due}}<small v-if="t.overdue" class="off">已逾期</small></td><td>{{t.attempts}}</td>
           <td><span :class="['badge',t.state]">{{states[t.state]}}</span></td>
-          <td><button v-if="!['passed','withdrawn'].includes(t.state)" :disabled="busy" @click="withdraw(t)">撤回</button></td>
+          <td><button @click="emit('archive',t.userId)">{{t.state==='failed'?'复训跟进':'查看档案'}}</button><button v-if="!['passed','withdrawn'].includes(t.state)" :disabled="busy" @click="withdraw(t)">撤回</button></td>
         </tr></tbody>
       </table>
       <table v-else><thead><tr><th>学习内容</th><th>开始时间</th><th>用时</th><th>错误</th><th>分数</th><th>结果</th><th>记录</th></tr></thead>
@@ -147,7 +168,7 @@ onMounted(()=>execute(refresh))
           <td><b>{{modules[r.module]}}</b><small>{{r.title}} {{r.assignmentId?'#'+r.assignmentId:''}}</small></td>
           <td>{{r.started}}</td><td>{{r.finished||r.seconds?duration(r.seconds):'—'}}</td><td>{{r.finished?r.errors:'—'}}</td><td>{{r.score>=0?r.score:'—'}}</td>
           <td><span :class="['badge',r.state]">{{states[r.state]}}</span></td>
-          <td><button @click="detail=r">明细</button></td>
+          <td><button @click="inspect(r)">明细</button><small v-if="r.feedback">已指导</small><small v-else-if="r.state==='failed'&&current.some(t=>t.latestAttempt===r.id&&t.state==='failed')">可安排复训</small></td>
         </tr></tbody>
       </table>
     </div>
@@ -179,16 +200,30 @@ onMounted(()=>execute(refresh))
       <div class="actions"><button type="button" :disabled="busy" @click="dialog=false;error=''">取消</button><button class="primary" :disabled="busy||!draft.employees?.length">确认下发</button></div>
     </form>
   </el-dialog>
-  <el-dialog :model-value="!!detail" @close="detail=null" title="学习记录明细" width="min(560px,94vw)">
+  <el-dialog :model-value="!!detail" :show-close="!busy" :close-on-click-modal="false" :close-on-press-escape="!busy" @close="detail=null" title="学习记录明细" width="min(560px,94vw)">
     <template v-if="detail"><b>{{modules[detail.module]}} · {{states[detail.state]}}</b>
       <p>{{detail.title}} · {{detail.started}} 至 {{detail.finished||'未收到结算'}}</p>
       <h3>操作与结果</h3><pre>{{detail.summary||'暂无结算摘要'}}</pre>
       <h3>{{detail.module.startsWith('Theory')?'错题与解析':'错误步骤与提示'}}</h3><pre>{{detail.details||(detail.errors?'模块仅提供了错误次数':'暂无错误明细')}}</pre>
+      <div class="coach" v-if="detail.feedback">
+        <b>复训指导</b><p>{{detail.feedback}}</p><small>{{detail.reviewed}} 下发 · {{detail.reviewDue}} 截止</small>
+      </div>
+      <form class="coach" v-else-if="canCoach" @submit.prevent="coach">
+        <b>安排复训 · {{employee.name}}</b>
+        <p>沿用原任务，保留本次成绩。员工可在网页和 Unity 的任务详情查看指导。</p>
+        <label>复训指导<input required maxlength="160" v-model="coachNote" placeholder="指出需要重做的步骤和注意事项"></label>
+        <label>复训截止日期<input type="date" required :min="date()" v-model="coachDue"></label>
+        <p v-if="error" class="error" role="alert">{{error}}</p>
+        <div class="actions"><button class="primary" :disabled="busy||!coachNote.trim()">发送复训指导</button></div>
+      </form>
     </template>
   </el-dialog>
 </template>
 
 <style>
+.coach{margin-top:18px;padding:18px;background:#eff5f1;overflow-wrap:anywhere}
+.coach label{display:grid;gap:6px;margin:12px 0}
+.coach input{width:100%;min-width:0}
 .syllabus{display:grid;grid-template-columns:235px 1fr;gap:20px;align-items:start}
 .syllabus .index{padding:12px}
 .syllabus button{justify-content:start;text-align:left;width:100%;padding:14px 12px;gap:14px}

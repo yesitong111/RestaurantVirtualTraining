@@ -266,7 +266,13 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             Label(content,paper.score+" 分   ·   "+verdict,0,157,800,96,42,paper.state=="passed"?Green:Amber);
             Label(content,$"已完成 {paper.stepCount} 步示范   /   答对 {paper.answers.Length-errors} 题   /   错题 {errors} 道   /   通过线 {paper.pass} 分",
                 0,55,860,62,23,Green);
-            Label(content,"本轮已存入学习档案。错题重练不更改成绩，重新考核会另存一轮。",0,-31,864,88,21,Green);
+            var feedback = history ? rows?.FirstOrDefault(r=>r.id==paper.id)?.feedback : null;
+            var report = Label(content,string.IsNullOrEmpty(feedback)
+                ? "本轮已存入学习档案。错题重练不更改成绩，重新考核会另存一轮。"
+                : "复训指导   "+feedback,0,-46,864,132,21,Green);
+            report.enableAutoSizing = true;
+            report.fontSizeMin = 17;
+            report.fontSizeMax = 21;
             if (errors>0) MakeButton(content,"ReviewWrong","错题重练",-292,-172,252,Green,Color.white,()=>Review(0));
             MakeButton(content,"AllAnswers","逐题解析",0,-172,252,Pale,Green,()=>Explain(0,false));
             MakeButton(content,"Retake","重新考核",292,-172,252,Pale,Green,()=>BeginCourse(paper.module,paper.assignmentId));

@@ -14,8 +14,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         readonly TMP_Text prompt, line, total, status, rear, mode, destination;
         readonly Image[] meals, seats = new Image[9], payments = new Image[3];
         readonly string[] methods = { "微信支付","支付宝","现金" };
-        readonly Color ink = Hex("#153A37"), green = Hex("#006A59"), fog = Hex("#E8EFED");
-        readonly Color selected = Hex("#ACE9D4"), amber = Hex("#FFCC77");
+        readonly Color ink = TrainingView.Ink, green = TrainingView.Green, fog = TrainingView.Mint;
+        readonly Color selected = Hex("#ACE9D4"), amber = TrainingView.Amber;
         readonly Color white = Color.white;
         int seat, dish, method, expectedSeat;
         BrothOrderDefinition requested;
@@ -97,6 +97,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             box.raycastTarget = true;
             var button = box.gameObject.AddComponent<Button>();
             button.targetGraphic = box;
+            TrainingView.Feedback(button);
             button.onClick.AddListener(()=>action());
             Label(box.transform,caption,0,0,w,h,21,fg,TextAlignmentOptions.Center);
             return box;

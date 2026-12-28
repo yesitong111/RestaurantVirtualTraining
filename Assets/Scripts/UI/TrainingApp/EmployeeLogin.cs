@@ -28,8 +28,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             public string token = "", name = "", position = "";
         }
 
-        private static readonly Color Green = new Color32(18, 77, 65, 255);
-        private static readonly Color Pale = new Color32(233, 241, 237, 255);
+        private static readonly Color Green = TrainingView.Green;
+        private static readonly Color Pale = TrainingView.Mint;
         private static readonly Vector2 Center = new Vector2(.5f, .5f);
         private static readonly HttpClient Client = new HttpClient(new HttpClientHandler
         {
@@ -71,7 +71,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
             rect.anchoredPosition = new Vector2(-36, -36);
 
-            var layer = Box(transform, "EmployeeModal", 0, 0, 0, 0, new Color(0,.08f,.06f,.55f));
+            var layer = Box(transform, "EmployeeModal", 0, 0, 0, 0, TrainingView.Shade);
             layer.anchorMin = Vector2.zero;
             layer.anchorMax = Vector2.one;
             shade = layer.gameObject;
@@ -276,6 +276,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             var rect = Box(parent,key,x,y,w,64,bg);
             var b = rect.gameObject.AddComponent<Button>();
             b.targetGraphic = rect.GetComponent<Image>();
+            TrainingView.Feedback(b);
             b.onClick.AddListener(click);
             Label(rect,caption,0,0,w-14,48,23,fg).textWrappingMode = TextWrappingModes.NoWrap;
             return b;

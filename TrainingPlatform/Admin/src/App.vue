@@ -147,7 +147,7 @@ onMounted(()=>{if(token.value) execute(async()=>{user.value=await api('me')})})
     <Study v-if="!admin" :api="api" :user="user" :page="page" @go="navigate" @help="panel='操作说明'"/>
     <Portal v-else-if="page==='首页'" :api="api" :user="user" @go="navigate"/>
     <Dashboard v-else-if="page==='培训看板'" :api="api" :positions="positions" @archive="navigate('学习档案',$event)"/>
-    <Learning v-else-if="page!=='员工管理'" :key="page" :page="page" :api="api" :positions="positions" :archive-id="archiveId"/>
+    <Learning v-else-if="page!=='员工管理'" :key="page" :page="page" :api="api" :positions="positions" :archive-id="archiveId" @archive="navigate('学习档案',$event)"/>
     <template v-else>
     <div class="heading"><div><h1>员工管理</h1><p>共 {{rows.length}} 名员工，其中 {{rows.filter(r=>r.enabled).length}} 名已启用</p></div>
       <button class="primary" :disabled="busy" @click="edit()"><el-icon><Plus/></el-icon>新增员工</button>

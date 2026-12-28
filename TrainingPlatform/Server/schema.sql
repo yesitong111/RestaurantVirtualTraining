@@ -75,3 +75,14 @@ CREATE TABLE IF NOT EXISTS theory_runs (
     updated DATETIME NOT NULL,
     FOREIGN KEY (attempt_id) REFERENCES attempts(id)
 );
+
+CREATE TABLE IF NOT EXISTS coaching (
+    attempt_id INT PRIMARY KEY,
+    reviewed_by INT NOT NULL,
+    note VARCHAR(160) NOT NULL,
+    previous_due DATE NOT NULL,
+    due DATE NOT NULL,
+    reviewed DATETIME NOT NULL,
+    FOREIGN KEY (attempt_id) REFERENCES attempts(id),
+    FOREIGN KEY (reviewed_by) REFERENCES users(id)
+);

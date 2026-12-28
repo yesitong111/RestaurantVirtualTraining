@@ -136,6 +136,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 #if UNITY_EDITOR || UNITY_STANDALONE_WIN
             if (mainMenuPanel) EmployeeLogin.Mount(mainMenuPanel, this);
 #endif
+            if (mainMenuPanel) TrainingView.Apply(mainMenuPanel.transform.parent);
         }
 
         private void OnDestroy()
@@ -510,7 +511,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 orderTracker?.SetElapsedFromFlow(SessionElapsedSeconds);
                 if (orderTracker == null || !orderTracker.CanDeclareOrderCompleted)
                 {
-                    hud?.FlashError("订单未完成：需汤底就绪、米线煮熟并完成装碗后才会 OrderCompleted");
+                    hud?.FlashError("请先备好汤底、煮熟米线并完成装碗");
                     return;
                 }
 
@@ -579,7 +580,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 return brothController.GetStepHintText();
             if ((_module == TrainingModuleId.NoodleServing || _module == TrainingModuleId.FullWorkflow ||
                  _module == TrainingModuleId.StationAssessment) && cookingController != null)
-                return $"米线状态：{cookingController.CookState}";
+                return "米线煮制与装碗";
             return "按提示完成当前岗位操作";
         }
 

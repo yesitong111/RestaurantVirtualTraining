@@ -77,6 +77,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
             if (titleText != null)
                 titleText.text = flow.CurrentMode == TrainingSessionMode.Assessment ? "考核报告" : "培训成绩报告";
+            if (verdictText) verdictText.color = flow.LastPassed ? Color.white : TrainingView.Amber;
+            if (backToModulesButton && backToModulesButton.GetComponentInChildren<TMP_Text>() is TMP_Text back)
+                back.text = flow.IsDeliveryExam || flow.CurrentModule == TrainingModuleId.StationAssessment
+                    ? "返回考核选择" : "返回模块选择";
 
             string total = ReadField(summary, "总分：");
             if (string.IsNullOrEmpty(total)) total = ReadInline(summary, "总分：");
@@ -110,13 +114,13 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 verdictText.text = string.IsNullOrEmpty(result) ? (passed ? "通过" : "未通过") : result;
 
             string completion = BuildCompletion(summary, modeLine, order, time, errors, progress, total);
-            string correct = passed ? "关键节点已达到本次结算条件。" : "关键节点尚未全部达到结算条件。";
+            string correct = passed ? "已完成本次任务。" : "本次任务尚未达到通过要求。";
             string errorLine = string.IsNullOrEmpty(errors) ? "本次摘要未单列错误步骤。" : "累计错误 " + errors.Trim() + " 次。";
             string deduction = BuildDeduction(summary, errors, passed);
 
             if(flow.IsCleaning)
             {
-                correct="分区清洁与工具归位均已完成。";
+                correct=passed ? "分区清洁与工具归位均已完成。" : "请检查清洁区域和工具归位情况。";
                 deduction=flow.SessionErrorCount>0?"选错工具或顺序，每次扣 5 分。":"无操作扣分。";
             }
             if (flow.IsDeliveryExam && flow.Exam != null)
@@ -128,10 +132,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
             if (correctText != null && errorStepsText != null && deductionText != null)
             {
-                if (evidenceText != null) evidenceText.text = "完成情况\n" + completion;
-                correctText.text = "正确步骤\n" + correct;
-                errorStepsText.text = "错误步骤\n" + errorLine;
-                deductionText.text = "扣分原因\n" + deduction;
+                if (evidenceText != null) evidenceText.text = "<b>完成情况</b>\n" + completion;
+                correctText.text = "<b>操作进度</b>\n" + correct;
+                errorStepsText.text = "<b>操作失误</b>\n" + errorLine;
+                deductionText.text = (flow.IsDeliveryExam ? "<b>分项得分</b>\n" : "<b>评分说明</b>\n") + deduction;
             }
             else if (evidenceText != null)
             {

@@ -1,7 +1,8 @@
 *{box-sizing:border-box}
 :root{--el-color-primary:#146350;--green:#135645}
 body{margin:0;background:#f4f6f3;color:#183b33;font:15px/1.6 "Microsoft YaHei",sans-serif}
-header{background:#143f36;color:white}
+.el-dialog__header{background:white;color:var(--green)}
+.el-dialog__title{color:#183b33;font-weight:600}
 .bar,main{width:min(1130px,92%);margin:auto}
 .bar,.heading,.tools,.actions,button{display:flex;align-items:center;gap:10px}
 .bar{height:78px;font-size:20px;font-weight:bold}

@@ -17,6 +17,7 @@ static class Learning
 
     record Issue(string? Title,string? Module,string? Instructions,DateOnly Due,int[]? Employees);
     record Launch(string Module,int AssignmentId);
+    record Coaching(int AttemptId,string? Note,DateOnly Due);
     record Attempt(string? Key,int AssignmentId,string? Module,string? State,int Seconds,
         int Errors,int Score,string? Summary,string? Details);
 
@@ -60,6 +61,36 @@ static class Learning
                     due=request.Due.ToDateTime(TimeOnly.MinValue)}),tx);
             await tx.CommitAsync();
             return Results.Ok(new {count=ids.Length});
+        });
+        // 在原任务上安排复训，保留历史成绩和原截止日期。与结算共用任务行锁。
+        admin.MapPost("/assignments/{id:int:min(1)}/coach", async Task<IResult>(HttpContext ctx,int id,Coaching input) =>
+        {
+            if (input.AttemptId<1 || string.IsNullOrWhiteSpace(input.Note) || input.Note.Length>160 ||
+                input.Note.Any(char.IsControl) || input.Due<DateOnly.FromDateTime(DateTime.Today))
+                return Invalid("请填写复训截止日期和 160 字以内的指导意见。");
+            await using var db=open();
+            await db.OpenAsync();
+            await using var tx=await db.BeginTransactionAsync();
+            var args=new {id,input.AttemptId,note=input.Note.Trim(),reviewer=Current(ctx).Id,
+                due=input.Due.ToDateTime(TimeOnly.MinValue)};
+            var available=await db.QuerySingleOrDefaultAsync<int?>("""
+                SELECT t.id FROM assignments t JOIN users u ON t.user_id=u.id
+                WHERE t.id=@id AND t.withdrawn IS NULL AND u.enabled=1 FOR UPDATE
+                """,args,tx);
+            if (available==null) return Results.Conflict(new {message="员工已停用或任务不可用。"});
+            var count=await db.ExecuteAsync("""
+                INSERT INTO coaching(attempt_id,reviewed_by,note,previous_due,due,reviewed)
+                SELECT a.id,@reviewer,@note,t.due,@due,NOW()
+                FROM attempts a JOIN assignments t ON a.assignment_id=t.id
+                LEFT JOIN coaching c ON c.attempt_id=a.id
+                WHERE t.id=@id AND a.id=@AttemptId AND a.state='failed' AND c.attempt_id IS NULL
+                  AND NOT EXISTS (SELECT 1 FROM attempts b WHERE b.assignment_id=t.id
+                                  AND (b.id>a.id OR b.state IN ('passed','started')))
+                """,args,tx);
+            if (count!=1) return Results.Conflict(new {message="记录已更新或已安排过复训，请刷新后查看。"});
+            await db.ExecuteAsync("UPDATE assignments SET due=@due WHERE id=@id",args,tx);
+            await tx.CommitAsync();
+            return Results.NoContent();
         });
         admin.MapPost("/assignments/{id:int:min(1)}/withdraw", async Task<IResult>(int id) =>
         {
@@ -133,7 +164,8 @@ static class Learning
             SELECT t.id,t.user_id AS userId,u.name,u.number,t.module,t.title,t.instructions,
               DATE_FORMAT(t.due,'%Y-%m-%d') AS due, DATE_FORMAT(t.issued,'%Y-%m-%d %H:%i') AS issued,
               IF(t.due<CURDATE() AND t.withdrawn IS NULL AND p.passed IS NULL,1,0) AS overdue,
-              COALESCE(p.total,0) AS attempts,
+              COALESCE(p.total,0) AS attempts,COALESCE(a.id,0) AS latestAttempt,
+              COALESCE(c.note,'') AS feedback,
               CASE WHEN t.withdrawn IS NOT NULL THEN 'withdrawn'
                    WHEN p.passed IS NOT NULL THEN 'passed'
                    ELSE COALESCE(a.state,'pending') END AS state
@@ -143,6 +175,8 @@ static class Learning
                        FROM attempts WHERE assignment_id IS NOT NULL
                        AND (@owner IS NULL OR user_id=@owner) GROUP BY assignment_id) p ON p.assignment_id=t.id
             LEFT JOIN attempts a ON a.id=p.latest
+            LEFT JOIN coaching c ON c.attempt_id=(SELECT MAX(r.id) FROM attempts r
+                JOIN coaching h ON r.id=h.attempt_id WHERE r.assignment_id=t.id)
             WHERE (@owner IS NULL OR t.user_id=@owner)
             ORDER BY t.withdrawn IS NOT NULL,p.passed IS NOT NULL,t.due,t.id DESC
             """,new {owner});
@@ -155,8 +189,11 @@ static class Learning
             SELECT a.id,a.module,COALESCE(a.assignment_id,0) AS assignmentId,COALESCE(t.title,'自主学习') AS title,
               DATE_FORMAT(a.started,'%Y-%m-%d %H:%i:%s') AS started,
               DATE_FORMAT(a.finished,'%Y-%m-%d %H:%i:%s') AS finished,
-              a.seconds,a.errors,COALESCE(a.score,-1) AS score,a.state,a.summary,a.details
+              a.seconds,a.errors,COALESCE(a.score,-1) AS score,a.state,a.summary,a.details,
+              COALESCE(c.note,'') AS feedback,DATE_FORMAT(c.due,'%Y-%m-%d') AS reviewDue,
+              DATE_FORMAT(c.reviewed,'%Y-%m-%d %H:%i') AS reviewed
             FROM attempts a LEFT JOIN assignments t ON t.id=a.assignment_id
+            LEFT JOIN coaching c ON c.attempt_id=a.id
             WHERE a.user_id=@owner ORDER BY a.id DESC
             """,new {owner});
     }

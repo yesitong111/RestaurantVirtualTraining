@@ -150,6 +150,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 }
                 BindAll();
             }
+            if (TrainingView.CleaningGroup(actions,open)) return;
             int count=open?4:6;
             for(int i=0;i<count;i++){
                 var rect=(RectTransform)actions[i].transform;

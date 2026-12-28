@@ -12,9 +12,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         readonly TMP_FontAsset font;
         readonly RectTransform root, menu, check;
         readonly TMP_Text left, right, status, clock;
-        static readonly Color Ink = new Color32(20,62,54,255);
-        static readonly Color Green = new Color32(18,90,74,255);
-        static readonly Color Mint = new Color32(228,241,233,255);
+        static readonly Color Ink = TrainingView.Ink;
+        static readonly Color Green = TrainingView.Green;
+        static readonly Color Mint = TrainingView.Mint;
         static readonly Color Paper = new Color32(248,246,237,255);
         static readonly Color Rust = new Color32(160,62,23,255);
 
@@ -22,7 +22,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             flow=app;
             font=typeface;
-            root=Box(parent,"Assessment",0,0,0,0,new Color(.015f,.09f,.07f,.78f));
+            root=Box(parent,"Assessment",0,0,0,0,TrainingView.Shade);
             root.anchorMin=Vector2.zero;
             root.anchorMax=Vector2.one;
             menu=Card("AssessmentMenu","岗位考核");
@@ -108,6 +108,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             var row=Box(parent,key,x,y,width,76,bg);
             var b=row.gameObject.AddComponent<UnityEngine.UI.Button>();
             b.targetGraphic=row.GetComponent<UnityEngine.UI.Image>();
+            TrainingView.Feedback(b);
             b.onClick.AddListener(onClick);
             if (label.Length>0) Text(row,label,0,0,width-16,56,25,fg);
             return row;

@@ -152,18 +152,18 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             flow = app;
 
             if (modeText != null) modeText.text = app.GetModeDisplayName();
-            if (moduleText != null) moduleText.text = $"模块：{app.GetModuleDisplayName(app.CurrentModule)}";
+            if (moduleText != null) moduleText.text = app.GetModuleDisplayName(app.CurrentModule);
             if (orderText != null)
             {
                 orderText.text = !string.IsNullOrEmpty(app.Receipt) ? app.Receipt : app.CurrentOrder != null
                     ? $"订单：{app.CurrentOrder.DisplayName}"
-                    : "订单：—";
+                    : "";
             }
 
-            if (taskText != null) taskText.text = $"任务：{app.GetCurrentTaskText()}";
+            if (taskText != null) taskText.text = app.GetCurrentTaskText();
             string step = app.GetCurrentStepHint();
             if (stepText != null) stepText.text = $"步骤：{step}";
-            if (promptText != null) promptText.text = "交互：[E]    暂停：[Esc]";
+            if (promptText != null) promptText.text = "E   交互          H   切换指引          Esc   暂停";
 
             if (timeText != null)
                 timeText.text = app.IsDeliveryExam && app.Exam!=null ? app.Exam.Clock :
@@ -171,6 +171,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
             if (errorText != null)
             {
+                errorText.color = _errorFlashTimer > 0f ? new Color32(161,58,25,255) : TrainingView.Muted;
                 if (_errorFlashTimer > 0f && !string.IsNullOrEmpty(_flashMessage))
                     errorText.text = _flashMessage;
                 else
@@ -200,7 +201,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 {
                     promptText.text = session.IsOrderCompleted
                         ? desk && desk.Active ? desk.Next : "装碗完成"
-                        : $"订单进度：{OrderStageExtensions.ToChineseFlags(session.CompletedStages)}  [E]/交互  [Esc]暂停";
+                        : app.CurrentOrder == null ? "E   交互          H   切换指引          Esc   暂停" :
+                          $"订单进度  {OrderStageExtensions.ToChineseFlags(session.CompletedStages)}     E  交互     H  指引     Esc  暂停";
                 }
             }
 

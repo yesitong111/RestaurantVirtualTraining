@@ -30,7 +30,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public static void ApplyIfPresent()
         {
             Transform pause = FindPauseCard();
-            if (pause == null) return;
+            if (pause == null || pause.Find("Divider")) return;
 
             StylePrimary(pause.Find("Btn_Resume"), "继续培训");
             StyleReadable(pause.Find("Btn_Restart"), "重新开始", Paper, Ink);
