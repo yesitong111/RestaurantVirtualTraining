@@ -10,11 +10,12 @@ import Guide from './Guide.vue'
 const page = ref('首页')
 const user=ref(null),signin=ref(false),panel=ref(''),destination=ref('首页')
 const admin=computed(()=>user.value?.role==='admin')
-const students=['首页','我的任务','岗位课堂','三维实训','学习档案','岗位评价']
+const students=['首页','我的任务','岗位课堂','门店实拍','三维实训','学习档案','岗位评价']
+const Films=defineAsyncComponent(()=>import('./Films.vue'))
 const Evaluation=defineAsyncComponent(()=>import('./Evaluation.vue'))
 const Dashboard=defineAsyncComponent(()=>import('./Dashboard.vue'))
 const archiveId=ref(0)
-const pages = ['首页','员工管理','课程与题库','培训任务','学习档案','培训看板']
+const pages = ['首页','员工管理','课程与题库','门店实拍','培训任务','学习档案','培训看板']
 function navigate(next,id=0) {
   window.scrollTo(0,0)
   archiveId.value=id
@@ -52,14 +53,15 @@ function clear() {
   rows.value = []
   filter.value = job.value = state.value = ''
 }
-async function api(path, method='GET', payload) {
+async function api(path, method='GET', payload, binary=false) {
   const session=token.value
+  const file=payload instanceof File
   const res = await fetch('/api/' + path, {
-    method, body:JSON.stringify(payload),
-    headers:{'Content-Type':'application/json', Authorization:'Bearer '+token.value},
-    signal:AbortSignal.timeout(8000)
+    method, body:file?payload:JSON.stringify(payload),
+    headers:{'Content-Type':file?'video/mp4':'application/json', Authorization:'Bearer '+token.value},
+    signal:AbortSignal.timeout(file||binary?180000:8000)
   })
-  const data = await res.json().catch(() => null)
+  const data = binary&&res.ok?await res.blob():await res.json().catch(() => null)
   if(session!==token.value)throw new Error('登录状态已变更')
   if (res.ok) return data
   if (res.status === 401 && path !== 'login') { clear();ElMessage.warning('会话已失效，请重新登录') }
@@ -145,7 +147,8 @@ onMounted(()=>{if(token.value) execute(async()=>{user.value=await api('me')})})
   </main>
   <main v-else>
     <nav><button v-for="p in (admin?pages:students)" :key="p" :disabled="busy" :aria-current="page===p?'page':null" @click="navigate(p)">{{p}}</button></nav>
-    <Evaluation v-if="!admin && page==='岗位评价'" :api="api" :positions="positions" @go="navigate"/>
+    <Films v-if="page==='门店实拍'" :api="api" :admin="admin"/>
+    <Evaluation v-else-if="!admin && page==='岗位评价'" :api="api" :positions="positions" @go="navigate"/>
     <Study v-else-if="!admin" :api="api" :user="user" :page="page" @go="navigate" @help="panel='操作说明'"/>
     <Portal v-else-if="page==='首页'" :api="api" :user="user" @go="navigate"/>
     <Dashboard v-else-if="page==='培训看板'" :api="api" :positions="positions" @archive="navigate('学习档案',$event)"/>

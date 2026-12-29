@@ -99,6 +99,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         }
         void OnDisable()
         {
+            ReleaseFilm();
             if (speech){speech.Stop();speech.clip=null;}
             playing=false;
             if (screen) screen.texture=null;
@@ -120,7 +121,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         void Select(int index)
         {
             if (index<0 || index>=lessons.Length) return;
+            ReleaseFilm();
             current=index;
+            AnimationLayout();
             step=-1;
             speech.Stop();
             time=0;
@@ -155,8 +158,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         void SetSpeed(int i)
         {
+            if (movie && (!movie.isPrepared || !movie.canSetPlaybackSpeed)) return;
             speed=i;
             for(int j=0;j<rates.Length;j++) Mark(rates[j],j==i);
+            if (movie){ movie.playbackSpeed=Rate; return; }
             speech.Stop();
             // Time-stretched in advance to retain Mandarin pitch at every speed.
             speech.clip=Resources.Load<AudioClip>(Folder+lessons[current].id+Speeds[i]);
@@ -171,6 +176,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         }
         void Seek(float seconds,bool resume)
         {
+            if (movie){ SeekFilm(seconds,resume); return; }
             if (!clip) return;
             if (inspect){step=-1;inspect=false;}
             time=Mathf.Clamp(seconds,0,End);
@@ -179,11 +185,16 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (playing) Sync();
             Draw();
         }
-        void Toggle()=>Seek(time>=End?0:time,!playing);
+        void Toggle()
+        {
+            if(movie){ToggleFilm();return;}
+            Seek(time>=End?0:time,!playing);
+        }
         void LateUpdate()
         {
             var kb=Keyboard.current;
             if (kb!=null && kb.escapeKey.wasPressedThisFrame){Close();return;}
+            if(movie){TickFilm();return;}
             if (!playing || !clip) return;
             // Use the voice as the clock; muted audio continues to advance on the same timeline.
             if (speech.clip && speech.isPlaying) time=speech.timeSamples*Rate/speech.clip.frequency;

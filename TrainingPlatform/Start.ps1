@@ -86,13 +86,14 @@ try {
 } finally {Remove-Item Env:MYSQL_PWD}
 Push-Location $server
 try {
+    $env:PINGGE_VIDEO_ROOT = Join-Path $store 'Videos'
     $env:PINGGE_DB = "Server=127.0.0.1;Port=3357;Database=pingge;User ID=pingge_app;Password=$(Get-LocalSecret 'app');SslMode=Disabled;Connection Timeout=4"
     $env:PINGGE_INITIAL = Get-LocalSecret 'admin'
     Write-Host '管理后台 http://127.0.0.1:5186/    另用 -ShowAdmin 查看管理员初始密码。按 Ctrl+C 停止。'
     & "$server\bin\Release\net10.0\Training.Api.exe"
 } finally {
     Pop-Location
-    Remove-Item Env:PINGGE_DB,Env:PINGGE_INITIAL
+    Remove-Item Env:PINGGE_DB,Env:PINGGE_INITIAL,Env:PINGGE_VIDEO_ROOT
     $env:MYSQL_PWD = Get-LocalSecret 'root'
     try { & (Join-Path $MySqlBin 'mysqladmin.exe') @dbArgs shutdown }
     finally { Remove-Item Env:MYSQL_PWD }

@@ -175,6 +175,7 @@ static bool PasswordValid(string? p)=>p is {Length:>=8 and <=64} && !string.IsNu
 static byte[] Hash(string token)=>SHA256.HashData(Encoding.UTF8.GetBytes(token));
 static IResult InvalidLogin()=>Results.Json(new {message="账号、密码或登录身份不匹配，或账号已停用。"},statusCode:401);
 Learning.Map(api, OpenDb);
+StoreVideos.Map(api);
 app.Run();
 
 record Login(string? Username,string? Password,string? Role);

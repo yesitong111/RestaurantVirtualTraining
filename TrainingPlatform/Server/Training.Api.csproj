@@ -8,5 +8,6 @@
     <PackageReference Include="MySqlConnector" Version="2.6.2" />
     <PackageReference Include="Dapper" Version="2.1.66" />
     <None Update="schema.sql" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../Assets/Resources/Procedure/Lessons.json" Link="Lessons.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
