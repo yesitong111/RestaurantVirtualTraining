@@ -33,7 +33,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             Type(card,"Title","门店岗位实训",58,67,530,76,54,Ink,true);
             Type(card,"Intro",Application.platform == RuntimePlatform.WindowsPlayer || Application.isEditor
                 ? "按岗位练习，或登录后继续指定任务。" : "选择岗位，练习门店的日常操作。",60,153,538,50,24,Muted);
-            var start = Action(card,"Btn_StartTraining",60,247,520,84,"选择训练模块",true);
+            var start = Action(card,"Btn_StartTraining",60,214,520,84,"选择训练模块",true);
             Type(start,"Label",null,32,0,380,84,28,White,true);
             Type(start,"Next","→",426,0,64,84,34,White,false,Center);
 

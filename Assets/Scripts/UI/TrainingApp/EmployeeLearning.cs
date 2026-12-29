@@ -350,7 +350,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             notice.text = ModuleName(row)+"   ·   "+StateText(row.state);
             var course = courses.FirstOrDefault(c=>c.module==row.module);
             if (course!=null && history && row.state!="interrupted") { ReadPaper(row.id); return; }
-            Label(content,row.title,0,199,860,90,26,Green);
+            var demo = GetComponentInChildren<ProcedurePlayer>(true);
+            bool preview = !history && row.state!="withdrawn" && demo && demo.Supports(row.module);
+            Label(content,row.title,preview?-104:0,199,preview?634:860,90,26,Green);
             string text = history ? row.started+"   "+Stats(row)+"\n"+row.summary+"\n"+row.details :
                 (row.id==0?"自主练习不抵扣指定任务。":"截止 "+row.due)+"\n"+Regex.Replace(row.instructions,@"\s+"," ")+"\n"+(course!=null ?
                     $"完成 {course.steps} 步示范，再答 {course.questions} 道题。{course.pass} 分通过，可中途续学。" : row.module=="IngredientKnowledge"?
@@ -376,6 +378,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 MakeButton(content,"NextDetail","下页",105,-198,108,Pale,Green,()=>Turn(1));
             }
             MakeButton(content,"BackToList","返回列表",-310,-198,238,Pale,Green,RenderPage);
+            if (preview)
+                MakeButton(content,"WatchDemo","操作演示",328,199,182,Pale,Green,
+                    ()=>demo.Open(row.module));
             if (course!=null && row.state!="withdrawn")
                 MakeButton(content,"LaunchTask",row.state=="started"?"继续学习":"开始学习",310,-198,238,Green,Color.white,
                     ()=>BeginCourse(course.module,row.id));

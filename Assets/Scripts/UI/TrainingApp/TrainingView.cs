@@ -22,7 +22,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         const TextAlignmentOptions Right = TextAlignmentOptions.MidlineRight;
         const TextAlignmentOptions Center = TextAlignmentOptions.Center;
 
-        static void Place(Transform t, float x, float y, float w, float h, Vector2? origin = null)
+        internal static void Place(Transform t, float x, float y, float w, float h, Vector2? origin = null)
         {
             if (!t) return;
             var r = (RectTransform)t;
@@ -50,7 +50,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             foreach (var effect in t.GetComponents<Shadow>()) effect.enabled = false;
         }
 
-        static RectTransform Block(Transform parent, string name, Color color, float x, float y, float w, float h)
+        internal static RectTransform Block(Transform parent, string name, Color color, float x, float y, float w, float h)
         {
             var r = (RectTransform)new GameObject(name, typeof(RectTransform), typeof(Image)).transform;
             r.SetParent(parent,false);

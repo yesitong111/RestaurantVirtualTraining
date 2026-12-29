@@ -1,0 +1,14 @@
+Welcome 2 parts 22573 triangles
+Place 6 parts 25708 triangles
+Order 8 parts 29264 triangles
+Serve 4 parts 48102 triangles
+Clear 5 parts 29276 triangles
+Wipe 5 parts 39740 triangles
+Info: Saved as "Front.blend"
+Stock 10 parts 51972 triangles
+Basket 18 parts 103848 triangles
+Wash 5 parts 26273 triangles
+Sort 6 parts 21700 triangles
+Info: Saved as "Lessons.blend"
+DONE ['Welcome', 'Place', 'Order', 'Serve', 'Clear', 'Wipe', 'Stock', 'Basket', 'Wash', 'Sort']
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)

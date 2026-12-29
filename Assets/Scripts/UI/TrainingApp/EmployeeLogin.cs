@@ -119,7 +119,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             if (!shade) return;
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (learningPanel && learningPanel.activeSelf && kb != null && kb.escapeKey.wasPressedThisFrame)
+            if (learningPanel && learningPanel.activeSelf && kb != null && kb.escapeKey.wasPressedThisFrame &&
+                !GetComponentInChildren<ProcedurePlayer>())
                 CloseLearning();
             if (shade.activeSelf && kb != null && kb.escapeKey.wasPressedThisFrame) Close();
             if (account != null && !pending && Time.unscaledTime >= nextCheck)

@@ -1,0 +1,33 @@
+Unity 6000.4.9f1 · KitchenFullWorkflow_IntegrationPrototype
+本机时间 2026-12-29 UTC+8，Unity CLI 运行结果摘录（已略去路径、进程及会话 ID）
+
+13:27:28 和 13:29:39    Verify.cs
+PASS 10 animations, 50 audio tracks, 30 chapter jumps, 10 inspections, pause/seek/resume/replay/end/mute/close. Max decoded duration difference 0s
+
+13:27:30 和 13:29:41    TaskCheck.cs
+PASS simulated task with pagination -> Stock100 -> same task, launch available, no active attempt
+
+实际播放采样（Time.frameCount 和 Time.realtimeSinceStartupAsDouble）
+Basket200 0 len=9 live=True seek=0 frame=1274 wall=18.970455902665
+Basket200 6.058667 len=9 live=True seek=12.07467 frame=1952 wall=25.0429279026648
+Basket200 7.616 len=9 live=True seek=15.18933 frame=2111 wall=26.589809502666
+Basket200 0 len=9 live=False seek=18 frame=2756 wall=32.454117002666
+Serve50 12 len=36 live=True seek=6 frame=10343 wall=93.0539960026654
+Serve50 22.64533 len=36 live=True seek=11.30133 frame=11499 wall=103.705138102665
+按两个播放区间首尾差值估算，编辑器开启自动刷新时约 110 和 109 帧/秒。仅作本机短时采样，未测试独立包或低配置设备。
+
+13:27:54 至 13:28:33    点击流程摘录
+DemoBasket / TryDemo → OrderSelect → Btn_Order_0 → TrainingHud → Btn_Finish → Result → Btn_ResultMenu → ModuleSelect → Btn_Module_Back → MainMenu
+DemoServe / TryDemo → TrainingHud / FrontService；未完成小票时 Btn_Finish 留在 TrainingHud
+DemoOrder / TryDemo → TrainingHud / CounterOrder
+DemoWipe / TryDemo → TrainingHud / CleanHall
+DemoStock / TryDemo → TrainingHud / ChickenStock
+DemoWash / TryDemo → TrainingHud / Dishwashing
+上述五组从暂停面板返回主菜单后，均为 MainMenu | None | no preview。仅验证入口与退出，未逐项完成全部岗位考核。
+
+13:29:41    unity command console status
+compilationFailed=false, compiling=false, consoleErrors=0, consoleWarnings=1, consoleLogs=1
+13:29:46    playMode=stopped, auto_tick=false, runInBackground=false
+
+重载时出现已有的 V04c Photo Topology 重复菜单警告。入口回归期间还出现过 TMP_MSYH_Dynamic.asset 导入一致性警告。早期刷新域时编辑器命令服务曾报告 HttpListenerResponse 已释放，后续运行完成。
+验证不涉及真实员工数据、线上环境或新 Windows 安装包。

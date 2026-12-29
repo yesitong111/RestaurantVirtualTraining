@@ -136,7 +136,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 #if UNITY_EDITOR || UNITY_STANDALONE_WIN
             if (mainMenuPanel) EmployeeLogin.Mount(mainMenuPanel, this);
 #endif
-            if (mainMenuPanel) TrainingView.Apply(mainMenuPanel.transform.parent);
+            if (mainMenuPanel)
+            {
+                TrainingView.Apply(mainMenuPanel.transform.parent);
+                ProcedurePlayer.Mount(mainMenuPanel.transform,this);
+            }
         }
 
         private void OnDestroy()
