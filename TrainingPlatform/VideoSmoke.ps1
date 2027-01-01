@@ -21,7 +21,7 @@ $secrets=Import-Clixml "$store/credentials.xml"
 $admin=(Invoke-VideoTest POST login 200 '' @{role='admin';username='admin';password=[Net.NetworkCredential]::new('',$secrets.admin).Password}).token
 function Get-Library {Invoke-VideoTest GET videos 200 $admin}
 $initial=Get-Library
-$course=$initial.lessons | Where-Object {$_.id -notin $initial.items.lesson} |Select-Object -First 1
+$course=$initial.lessons | Where-Object {$_.film -and $_.id -notin $initial.items.lesson} |Select-Object -First 1
 if(!$course){throw '需要一个没有视频的沙盒课程'}
 $lesson=$course.id
 $code='film-'+[guid]::NewGuid().ToString('N').Substring(0,10)
@@ -36,6 +36,10 @@ try {
     Invoke-VideoTest POST $url 403 $staff $null "$PSScriptRoot/Start.cmd" |Out-Null
     Invoke-VideoTest POST $url 400 $admin $null "$PSScriptRoot/Start.cmd" |Out-Null
     Invoke-VideoTest POST "videos/bad?revision=$revision" 400 $admin $null "$PSScriptRoot/Start.cmd" |Out-Null
+    if(@($initial.lessons|Where-Object film).Count -ne 3 -or 'Welcome' -in $initial.lessons.id){throw '实拍目录异常'}
+    foreach($excluded in 'Welcome','Serve'){
+        Invoke-VideoTest POST "videos/$($excluded)?revision=$revision" 400 $admin $null $Sample |Out-Null
+    }
     for($i=0;$i -lt 2;$i++){
         $revision=(Get-Library).revision
         Invoke-VideoTest POST "videos/$($lesson)?revision=$revision" 204 $admin $null $Sample

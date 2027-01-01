@@ -1,0 +1,7 @@
+2027-01-01 22:27 UTC+8  Unity 6000.4.9f1 Play Mode
+PASS 9 animations, 45 audio tracks, 27 chapter jumps, 9 inspections, pause/seek/resume/replay/end/mute/close. Max decoded duration difference 0s
+PASS simulated task with pagination -> Stock100 -> same task, launch available, no active attempt
+Selection and service preview captured. Current console errors 0, warnings 0.
+Earlier automatic capture interrupted during editor reload. Restarted from MainMenu and reran.
+Sandbox build .NET 10 Release 0 errors; Vite production build OK (large dashboard chunk warning).
+Node 6/6, Smoke.ps1 273 checks, VideoSmoke.ps1 PASS. Chrome 1440x900 + 390x844 public home PASS.

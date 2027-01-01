@@ -115,6 +115,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (GetComponent<TrainingUiPanelBootstrap>() == null)
                 gameObject.AddComponent<TrainingUiPanelBootstrap>();
 
+            StudioIngredients.Install();
             SubscribeControllers();
             WireOrderTracker();
         }

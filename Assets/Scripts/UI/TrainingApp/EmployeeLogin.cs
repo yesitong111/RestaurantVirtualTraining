@@ -43,7 +43,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private TMP_FontAsset font;
         private TMP_InputField username, password;
         private TMP_Text entry, hint, heading, action;
-        private GameObject shade, fields;
+        private GameObject shade, fields, preferences;
         private Button confirm;
         private Account account;
         private bool pending;
@@ -71,28 +71,74 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
             rect.anchoredPosition = new Vector2(-36, -36);
 
-            var layer = Box(transform, "EmployeeModal", 0, 0, 0, 0, TrainingView.Shade);
+            BuildPreferences();
+            var layer = Box(transform, "EmployeeModal", 0, 0, 0, 0, new Color32(11,36,30,228));
             layer.anchorMin = Vector2.zero;
             layer.anchorMax = Vector2.one;
             shade = layer.gameObject;
-            var card = Box(layer, "LoginCard", 0, 0, 590, 480, Color.white);
-            heading = Label(card, "员工登录", 0, 177, 510, 60, 34, Green);
-            fields = Box(card, "Fields", 0, 38, 510, 180, Color.clear).gameObject;
-            username = Field("Username", "员工账号", 46, false);
-            password = Field("Password", "登录密码", -46, true);
-            hint = Label(card, "", 0, -91, 530, 76, 21, Green);
-            MakeButton(card, "CloseLogin", "返回主菜单", -130, -175, 238, Pale, Green, Close);
-            confirm = MakeButton(card, "SubmitLogin", "登录", 130, -175, 238, Green, Color.white, Submit);
+            var card = Box(layer, "LoginCard", 0, 0, 650, 706, Color.white);
+            heading = Label(card, "员工登录", 0, 259, 500, 68, 38, Green);
+            heading.fontStyle=FontStyles.Bold;
+            fields = Box(card, "Fields", 0, 77, 510, 214, Color.clear).gameObject;
+            username = Field("Username", "员工账号", 58, false);
+            password = Field("Password", "登录密码", -58, true);
+            username.text=PlayerPrefs.GetString("Studio.Employee","");
+            var remember=MakeButton(fields.transform,"Remember","", -133,-158,225,Color.clear,Green,()=>{
+                rememberName=!rememberName;
+                if(!rememberName) PlayerPrefs.DeleteKey("Studio.Employee");
+                RememberLabel();
+            });
+            rememberText=remember.GetComponentInChildren<TMP_Text>();
+            rememberName=username.text.Length>0;
+            RememberLabel();
+            MakeButton(fields.transform,"Forgot","忘记密码？",145,-158,210,Color.clear,Green,
+                ()=>hint.text="请联系培训管理员重置登录密码。");
+            hint = Label(card, "", 0, -138, 536, 48, 21, Green);
+            MakeButton(card, "CloseLogin", "返回主界面", 0, -290, 500, Pale, Green, Close);
+            confirm = MakeButton(card, "SubmitLogin", "登录并查看任务", 0, -206, 500, Green, Color.white, Submit);
             action = confirm.GetComponentInChildren<TMP_Text>();
             shade.SetActive(false);
         }
 
+        private bool rememberName;
+        private TMP_Text rememberText;
+        private void RememberLabel()=>rememberText.text=(rememberName?"[√]  ":"[  ]  ")+"记住账号";
+
+        private void BuildPreferences()
+        {
+            var layer=Box(transform,"Preferences",0,0,0,0,new Color32(11,36,30,230));
+            layer.anchorMin=Vector2.zero;
+            layer.anchorMax=Vector2.one;
+            preferences=layer.gameObject;
+            var card=Box(layer,"Controls",0,0,650,450,Color.white);
+            Label(card,"实训设置",0,155,550,64,36,Green).fontStyle=FontStyles.Bold;
+            Label(card,"播放音量",-157,45,190,62,24,Green);
+            var volume=Label(card,"",100,45,135,62,24,Green);
+            void Adjust(int step)
+            {
+                AudioListener.volume=Mathf.Clamp01(AudioListener.volume+step*.1f);
+                volume.text=Mathf.RoundToInt(AudioListener.volume*100)+"%";
+            }
+            MakeButton(card,"Quieter","−",-24,45,80,Pale,Green,()=>Adjust(-1));
+            MakeButton(card,"Louder","+",224,45,80,Pale,Green,()=>Adjust(1));
+            Label(card,"仅本次运行生效，演示中可单独关闭讲解。",0,-45,560,48,20,TrainingView.Muted);
+            MakeButton(card,"CloseSettings","完成",0,-141,505,Green,Color.white,()=>preferences.SetActive(false));
+            var settings=MakeButton(transform,"OpenSettings","设置",0,0,146,Color.clear,Color.white,()=>{
+                Adjust(0);
+                layer.SetAsLastSibling();
+                preferences.SetActive(true);
+            });
+            TrainingView.Place(settings.transform,-636,26,146,64,Vector2.one);
+            preferences.SetActive(false);
+        }
+
         private void Open()
         {
+            shade.transform.SetAsLastSibling();
             shade.SetActive(true);
             fields.SetActive(account == null);
-            heading.text = account == null ? "员工登录" : entry.text;
-            action.text = account == null ? "登录" : "退出账号";
+            heading.text = account == null ? "登录实训中心" : entry.text;
+            action.text = account == null ? "登录并查看任务　→" : "退出账号";
             hint.text = account == null ? "使用店长创建的账号登录，也可返回主菜单直接练习。" : "当前账号已登录";
             if (account == null && unsent.Count>0)
                 hint.text = "有学习记录待同步，请在关闭程序前重新登录原账号。";
@@ -111,6 +157,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void OnDisable()
         {
+            if (preferences) preferences.SetActive(false);
             if (shade) Close();
             nextCheck = 0;
         }
@@ -119,6 +166,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             if (!shade || traceEscapeFrame==Time.frameCount || learningFlow && learningFlow.Reviewing) return;
             var kb = UnityEngine.InputSystem.Keyboard.current;
+            if(preferences && preferences.activeSelf && kb!=null && kb.escapeKey.wasPressedThisFrame) preferences.SetActive(false);
             if (learningPanel && learningPanel.activeSelf && kb != null && kb.escapeKey.wasPressedThisFrame &&
                 !GetComponentInChildren<ProcedurePlayer>())
                 CloseLearning();
@@ -200,12 +248,14 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     _ = Send(user, true);
                     return;
                 }
+                if(rememberName) PlayerPrefs.SetString("Studio.Employee",login.username);
                 account = user;
                 ShowLearningEntry();
                 nextCheck = Time.unscaledTime + 60;
                 string job = user.position == "hall" ? "前厅" : user.position == "kitchen" ? "后厨" : "综合岗位";
                 entry.text = job + "  ·  " + user.name;
                 Close();
+                Load(false);
             }
             catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException || e is ArgumentException)
             {

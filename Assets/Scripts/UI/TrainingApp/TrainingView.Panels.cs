@@ -87,18 +87,23 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (!hud) return;
             var top = hud.Find("TopBar");
             if (!top) return;
-            Paint(top,White,true);
+            var overlay=new Color32(13,45,38,235);
+            Paint(top,Color.clear,true);
+            Block(top,"Session",overlay,24,16,1105,70).SetAsFirstSibling();
+            var timings=Block(top,"Timing",overlay,0,0,548,70);
+            Place(timings,-572,16,548,70,Vector2.one);
+            timings.SetAsFirstSibling();
             Place(top,0,0,0,86);
             ((RectTransform)top).anchorMax=Vector2.one;
-            Block(top,"Mode",Green,0,0,192,86);
-            Type(top,"ModeText",null,0,0,192,86,24,White,true,Center).transform.SetAsLastSibling();
-            Type(top,"ModuleText",null,224,0,414,86,27,Ink,true);
-            Type(top,"OrderText",null,640,0,500,86,22,Muted);
-            var error = Type(top,"ErrorText",null,0,0,380,78,22,Muted,false,Right);
-            Place(error.transform,-760,4,380,78,Vector2.one);
-            var time = Type(top,"TimeText",null,0,0,200,86,24,Green,true,Center);
-            Place(time.transform,-362,0,200,86,Vector2.one);
-            Place(Action(top,"Btn_Pause",0,0,130,56,"暂停"),-154,15,130,56,Vector2.one);
+            Block(top,"Mode",Green,24,16,192,70);
+            Type(top,"ModeText",null,24,16,192,70,24,White,true,Center).transform.SetAsLastSibling();
+            Type(top,"ModuleText",null,239,16,392,70,26,White,true);
+            Type(top,"OrderText",null,637,16,470,70,22,Mint);
+            var error = Type(top,"ErrorText",null,0,0,234,70,21,Mint,false,Right);
+            Place(error.transform,-565,16,234,70,Vector2.one);
+            var time = Type(top,"TimeText",null,0,0,176,70,24,White,true,Center);
+            Place(time.transform,-342,16,176,70,Vector2.one);
+            Place(Action(top,"Btn_Pause",0,0,130,56,"暂停"),-161,23,130,56,Vector2.one);
 
             var bottom = hud.Find("BottomBar");
             if (bottom)
@@ -112,18 +117,18 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (objective)
             {
                 Place(objective,28,112,542,192);
-                Paint(objective,White);
-                Type(objective,"TaskText",null,26,10,490,78,24,Ink,true);
-                Type(objective,"StepText",null,26,82,490,68,21,Muted);
+                Paint(objective,overlay);
+                Type(objective,"TaskText",null,26,10,490,78,24,White,true);
+                Type(objective,"StepText",null,26,82,490,68,21,Mint);
                 Progress(objective);
             }
             var station = hud.Find("BrothStock_ProductPanel");
             if (!station) return;
             Place(station,-570,112,542,248,Vector2.one);
-            Paint(station,White);
-            Type(station,"Title",null,26,14,490,48,26,Green,true);
-            Type(station,"Station",null,26,60,490,42,21,Muted);
-            Type(station,"Step",null,26,110,490,78,23,Ink,true);
+            Paint(station,overlay);
+            Type(station,"Title",null,26,14,490,48,26,Amber,true);
+            Type(station,"Station",null,26,60,490,42,21,Mint);
+            Type(station,"Step",null,26,110,490,78,23,White,true);
             Place(station.Find("StepDots"),26,101,490,9);
             Progress(station);
         }
@@ -133,9 +138,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             var bar = card.Find("Progress");
             if (!bar) return;
             Place(bar,26,-31,402,10,Vector2.zero);
-            Paint(bar.Find("Background"),Line);
-            Paint(bar.Find("Fill Area/Fill"),Green);
-            var text = Type(card,"ProgressLabel",null,0,0,80,42,21,Green,true,Right);
+            Paint(bar.Find("Background"),new Color32(69,100,89,255));
+            Paint(bar.Find("Fill Area/Fill"),Amber);
+            var text = Type(card,"ProgressLabel",null,0,0,80,42,21,White,true,Right);
             Place(text.transform,436,-48,80,42,Vector2.zero);
         }
     }

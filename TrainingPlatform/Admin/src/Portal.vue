@@ -1,13 +1,15 @@
 <script setup>
+import {room,motif} from './art'
+const illustration=room()
 import {onMounted,ref} from 'vue'
 import {ElIcon} from 'element-plus'
 import {Reading,Monitor,DocumentChecked,Right,Refresh,User,DataLine,Tickets} from '@element-plus/icons-vue'
 
 const props=defineProps(['api','user'])
-defineEmits(['login','help','go'])
+defineEmits(['login','help','go','preview'])
 const paths=[
   [Reading,'岗位课堂','按步骤学习门店操作，完成理论测验。'],
-  [Monitor,'三维实训','进入虚拟门店，练习前厅服务与后厨制作。'],
+  [Monitor,'三维实训','进入虚拟门店，练习岗位操作。'],
   [DocumentChecked,'学习档案','查看考核报告，复盘错误和改进建议。']
 ]
 const tools=[[User,'员工管理','建档与岗位调整'],[Tickets,'培训任务','下发、撤回与跟进'],[Reading,'课程与题库','核对示范和答案'],[DataLine,'培训看板','分析成绩与薄弱项']]
@@ -22,24 +24,22 @@ async function load(){
 onMounted(()=>{if(props.user)load()})
 </script>
 <template>
-<div v-if="!user" class="welcome">
-  <div class="hero">
-    <div class="eyebrow">杭州平哥餐饮　 /　 员工培训</div>
-    <h1>餐饮岗位<br>虚拟仿真培训系统</h1>
-    <p>从第一张小票到打烊清洁，在模拟门店里练习每一道工序。</p>
-    <div class="row">
-      <button class="warm" @click="$emit('login','employee')">员工学习入口 <el-icon><Right/></el-icon></button>
-      <button class="glass" @click="$emit('login','admin')">管理工作台</button>
+<div v-if="!user" class="landing">
+  <div class="intro">
+    <div><strong>━━　杭州平哥餐饮企业</strong>
+      <h1>米线门店<sup>实训</sup><br>虚拟仿真培训系统</h1>
+      <p>从吧台接单到后厨出餐，按门店流程练习每一道工序。</p>
+      <div class="row"><button class="primary" @click="$emit('login','employee')">员工登录　→</button>
+        <button @click="$emit('preview')">▷　浏览教学演示</button></div>
     </div>
+    <div v-html="illustration"/>
   </div>
-  <div class="row linehead"><h2>学习与考核</h2><button @click="$emit('help')">第一次使用？查看操作说明 ›</button></div>
-  <div class="tiles">
-    <button v-for="[icon,title,copy] in paths" :key="title" @click="$emit('login','employee',title)">
-      <el-icon><component :is="icon"/></el-icon>
-      <b>{{title}} <span>↗</span></b><small>{{copy}}</small>
+  <div class="paths">
+    <button v-for="([icon,title,copy],i) in paths" :key="title" @click="$emit('login','employee',title)">
+      <i v-html="motif(i)"/><span><b>{{title}}</b><small>{{copy}}</small></span>↗
     </button>
   </div>
-  <p class="footnote">网页支持理论学习、考核和档案查询　 ·　 三维实训需配合 Windows 版 Unity 客户端</p>
+  <footer class="row"><span>三维实训需使用 Windows 版客户端</span><button @click="$emit('help')">第一次使用？查看培训指南　→</button></footer>
 </div>
 <div v-else class="workspace">
   <div class="row linehead"><h1>管理工作台</h1><button :disabled="busy" @click="load"><el-icon><Refresh/></el-icon>刷新</button></div>

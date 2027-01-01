@@ -14,6 +14,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         [Serializable] sealed class Lesson
         {
             public string id="",group="",title="",module="";
+            public bool film=false;
             public Step[] steps=null;
         }
         [Serializable] sealed class Library { public Lesson[] lessons=null; }
@@ -49,7 +50,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             player.font=sample.font;
             player.flow=controller;
             player.lessons=JsonUtility.FromJson<Library>(source.text).lessons;
-            player.Key(rail,"OpenDemos","标准操作演示",60,312,520,62,()=>player.Open(null));
+            var shortcut=player.Key(rail,"OpenDemos","标准演示",130,773,190,64,()=>player.Open(null),true);
+            shortcut.image.color=new Color32(15,49,41,160);
+            shortcut.GetComponentInChildren<TMP_Text>().color=Color.white;
             layer.gameObject.SetActive(false);
         }
 

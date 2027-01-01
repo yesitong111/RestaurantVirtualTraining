@@ -102,7 +102,6 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 "Sponge"=>("洗碗海绵","在右槽刷洗碗内外，再移至左槽漂洗。"),
                 "WashBowl" or "Wash"=>("双水槽","右槽刷洗，左槽漂洗。移槽时避开隔板和龙头。"),
                 "Box" or "SortTool" or "Sort"=>("餐具收纳","从白盒中取出已消毒的餐具。左格放筷子，右格放汤勺。"),
-                "Welcome"=>("桌号牌","向顾客介绍扫码点餐。到吧台点餐时，请顾客报原桌号。"),
                 "Front cover" or "Rear cover"=>("汤槽盖板","整块提起，先避开龙头，再斜靠后挡板。后槽一般保持盖好。"),
                 _=>("鸡汤机","前槽用于煮汤，先注水再按工位提示投料。注意及时关水。")
             };

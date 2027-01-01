@@ -27,7 +27,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         internal int Slot { get; private set; }
         internal int Seat;
         internal Phase Stage;
-        internal Vector3 Pass => counter + Vector3.back * (Slot == 0 ? 0 : .94f + (Slot-1)*.28f);
+        internal Vector3 Pass => counter + Vector3.back * (Slot == 0 ? .132f : .94f + (Slot-1)*.28f);
         int Table => Seat > 0 ? Seat : desk.Table;
         Phase State => Seat > 0 ? Stage : Slot == 0 ? desk.State : Phase.Off;
 
@@ -101,7 +101,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             var strands = new GameObject("Noodles").transform;
             for (int i=0;i<4;i++)
                 Shape(strands,"Strand",new Vector3(.003f*i,-.056f,0),new Vector3(.0022f,.112f,.0022f),china);
-            Guest = new DiningGuest(owner,mobile,strands);
+            Guest = new DiningGuest(owner,mobile,strands,Slot);
             ResetMeal();
         }
 

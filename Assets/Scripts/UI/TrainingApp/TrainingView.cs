@@ -13,8 +13,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         internal static readonly Color Mint = new Color32(229, 240, 234, 255);
         internal static readonly Color Paper = new Color32(247, 248, 244, 255);
         internal static readonly Color Line = new Color32(211, 224, 216, 255);
-        internal static readonly Color Amber = new Color32(255, 213, 139, 255);
-        internal static readonly Color Shade = new Color32(8, 35, 30, 185);
+        internal static readonly Color Amber = new Color32(245, 197, 131, 255);
+        internal static readonly Color Shade = new Color32(9, 33, 28, 207);
         static readonly Color White = Color.white;
         static readonly Vector2 TopLeft = new(0, 1);
         static readonly Vector2 Middle = new(.5f, .5f);

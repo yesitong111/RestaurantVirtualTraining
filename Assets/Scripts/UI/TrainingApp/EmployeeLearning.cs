@@ -54,7 +54,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private Button learningEntry;
         private GameObject learningPanel;
         private RectTransform content;
-        private TMP_Text notice;
+        private TMP_Text notice, deskTitle;
         private LearningRow[] rows;
         private int page, version;
         private bool history;
@@ -68,16 +68,25 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             flow.OnSessionStarted += StartAttempt;
             flow.OnSessionRestarting += Interrupt;
             flow.OnScreenChanged += ScreenChanged;
-            learningEntry = MakeButton(transform,"MyLearning","我的学习",0,0,214,Green,Color.white,()=>Load(false));
+            learningEntry = MakeButton(transform,"MyLearning","登录并进入实训　→",0,0,320,Green,Color.white,()=>{if(account==null) Open(); else Load(false);});
             var rect = (RectTransform)learningEntry.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
             rect.anchoredPosition = new Vector2(-342,-36);
-            learningEntry.gameObject.SetActive(false);
-            var layer = Box(transform,"LearningPanel",0,0,0,0,TrainingView.Shade);
+            learningEntry.gameObject.SetActive(true);
+            var layer = Box(transform,"LearningPanel",0,0,0,0,new Color32(10,39,33,237));
             layer.anchorMin = Vector2.zero;
             layer.anchorMax = Vector2.one;
             learningPanel = layer.gameObject;
-            var card = Box(layer,"LearningCard",0,0,960,718,Color.white);
+            var card = Box(layer,"LearningCard",366,-36,960,718,Color.white);
+            var feature = Box(layer,"Workstation",-493,-36,704,718,Green);
+            TrainingView.Preview(feature,"Station",0,0,704,423);
+            Label(feature,"门店岗位实训",0,-127,612,78,38,Color.white).alignment=TextAlignmentOptions.MidlineLeft;
+            Label(feature,"网页端发送的任务，请在「网页实训」中接收。",0,-195,612,64,23,Color.white).alignment=TextAlignmentOptions.MidlineLeft;
+            MakeButton(feature,"DeskDemo","标准演示",-182,-278,248,TrainingView.Amber,TrainingView.Ink,
+                ()=>GetComponentInChildren<ProcedurePlayer>(true)?.Open(null));
+            MakeButton(feature,"DeskPractice","自由练习",104,-278,248,Pale,Green,()=>{CloseLearning();flow.OnClickStartTraining();});
+            deskTitle=Label(layer,"",0,395,1688,86,40,Color.white);
+            deskTitle.alignment=TextAlignmentOptions.MidlineLeft;
             MakeButton(card,"MyTasks","培训任务",-364,298,168,Green,Color.white,()=>Load(false));
             MakeButton(card,"MyRecords","学习档案",-182,298,168,Pale,Green,()=>Load(true));
             MakeButton(card,"MyCourses","岗位课堂",0,298,168,Pale,Green,()=>Load(false,true));
@@ -100,7 +109,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private void ShowLearningEntry()
         {
             CloseLearning();
-            learningEntry.gameObject.SetActive(account != null);
+            learningEntry.GetComponentInChildren<TMP_Text>().text = account == null ? "登录并进入实训　→" : "我的学习　→";
             if (account != null) { RestoreQueue(); RetryPending(); }
         }
 
@@ -276,6 +285,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             if (account == null) return;
             int current = ++version;
+            deskTitle.text=account.name+"的实训工作台";
+            learningPanel.transform.SetAsLastSibling();
             learningPanel.SetActive(true);
             string active = records ? "MyRecords" : classroom ? "MyCourses" : web ? "WebTraining" : "MyTasks";
             foreach (var key in new[] { "MyTasks", "MyRecords", "MyCourses", "WebTraining" })

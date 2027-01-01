@@ -175,7 +175,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             Select(order);
         }
 
-        static Vector3 CounterPosition(int slot) => new(1.535f,.9665f,-3.27f-.205f*((slot+1)%3));
+        static Vector3 CounterPosition(int slot) => new(1.535f,.9665f,-3.39f-.199f*((slot+1)%3));
 
         void Place(TicketPoint point,string body,Vector3 origin)
         {

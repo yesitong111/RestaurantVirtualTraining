@@ -2,7 +2,7 @@
 import {computed,onMounted,onUnmounted,ref} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
 
-const props=defineProps({api:Function,admin:Boolean})
+const props=defineProps({api:Function,admin:Boolean,initial:String})
 const library=ref({lessons:[],items:[]}), course=ref(null), film=ref(null)
 const source=ref(''), video=ref(null), picker=ref(null), busy=ref(''), error=ref('')
 const title=ref(''), second=ref(0), third=ref(0), speed=ref(1), ready=ref(false)
@@ -39,7 +39,14 @@ async function select(item){
 }
 async function load(id){
   library.value=await props.api('videos')
-  course.value=library.value.lessons.find(l=>l.id===course.value?.id) ||
+  const {lessons,items}=library.value
+  const retained=lessons.filter(l=>l.film||items.some(v=>v.lesson===l.id))
+  for(const item of items){
+    if(!retained.some(l=>l.id===item.lesson))
+      retained.push({id:item.lesson,title:'已停用课程',retired:true,steps:['片头','第二段','第三段']})
+  }
+  library.value.lessons=retained
+  course.value=retained.find(l=>l.id===(course.value?.id||props.initial)) ||
     library.value.lessons.find(l=>live.value.some(v=>v.lesson===l.id)) || library.value.lessons[0]
   await select(versions.value.find(v=>v.id===id) || versions.value[0])
 }
@@ -90,14 +97,14 @@ onMounted(()=>run('正在读取视频库…',()=>load()))
 
 <template>
   <div class="heading"><div><h1>门店实拍</h1>
-    <p>已发布 {{live.length}} / {{library.lessons.length}} 课 · {{admin?'每课展示一个版本，导入后先预览再发布。':'看清工作细节，再到 Unity 练习。观看不计分。'}}</p>
+    <p>重点操作实拍 · 已发布 {{library.lessons.filter(l=>l.film&&live.some(v=>v.lesson===l.id)).length}} / {{library.lessons.filter(l=>l.film).length}} 课 · {{admin?'每课展示一个版本，导入后先预览再发布。':'看清工作细节，再到 Unity 练习。观看不计分。'}}</p>
   </div><button :disabled="!!busy" @click="run('正在刷新…',()=>load(film?.id))">刷新列表</button></div>
   <p v-if="error" role="alert" class="error">{{error}}</p>
   <section class="film-layout" v-if="course">
     <aside>
-      <template v-for="group in ['前厅','后厨']" :key="group">
+      <template v-for="group in [...new Set(library.lessons.map(l=>l.film?l.group:'历史存档'))]" :key="group">
         <h3>{{group}}</h3>
-        <button v-for="l in library.lessons.filter(x=>x.group===group)" :key="l.id"
+        <button v-for="l in library.lessons.filter(x=>(x.film?x.group:'历史存档')===group)" :key="l.id"
           :disabled="!!busy" :aria-pressed="course.id===l.id" @click="change(l)">
           {{l.title}}<small>{{live.some(v=>v.lesson===l.id)?'已发布':library.items.some(v=>v.lesson===l.id)?'草稿':'待拍'}}</small>
         </button>
@@ -105,12 +112,12 @@ onMounted(()=>run('正在读取视频库…',()=>load()))
     </aside>
     <article>
       <div class="line"><h2>{{course.title}}</h2>
-        <template v-if="admin">
+        <template v-if="admin&&course.film">
           <input hidden type="file" ref="picker" accept=".mp4,video/mp4" @change="picked">
           <button class="primary" :disabled="!!busy" @click="picker.click()">导入视频</button>
         </template>
       </div>
-      <p v-if="admin">横屏 16:9 · MP4（H.264，AAC 或无声）· 单个文件不超过 256 MB</p>
+      <p v-if="admin&&course.film">横屏 16:9 · MP4（H.264，AAC 或无声）· 单个文件不超过 256 MB</p>
       <p v-if="busy" role="status">{{busy}}</p>
       <div v-if="admin && versions.length" class="line versions">
         <select aria-label="切换版本" :disabled="!!busy" :value="film?.id" @change="run('正在打开…',()=>select(versions.find(v=>v.id===$event.target.value)))">
@@ -149,7 +156,7 @@ onMounted(()=>run('正在读取视频库…',()=>load()))
             <button v-if="!film.published" class="off" type="button" :disabled="!!busy" @click="update('delete')">删除草稿</button>
             <button :disabled="!!busy||!modified">保存修改</button>
             <button v-if="film.published" type="button" :disabled="!!busy" @click="update('hide')">下架</button>
-            <button v-else class="primary" type="button" :disabled="!!busy||!ready||modified" @click="update('publish')">发布到本课</button>
+            <button v-else-if="!course.retired" class="primary" type="button" :disabled="!!busy||!ready||modified" @click="update('publish')">发布到本课</button>
           </div>
         </form>
       </template>

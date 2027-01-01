@@ -13,6 +13,7 @@ Shader "Pingge/Workshop"
    #pragma target 3.5
    float4 _Origin, _Shadow[8], _Footprint[8];
    float _Count;
+   float4 _CoatColor;
    struct V {float4 clip:SV_POSITION;float3 normal:TEXCOORD0;float3 local:TEXCOORD1;float4 color:COLOR;float3 pos:TEXCOORD2;};
    V vert(float3 p:POSITION,float3 n:NORMAL,float4 color:COLOR){
     V o;
@@ -21,6 +22,7 @@ Shader "Pingge/Workshop"
     o.local=p;
     o.pos=TransformObjectToWorld(p)-_Origin.xyz;
     o.color=color;
+    if(color.a>.135 && color.a<.145 && _CoatColor.a>0) o.color.rgb=_CoatColor.rgb;
     return o;
    }
    half4 frag(V i):SV_Target{
@@ -45,7 +47,10 @@ Shader "Pingge/Workshop"
      float2 offset=(i.pos.xz-_Shadow[j].xy-gap*.14)/(_Footprint[j].zw+gap*.25);
      ambient*=1-.55*saturate(1-gap*2.4)*pow(saturate(1-dot(offset,offset)),1.6);
     }
-    return half4((c+spec*.19+rim*.055)*max(.37,ambient),1);
+    // Matte skin in the instructional meshes. Preserve the metal and timber responses.
+    bool skin=metal>.11 && metal<.145;
+    if(skin)c=i.color.rgb*(.39+.16*n.y+.51*saturate(dot(n,light)));
+    return half4((c+spec*(skin ? .033 : .19)+rim*.055)*max(.37,ambient),1);
    }
    ENDHLSL
   }

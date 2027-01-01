@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.EventSystems;
 
 namespace RestaurantVirtualTraining.UI.TrainingApp
 {
@@ -11,89 +12,106 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             var card = panel.Find("MainCard");
             Paint(panel,Color.clear);
             Hide(panel,"LeftWash","KitchenBackdrop");
-            Paint(card,Paper,true);
+            Paint(card,Color.clear,true);
             Hide(card,"BrandStrip","BrandMark_V4","BrandRule","AccentBar","VersionStamp");
-            var rail = (RectTransform)card;
-            Stretch(rail,0,94);
-            rail.anchorMax = TopLeft;
-            rail.offsetMax = new Vector2(640,-94);
-            var mast = Block(panel,"Masthead",White,0,0,0,94);
-            mast.SetAsFirstSibling();
-            mast.anchorMax = Vector2.one;
+            Stretch(card);
+            var wash = Block(panel,"Window light",White,0,0,0,0);
+            Stretch(wash);
+            wash.SetAsFirstSibling();
+            var gradient=new Texture2D(128,64,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp};
+            for(int y=0;y<64;y++)
+            for(int x=0;x<128;x++)
+            {
+                float edge=Mathf.Pow(Mathf.Abs(y/31.5f-1),5);
+                float a=Mathf.SmoothStep(.98f,.08f,(x-28)/61f);
+                gradient.SetPixel(x,y,new Color(.035f,.133f,.11f,Mathf.Lerp(a,.84f,edge*.87f)));
+            }
+            gradient.Apply(false,true);
+            wash.GetComponent<Image>().sprite=Sprite.Create(gradient,new Rect(0,0,128,64),Middle,100,0,SpriteMeshType.FullRect);
             var logo = card.Find("BrandBowl");
             if (logo)
             {
-                Place(logo,54,-72,48,48);
-                Paint(logo,Green);
+                Place(logo,88,33,52,52);
+                Paint(logo,White);
             }
-            Type(card,"Eyebrow","杭州平哥餐饮",120,-80,222,66,31,Green,true);
-            Block(card,"BrandDivider",Line,338,-64,2,34);
-            Type(card,"Section","培训中心",366,-80,176,66,23,Muted);
-
-            Type(card,"Title","门店岗位实训",58,67,530,76,54,Ink,true);
-            Type(card,"Intro",Application.platform == RuntimePlatform.WindowsPlayer || Application.isEditor
-                ? "按岗位练习，或登录后继续指定任务。" : "选择岗位，练习门店的日常操作。",60,153,538,50,24,Muted);
-            var start = Action(card,"Btn_StartTraining",60,214,520,84,"选择训练模块",true);
-            Type(start,"Label",null,32,0,380,84,28,White,true);
-            Type(start,"Next","→",426,0,64,84,34,White,false,Center);
-
-            Type(card,"Shortcuts","常用入口",60,390,400,42,21,Muted,true);
-            Block(card,"ShortcutRule",Line,60,446,520,2);
-            Shortcut(card,"Card_Knowledge","Btn_IngredientKnowledge",448,"食材与设备认知","查看三维模型和使用说明");
-            Shortcut(card,"Card_Noodle","Btn_NoodlePractice",570,"米线制作实训","按订单练习煮制与装碗");
-            Shortcut(card,"Card_Assessment","Btn_StationAssessment",692,"岗位考核","核单送餐、错票处置与完整流程");
-            var help = Action(card,"Btn_Instructions",60,0,235,60,"操作说明");
-            var exit = Action(card,"Btn_Exit",324,0,256,60,"退出系统");
-            Place(help,60,-108,235,60,Vector2.zero);
-            Place(exit,324,-108,256,60,Vector2.zero);
-            Paint(exit,Paper,true);
-
-            foreach (var name in new[]{"EmployeeAccount","MyLearning"})
+            Type(card,"Eyebrow","平哥餐饮",158,27,158,66,31,White,true);
+            Block(card,"BrandDivider",Line,321,43,2,34);
+            Type(card,"Section","三维实训中心",346,27,214,66,22,Mint);
+            Block(card,"GoldRule",Amber,130,290,34,3);
+            Type(card,"StudioName","杭州平哥餐饮企业",180,268,410,46,21,Amber,true);
+            Type(card,"Title","米线门店\n岗位实训",126,333,620,237,87,White,true);
+            Type(card,"Intro","登录后接收培训任务，考核记录同步到学习档案。",132,592,720,58,23,Mint);
+            var start = Action(card,"Btn_StartTraining",335,773,193,64,"自由练习　›");
+            Paint(start,Color.clear,true);
+            Type(start,"Label",null,0,0,190,64,24,White,true,Center);
+            var help = Action(card,"Btn_Instructions",0,0,165,60,"操作说明");
+            var exit = Action(card,"Btn_Exit",0,0,139,60,"退出系统");
+            Place(help,-644,28,165,60,Vector2.one);
+            Place(exit,-477,28,139,60,Vector2.one);
+            foreach(var b in new[]{help,exit})
             {
-                var b = panel.Find(name);
-                if (!b) continue;
-                bool account = name=="EmployeeAccount";
-                Place(b,account ? -328 : -585,17,account ? 276 : 235,60,Vector2.one);
-                if (!account) Paint(b,Mint);
-                Type(b,"Text",null,10,0,account ? 256 : 215,60,22,account ? White : Green,true,Center);
+                Paint(b,Color.clear,true);
+                b.Find("Label").GetComponent<TMP_Text>().color=White;
+            }
+            int offset=88;
+            foreach(var item in new[]{("Knowledge","IngredientKnowledge","食材与设备认知"),("Noodle","NoodlePractice","米线制作实训"),("Assessment","StationAssessment","岗位考核")})
+            {
+                var row=card.Find("Card_"+item.Item1);
+                if(!row) continue;
+                Place(row,offset,-100,224,60,Vector2.zero);
+                Hide(row,"Photo");
+                Paint(row,Color.clear,true);
+                var t=Action(row,"Btn_"+item.Item2,0,0,224,60,item.Item3,false,true);
+                if(t)
+                {
+                    Hide(t,"Status","Blurb","EnterHint");
+                    Paint(t,new Color32(15,49,41,200),true);
+                    Type(t,"Label",item.Item3,0,0,224,60,21,Mint,true,Center);
+                }
+                offset+=234;
+            }
+            Type(card,"Location","前厅　 /　 用餐区",0,0,340,60,21,White,true,Right);
+            Place(card.Find("Location"),-430,-100,340,60,Vector2.right);
+            var account=panel.Find("EmployeeAccount");
+            if(account)
+            {
+                Place(account,-316,26,240,64,Vector2.one);
+                Place(help,-806,28,165,60,Vector2.one);
+                Place(exit,-483,28,139,60,Vector2.one);
+                Paint(account,new Color32(15,49,41,180));
+                Type(account,"Text",null,8,0,224,64,23,White,true,Center);
+                var learning=panel.Find("MyLearning");
+                Place(learning,130,682,352,76);
+                Paint(learning,Amber);
+                Type(learning,"Text",null,8,0,336,76,25,Ink,true,Center);
+            }
+            else
+            {
+                Place(start,130,682,352,76);
+                Paint(start,Amber);
+                Type(start,"Label","进入实训　→",0,0,352,76,25,Ink,true,Center);
             }
         }
 
-        static void Shortcut(Transform card,string name,string key,int y,string title,string text)
+        internal static RawImage Preview(Transform parent,string key,float x,float y,float width,float height)
         {
-            var row = card.Find(name);
-            if (!row || !row.Find(key)) return;
-            Place(row,60,y,520,122);
-            Hide(row,"Photo");
-            Paint(row,Color.clear);
-            var t = Action(row,key,0,0,520,120,null,false,true);
-            Paint(t,Paper);
-            var icon = t.Find("Icon");
-            if (icon)
-            {
-                icon.gameObject.SetActive(true);
-                Place(icon,6,38,42,42);
-                Paint(icon,Green);
-                if (name=="Card_Knowledge")
-                {
-                    // 小尺寸实心图标不易辨认，改用打开的手册。
-                    icon.gameObject.SetActive(false);
-                    Block(t,"Spine",Green,26,43,3,33);
-                    for (int i=0;i<2;i++)
-                    {
-                        int x=7+i*20;
-                        Block(t,"Page",Green,x,43,21,31);
-                        Block(t,"Inset",Paper,x+3,46,15,25);
-                        Block(t,"Line",Green,x+6,52,9,2);
-                        Block(t,"Line",Green,x+6,58,9,2);
-                    }
-                }
-            }
-            Hide(t,"Status");
-            Type(t,"Label",title,74,16,400,42,27,Ink,true);
-            Type(t,"Blurb",text,74,61,420,38,21,Muted);
-            Type(t,"EnterHint","›",461,0,56,114,38,Green,false,Right);
-            Block(row,"Separator",Line,0,120,520,2);
+            var view=new GameObject("Preview",typeof(RectTransform)).AddComponent<RawImage>();
+            view.transform.SetParent(parent,false);
+            view.raycastTarget=false;
+            Place(view.transform,x,y,width,height);
+            SetPhoto(view,key);
+            return view;
+        }
+
+        static void SetPhoto(RawImage view,string key)
+        {
+            var photo=Resources.Load<Texture2D>("Studio/"+key);
+            if(!photo) return;
+            view.texture=photo;
+            var size=view.rectTransform.sizeDelta;
+            float ratio=(size.x/size.y)*photo.height/photo.width;
+            float w=Mathf.Min(ratio,1),h=Mathf.Min(1/ratio,1);
+            view.uvRect=new Rect((1-w)/2,(1-h)/2,w,h);
         }
 
         static readonly string[] ServiceNotes = {
@@ -105,37 +123,64 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         static void Modules(Transform root)
         {
-            var card = Sheet(root,"Panel_ModuleSelect/ModuleCard",1416,844,"选择训练模块");
+            var card = Sheet(root,"Panel_ModuleSelect/ModuleCard",1640,928,"选择培训内容");
             if (!card) return;
-            Type(card,"Subtitle","后厨制作",48,133,460,46,25,Green,true);
-            Type(card,"ServiceTitle","前厅服务与清洁",792,133,530,46,25,Green,true);
-            Block(card,"ColumnRule",Line,742,140,2,530);
-            var keys = new[]{"ChickenStock","Broth","Noodle"};
-            var hints = new[]{"加水、投放整鸡与香料，设置火候","按单取汤，加入料包和配菜","煮制米线，提篮装碗并浇汤"};
-            for (int i=0;i<3;i++)
+            Paint(card,Paper,true);
+            Block(card,"ModuleList",White,46,134,542,740).SetAsFirstSibling();
+            Block(card,"Detail",White,618,134,974,740);
+            var photo=Preview(card,"Stock",618,134,974,416);
+            var title=Type(card,"PreviewTitle","",660,578,850,68,36,Ink,true);
+            var body=Type(card,"PreviewNote","",660,657,870,62,24,Muted);
+            Block(card,"Rule",Line,660,735,882,2);
+            Type(card,"Subtitle","后厨制作",66,144,460,45,22,Green,true);
+            Type(card,"ServiceTitle","前厅服务与清洁",66,454,460,45,22,Green,true);
+            var keys=new[]{"ChickenStock","Broth","Noodle","CounterOrder","FrontService","Dishwashing","Cleaning"};
+            var images=new[]{"Stock","Cook","Basket","Order","Serve","Wash","Hall"};
+            var hints=new[]{"加水、投放整鸡与香料，设置火候","按单取汤，加入料包和配菜","煮制米线，提篮装碗并浇汤"};
+            var go=Block(card,"StartPreview",Green,660,767,268,72);
+            go.GetComponent<Image>().raycastTarget=true;
+            var button=go.gameObject.AddComponent<Button>();
+            button.targetGraphic=go.GetComponent<Image>();
+            Feedback(button);
+            Type(card,"StartCaption","开始练习　→",660,767,268,72,25,White,true,Center);
+            Transform selected=null;
+            button.onClick.AddListener(()=>{
+                if(selected && selected.gameObject.activeInHierarchy) selected.GetComponent<Button>().onClick.Invoke();
+            });
+            void Focus(Transform row)
             {
-                var t = Action(card,"Btn_Module_"+keys[i],48,192+i*166,646,150,null,false,true);
-                if (!t) continue;
-                Hide(t,"EnterHint");
-                Paint(t,Paper);
-                Place(t.Find("Photo"),12,12,188,126);
-                Type(t,"Label",null,227,26,402,48,27,Ink,true);
-                Type(t,"Blurb",hints[i],227,76,404,50,21,Muted);
+                if(selected) Paint(selected,White);
+                selected=row;
+                Paint(row,Mint);
+                title.text=row.Find("Label").GetComponent<TMP_Text>().text;
+                body.text=row.Find("Description").GetComponent<TMP_Text>().text;
+                var picture=row.Find("Preview").GetComponent<RawImage>().texture;
+                SetPhoto(photo,picture.name);
+                card.Find("StartCaption").GetComponent<TMP_Text>().text=
+                    title.text=="返回"?"返回":title.text=="门店打扫"?"选择区域　→":"开始练习　→";
             }
-            var list = new[]{"CounterOrder","FrontService","Dishwashing","Cleaning"};
-            for (int i=0;i<4;i++)
+            for(int i=0;i<keys.Length;i++)
             {
-                var t = Action(card,"Btn_Module_"+list[i],792,192+124*i,576,112,null,false,true);
-                if (!t) continue;
-                Type(t,"Label",null,8,10,448,46,26,Ink,true);
-                Type(t,"Description",ServiceNotes[i],8,57,488,40,21,Muted);
-                Type(t,"Next","›",504,0,60,112,36,Green,false,Right);
-                Block(t,"Rule",Line,0,110,576,2);
+                int y=i<3?190+i*86:504+(i-3)*87;
+                var row=Action(card,"Btn_Module_"+keys[i],64,y,506,82,null,false,true);
+                if(!row)continue;
+                Hide(row,"Photo","EnterHint","Blurb");
+                Preview(row,images[i],12,10,104,62);
+                Type(row,"Label",null,141,0,304,82,25,Ink,true);
+                Type(row,"Next","›",444,0,42,82,29,Green,false,Right);
+                Type(row,"Description",i<3?hints[i]:ServiceNotes[i-3],0,0,1,1,18,Muted).gameObject.SetActive(false);
+                var trigger=row.gameObject.AddComponent<EventTrigger>();
+                foreach(var id in new[]{EventTriggerType.PointerEnter,EventTriggerType.Select})
+                {
+                    var entry=new EventTrigger.Entry{eventID=id};
+                    entry.callback.AddListener(_=>Focus(row));
+                    trigger.triggers.Add(entry);
+                }
+                if(i==0) Focus(row);
             }
-            Block(card,"FooterRule",Line,48,710,1320,2);
-            Action(card,"Btn_Module_Back",48,740,220,68,"返回主界面");
-            Action(card,"Btn_Module_FullWorkflow",1052,740,316,68,"全流程联训",true);
-            Type(card,"WorkflowNote","从开店备汤到送餐收台",530,740,482,68,23,Muted,false,Right);
+            Action(card,"Btn_Module_Back",1360,22,230,66,"返回主界面");
+            Action(card,"Btn_Module_FullWorkflow",1288,767,258,72,"全流程联训")?.SetAsLastSibling();
+            Type(card,"WorkflowNote","从开店备汤到送餐收台",945,766,330,72,20,Muted,false,Right);
         }
 
         internal static bool CleaningGroup(Button[] actions,bool open)
@@ -144,13 +189,16 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             var heading = card.Find("ServiceTitle");
             if (!heading) return false;
             heading.GetComponent<TMP_Text>().text = open ? "门店打扫" : "前厅服务与清洁";
+            string[] photos=open?new[]{"Hall","Wash","Station","Hall"}:new[]{"Order","Serve","Wash","Hall"};
             for (int i=0;i<4;i++)
-                actions[i].transform.Find("Description").GetComponent<TMP_Text>().text =
-                    open ? CleaningNotes[i] : ServiceNotes[i];
-            var note=card.Find("WorkflowNote").GetComponent<TMP_Text>();
-            note.text = open ? "单独练习一个区域，或选择打烊综合联训完成全店清洁。" : "从开店备汤到送餐收台";
-            Place(note.transform,open ? 48 : 530,740,open ? 1320 : 482,68);
-            note.alignment=open ? Left : Right;
+            {
+                var row=actions[i].transform;
+                row.Find("Description").GetComponent<TMP_Text>().text=open?CleaningNotes[i]:ServiceNotes[i];
+                SetPhoto(row.Find("Preview").GetComponent<RawImage>(),photos[i]);
+            }
+            card.Find("WorkflowNote").gameObject.SetActive(!open);
+            var trigger=actions[0].GetComponent<EventTrigger>();
+            trigger.triggers[1].callback.Invoke(null);
             return true;
         }
     }

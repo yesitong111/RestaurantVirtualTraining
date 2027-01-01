@@ -164,7 +164,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             string step = app.Independent ? "独立操作中，按 H 申请指引" :
                 app.CurrentMode==TrainingSessionMode.Assessment ? "请独立完成考核，结算后查看操作记录" : app.GetCurrentStepHint();
             if (stepText != null) stepText.text = $"步骤：{step}";
-            if (promptText != null) promptText.text = app.CurrentMode==TrainingSessionMode.Assessment ? "E   交互          Esc   暂停" : "E   交互          H   切换指引          Esc   暂停";
+            if (promptText != null) promptText.text = app.CurrentMode==TrainingSessionMode.Assessment ? "W A S D   移动       鼠标   视角       E   交互       Esc   暂停" : "W A S D   移动       鼠标   视角       E   交互       H   指引       Esc   暂停";
 
             if (timeText != null)
                 timeText.text = app.IsDeliveryExam && app.Exam!=null ? app.Exam.Clock :
@@ -172,7 +172,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
             if (errorText != null)
             {
-                errorText.color = _errorFlashTimer > 0f ? new Color32(161,58,25,255) : TrainingView.Muted;
+                errorText.color = _errorFlashTimer > 0f ? TrainingView.Amber : TrainingView.Mint;
                 if (_errorFlashTimer > 0f && !string.IsNullOrEmpty(_flashMessage))
                     errorText.text = _flashMessage;
                 else
@@ -202,7 +202,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 {
                     promptText.text = session.IsOrderCompleted
                         ? desk && desk.Active ? desk.Next : "装碗完成"
-                        : app.CurrentOrder == null ? "E   交互          H   切换指引          Esc   暂停" :
+                        : app.CurrentOrder == null ? "W A S D   移动       鼠标   视角       E   交互       H   指引       Esc   暂停" :
                           $"订单进度  {OrderStageExtensions.ToChineseFlags(session.CompletedStages)}     E  交互     H  指引     Esc  暂停";
                 }
             }

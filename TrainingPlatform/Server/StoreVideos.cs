@@ -33,9 +33,11 @@ static class StoreVideos
         var lessons=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Lessons.json")))
             .RootElement.GetProperty("lessons").EnumerateArray().Select(l=>new {
                 id=l.GetProperty("id").GetString(), title=l.GetProperty("title").GetString(),
+                film=l.TryGetProperty("film",out var flag) && flag.GetBoolean(),
                 group=l.GetProperty("group").GetString(),
                 steps=l.GetProperty("steps").EnumerateArray().Select(s=>s.GetProperty("label").GetString()).ToArray()
             }).ToArray();
+        bool Active(Film f) => lessons.Any(l=>l.id==f.Lesson);
         var routes=api.MapGroup("/videos");
         routes.AddEndpointFilter(async (ctx,next)=>{
             if(!HttpMethods.IsGet(ctx.HttpContext.Request.Method) && !Admin(ctx.HttpContext))
@@ -49,26 +51,27 @@ static class StoreVideos
         routes.MapGet("",(HttpContext c)=>{
             lock(Gate){
                 var db=Read();
-                return Results.Ok(new {lessons,db.Revision,items=db.Items.Where(x=>Admin(c)||x.Published).ToArray()});
+                var items=db.Items.Where(x=>Admin(c)||(x.Published && Active(x))).ToArray();
+                return Results.Ok(new {lessons,db.Revision,items});
             }
         });
         routes.MapGet("/{id}",IResult (string id,HttpContext c)=>{
             lock(Gate){
-                if (!Read().Items.Any(x=>x.Id==id && (Admin(c)||x.Published)) || !File.Exists(Video(id)))
+                if (!Read().Items.Any(x=>x.Id==id && (Admin(c)||(x.Published && Active(x)))) || !File.Exists(Video(id)))
                     return Results.NotFound();
                 var stream=new FileStream(Video(id),FileMode.Open,FileAccess.Read,FileShare.Read|FileShare.Delete);
                 return Results.Stream(stream,"video/mp4",enableRangeProcessing:true);
             }
         });
         routes.MapPost("/{lesson}",async Task<IResult> (string lesson, int revision, HttpContext c)=>{
-            var info=lessons.FirstOrDefault(l=>l.id==lesson);
-            if (info==null) return Invalid("请选择演示课程。");
-            var request=c.Request;
-            if (request.ContentLength is not long bytes || bytes is <=0 or >MaxBytes || request.ContentType!="video/mp4")
-                return Invalid("请选择不超过 256 MB 的 MP4 文件。");
             // Keep the platform's 16 KiB default on all other routes.
             var limit=c.Features.Get<IHttpMaxRequestBodySizeFeature>();
             if(limit is {IsReadOnly:false}) limit.MaxRequestBodySize=MaxBytes;
+            var info=lessons.FirstOrDefault(l=>l.id==lesson);
+            if (info?.film!=true) return Invalid("请从重点实拍课程中选择。");
+            var request=c.Request;
+            if (request.ContentLength is not long bytes || bytes is <=0 or >MaxBytes || request.ContentType!="video/mp4")
+                return Invalid("请选择不超过 256 MB 的 MP4 文件。");
             var id=Guid.NewGuid().ToString("N");
             Directory.CreateDirectory(Root);
             var path=Video(id);
@@ -108,6 +111,7 @@ static class StoreVideos
                         items=items.Select(x=>x==item?x with {Title=title,Second=edit.Second,Third=edit.Third}:x).ToArray();
                         break;
                     case "publish":
+                        if(!Active(item)) return Invalid("课程已停用，请保留为存档。");
                         if(!File.Exists(Video(id))) return Invalid("视频文件已丢失，请重新导入。");
                         items=items.Select(x=>x.Lesson==item.Lesson?x with {Published=x==item}:x).ToArray();
                         break;

@@ -65,7 +65,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             foreach(var b in rates) b.interactable=true;
             Mark(animationTab,true);
             Mark(filmTab,false);
-            filmTab.GetComponentInChildren<TMP_Text>().text=Published(out _)!=null?"门店实拍":"实拍待发布";
+            bool available=Published(out _)!=null;
+            filmTab.gameObject.SetActive(lessons[current].film || available);
+            filmTab.GetComponentInChildren<TMP_Text>().text=available?"门店实拍":"实拍待发布";
             modeHint.text="点击器具查看用途    /    演示不计分";
             stepHint.text="点击步骤可从该处回看";
         }

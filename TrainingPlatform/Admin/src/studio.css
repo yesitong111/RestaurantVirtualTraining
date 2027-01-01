@@ -1,0 +1,92 @@
+:root{--green:#144d41;--el-color-primary:var(--green);--linen:#fbfaf5;--edge:#dce2dc}
+body:has(.landing),body:has(.landing) .mast{background:var(--linen)}
+.mast .wrap,main{width:min(1360px,90%)}
+.mast .brand{font-size:22px;white-space:nowrap}
+.mast .brand i,.hallArt i{background:none;color:inherit;display:inline-block;width:45px;height:45px;vertical-align:middle}
+.wrap nav{margin:0;border:none;display:flex;gap:18px;margin-right:auto;flex-wrap:wrap}
+.wrap nav button{border-radius:0;font-size:15px;font-weight:500;padding:14px 2px;border-bottom:3px solid transparent}
+.wrap nav button[aria-current=page]{border-color:var(--green);font-weight:700}
+.wrap:has(nav){gap:12px}
+.mast .manager{border-left:1px solid var(--edge);padding-left:28px;border-radius:0}
+.landing{max-width:1400px;margin:auto}
+.intro{display:grid;grid-template-columns:46% 54%;align-items:center;padding:24px 0 30px}
+.intro strong,.spot strong,.hallArt small{letter-spacing:.12em}
+.intro h1,.hallArt b{font:900 clamp(38px,3.75vw,60px)/1.35 "Noto Serif SC","STZhongsong","SimSun",serif;letter-spacing:.04em;margin:24px 0 14px;color:#133e34}
+.intro sup{display:inline-block;writing-mode:vertical-rl;font:15px serif;letter-spacing:3px;border:1px solid #964932;color:#964932;padding:3px 4px;margin-left:12px;transform:rotate(4deg)}
+.intro p{font-size:clamp(15px,1.17vw,19px)}
+.intro .row{margin-top:34px}
+.intro button,.authScreen .submit{font-size:17px;min-height:58px;border-radius:7px;padding:12px 30px}
+.intro button:not(.primary){background:white;border:1px solid #bccfc3}
+.room{width:100%;display:block;filter:drop-shadow(0 14px 12px #442d171a)}
+.paths,.dispatch,.theatre,.deskGrid,.reportLayout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.paths{border-block:1px solid #d9ded4;padding:30px 0}
+.paths button{text-align:left;gap:22px;justify-content:flex-start}
+.paths span{margin-right:auto}
+.paths button+button{border-left:1px solid #d9ded4;border-radius:0;padding-left:30px}
+.paths b{font-size:22px}
+.paths i{width:66px;flex-shrink:0}
+.paths small,.deskGrid small{display:block;color:#63736d;font-weight:400;font-size:14px;margin-top:4px}
+.landing footer{justify-content:space-between;color:#67766d;padding:24px 0}
+.authScreen{display:grid;grid-template-columns:55% 45%;min-height:100dvh;background:white}
+.hallArt{background:linear-gradient(#102b25bd,transparent 48%,#102920f0),url('./hall.jpg') 59% center/cover;color:white;display:flex;flex-direction:column;justify-content:space-between;font-size:20px;font-weight:bold;padding:4vh 5vw 10vh}
+.hallArt small{color:#f6cb89;display:block;font:16px "Microsoft YaHei";margin-bottom:24px}
+.hallArt b{font-size:clamp(28px,3vw,48px);color:white;line-height:1.6}
+.authScreen form{width:min(440px,86%);margin:auto;padding:90px 0}
+.goBack{position:absolute;top:34px;right:4vw}
+.authScreen h1,.workspace h1{font-size:34px}
+.authScreen .split{margin:30px 0}
+.split button[aria-pressed=true]{background:white;box-shadow:0 1px 6px #133c2b12}
+.authScreen input:not([type=checkbox]){height:54px}
+.authScreen .row{margin-top:16px;gap:4px}
+.authScreen .row label{margin:0 auto 0 0}
+.authScreen p:last-child{text-align:center;font-size:14px}
+section,.tiles button,.screen{border-radius:11px}
+.workspace{max-width:1290px;margin:0 auto}
+.deskGrid{grid-template-columns:minmax(0,7fr) minmax(320px,3fr)}
+.deskGrid section,.theatre section,.dispatch>div{padding:28px 32px}
+.deskGrid section{margin-bottom:22px;overflow-wrap:anywhere}
+.deskGrid h2,.theatre h2{margin:0;font-size:21px}
+.deskGrid .linehead{margin:0 0 10px}
+.deskGrid .spot{background:linear-gradient(90deg,#154e42 53%,transparent 95%),url('./bar.png') right center/auto 100% no-repeat #154e42;padding:34px 38px;color:white;min-height:260px}
+.spot h2{font-size:32px;margin:12px 0}
+.spot strong{color:#f4c989}
+.spot .row,.dispatch .row{margin-top:26px}
+.spot button{color:white}
+.spot button:first-child{background:var(--linen);color:var(--green);padding:10px 20px}
+.deskGrid button{text-align:left}
+.jobRow{width:100%;border-top:1px solid #e5eae5;padding:20px 0;gap:16px}
+.jobRow img{width:92px;height:60px;object-fit:cover;border-radius:6px}
+.jobRow div{margin-right:auto}
+.amount{font-size:38px;display:inline-block;margin-top:10px}
+progress{display:block;width:100%;accent-color:#277960;margin:16px 0;height:12px}
+.modules button{position:relative}
+.modules strong{position:absolute;top:14px;left:16px;background:#13342ded;color:white;padding:4px 12px;border-radius:5px}
+.modules img{height:clamp(140px,12vw,178px)}
+.workspace .tools{padding-inline:0}
+.workspace .tools button[aria-pressed=true]{color:white;background:var(--green);padding-inline:18px}
+.dispatch{margin:24px 0;grid-template-columns:55% 1fr;overflow:hidden;gap:0}
+.dispatch img{width:100%;height:100%;object-fit:cover}
+.dispatch aside,.theatre aside{border-radius:8px;padding:18px;margin:20px 0;background:#f0f5ef}
+.theatre{grid-template-columns:minmax(0,3fr) minmax(280px,1fr)}
+.theatre section{display:flex;flex-direction:column;gap:12px;padding:24px}
+.theatre aside{background:#fcf5e9;color:#76532b}
+.theatre section button{height:56px;justify-content:space-between;padding:0 16px}
+.theatre section .primary{margin-top:auto;justify-content:center}
+.screen{background:#0f3028;position:relative;display:grid;align-items:center;overflow:hidden}
+.screen video{width:100%;display:block}
+.screen b{pointer-events:none;position:absolute;bottom:16%;left:50%;transform:translateX(-50%);text-align:center;background:#102c27e8;padding:9px 16px;color:white;border-radius:4px;width:max-content;max-width:94%}
+.reportLayout{grid-template-columns:32% minmax(0,1fr)}
+.reportLayout>section{padding:24px;background:var(--green);color:white}
+.reportLayout>section :is(pre,p){color:white;background:none;overflow-wrap:anywhere;white-space:pre-wrap}
+.reportLayout .actions{grid-column:1/-1}
+.reportLayout .practice{padding:20px;margin:0}
+@media(max-width:1250px){.wrap nav{order:4;width:100%;gap:12px}.wrap nav button{padding:6px}}
+@media(max-width:900px){
+  .intro,.authScreen,.dispatch,.theatre,.reportLayout,.deskGrid,.paths{grid-template-columns:1fr}
+  .hallArt,.jobRow img{display:none}
+  .paths button+button{padding-left:7px;border:none}
+  .intro{padding-top:40px}.intro h1{font-size:clamp(28px,7vw,44px)}
+  .intro button{font-size:15px;padding:12px}.mast .brand span{display:none}
+  .screen b{font-size:12px;bottom:26%}.deskGrid .spot{padding:28px 18px}
+}
+@media print{.reportLayout{display:block}.reportLayout>section,.reportLayout>section :is(pre,p){background:white;color:black}}

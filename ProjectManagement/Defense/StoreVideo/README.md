@@ -2,6 +2,8 @@
 
 [打印拍摄单](Filming.pdf) · [修改拍摄单](Filming.html) · [导入和管理操作](../../../TrainingPlatform/README.md#门店实拍教学)
 
+2027-01-01 更新 · 本轮只安排三条实拍，详见上方一页拍摄单。以下记录为初版验证历史。
+
 本批次扩展原播放器和本机管理工作台，不变更 Blender 模型、动画、Unity 场景、员工数据表或评分规则。课程目录直接读取项目 [Lessons.json](../../../Assets/Resources/Procedure/Lessons.json)，视频按课程标识关联。未导入真实拍摄资料。测试画面为 FFmpeg 生成的图案和测试音，与课程内容无关。脚本、页面和拍摄建议由 AI 辅助编写。
 
 ## 2026-12-29 联调记录（UTC+8）

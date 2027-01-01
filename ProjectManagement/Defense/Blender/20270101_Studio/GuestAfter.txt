@@ -1,0 +1,567 @@
+Seat 1 table 0 stool 0 min height 0.0500
+1 scan 0 bounds (2.995, 0.796, -7.784) (0.543, 1.488, 0.717) table hits 0 pad hits 0 device hits 0 phone (3.067, 1.002, -7.960)
+1 scan 0.05 bounds (2.995, 0.795, -7.784) (0.543, 1.488, 0.717) table hits 0 pad hits 0 device hits 0 phone (3.073, 1.013, -7.955)
+1 scan 0.1 bounds (2.995, 0.795, -7.783) (0.543, 1.488, 0.716) table hits 0 pad hits 0 device hits 0 phone (3.079, 1.024, -7.950)
+1 scan 0.15 bounds (2.995, 0.795, -7.782) (0.543, 1.488, 0.715) table hits 0 pad hits 0 device hits 0 phone (3.085, 1.035, -7.945)
+1 scan 0.2 bounds (2.995, 0.795, -7.781) (0.543, 1.488, 0.714) table hits 0 pad hits 0 device hits 0 phone (3.091, 1.045, -7.940)
+1 scan 0.25 bounds (2.995, 0.795, -7.780) (0.543, 1.488, 0.713) table hits 0 pad hits 0 device hits 0 phone (3.098, 1.056, -7.935)
+1 scan 0.3 bounds (2.995, 0.795, -7.779) (0.543, 1.488, 0.711) table hits 0 pad hits 0 device hits 0 phone (3.104, 1.066, -7.930)
+1 scan 0.35 bounds (2.995, 0.795, -7.777) (0.543, 1.488, 0.710) table hits 0 pad hits 0 device hits 0 phone (3.110, 1.077, -7.925)
+1 scan 0.4 bounds (2.995, 0.795, -7.776) (0.543, 1.488, 0.708) table hits 0 pad hits 0 device hits 0 phone (3.116, 1.087, -7.920)
+1 scan 0.45 bounds (2.995, 0.795, -7.774) (0.543, 1.488, 0.706) table hits 0 pad hits 0 device hits 0 phone (3.122, 1.097, -7.915)
+1 scan 0.5 bounds (2.995, 0.795, -7.773) (0.543, 1.487, 0.704) table hits 0 pad hits 0 device hits 0 phone (3.128, 1.107, -7.910)
+1 scan 0.55 bounds (2.995, 0.795, -7.771) (0.543, 1.487, 0.702) table hits 0 pad hits 0 device hits 0 phone (3.133, 1.117, -7.906)
+1 scan 0.6 bounds (2.995, 0.795, -7.770) (0.543, 1.487, 0.699) table hits 0 pad hits 0 device hits 0 phone (3.139, 1.126, -7.901)
+1 scan 0.65 bounds (2.995, 0.795, -7.768) (0.543, 1.487, 0.697) table hits 0 pad hits 0 device hits 0 phone (3.145, 1.136, -7.897)
+1 scan 0.7 bounds (2.995, 0.795, -7.766) (0.543, 1.486, 0.694) table hits 0 pad hits 0 device hits 0 phone (3.150, 1.145, -7.892)
+1 scan 0.75 bounds (2.995, 0.794, -7.764) (0.543, 1.486, 0.691) table hits 0 pad hits 0 device hits 0 phone (3.156, 1.155, -7.888)
+1 scan 0.8 bounds (2.995, 0.794, -7.762) (0.543, 1.486, 0.688) table hits 0 pad hits 0 device hits 0 phone (3.161, 1.164, -7.884)
+1 scan 0.85 bounds (2.995, 0.794, -7.760) (0.543, 1.486, 0.685) table hits 0 pad hits 0 device hits 0 phone (3.167, 1.174, -7.880)
+1 scan 0.9 bounds (2.995, 0.794, -7.758) (0.543, 1.486, 0.682) table hits 0 pad hits 0 device hits 0 phone (3.172, 1.183, -7.876)
+1 scan 0.95 bounds (2.995, 0.794, -7.756) (0.543, 1.486, 0.678) table hits 0 pad hits 0 device hits 0 phone (3.177, 1.192, -7.872)
+1 scan 1 bounds (2.995, 0.794, -7.754) (0.543, 1.485, 0.675) table hits 0 pad hits 0 device hits 0 phone (3.182, 1.202, -7.868)
+1 eat 0 table hits 0 pad hits 0
+1 eat 0.05 table hits 0 pad hits 0
+1 eat 0.1 table hits 0 pad hits 0
+1 eat 0.15 table hits 0 pad hits 0
+1 eat 0.2 table hits 0 pad hits 0
+1 eat 0.25 table hits 0 pad hits 0
+1 eat 0.3 table hits 0 pad hits 0
+1 eat 0.35 table hits 0 pad hits 0
+1 eat 0.4 table hits 0 pad hits 0
+1 eat 0.45 table hits 0 pad hits 0
+1 eat 0.5 table hits 0 pad hits 0
+1 eat 0.55 table hits 0 pad hits 0
+1 eat 0.6 table hits 0 pad hits 0
+1 eat 0.65 table hits 0 pad hits 0
+1 eat 0.7 table hits 0 pad hits 0
+1 eat 0.75 table hits 0 pad hits 0
+1 eat 0.8 table hits 0 pad hits 0
+1 eat 0.85 table hits 0 pad hits 0
+1 eat 0.9 table hits 0 pad hits 0
+1 eat 0.95 table hits 0 pad hits 0
+1 eat 1 table hits 0 pad hits 0
+1 eat 1.05 table hits 0 pad hits 0
+1 eat 1.1 table hits 0 pad hits 0
+1 eat 1.15 table hits 0 pad hits 0
+1 eat 1.2 table hits 0 pad hits 0
+1 eat 1.25 table hits 0 pad hits 0
+1 eat 1.3 table hits 0 pad hits 0
+1 eat 1.35 table hits 0 pad hits 0
+1 eat 1.4 table hits 0 pad hits 0
+1 eat 1.45 table hits 0 pad hits 0
+1 eat 1.5 table hits 0 pad hits 0
+1 eat 1.55 table hits 0 pad hits 0
+1 eat 1.6 table hits 0 pad hits 0
+1 eat 1.65 table hits 0 pad hits 0
+1 eat 1.7 table hits 0 pad hits 0
+1 eat 1.75 table hits 0 pad hits 0
+1 eat 1.8 table hits 0 pad hits 0
+1 eat 1.85 table hits 0 pad hits 0
+1 eat 1.9 table hits 0 pad hits 0
+1 eat 1.95 table hits 0 pad hits 0
+1 eat 2 table hits 0 pad hits 0
+Seat 2 table 0 stool 0 min height 0.0500
+2 scan 0 bounds (2.995, 0.796, -6.564) (0.543, 1.488, 0.717) table hits 0 pad hits 0 device hits 0 phone (3.067, 1.002, -6.740)
+2 scan 0.05 bounds (2.995, 0.795, -6.564) (0.543, 1.488, 0.717) table hits 0 pad hits 0 device hits 0 phone (3.073, 1.013, -6.735)
+2 scan 0.1 bounds (2.995, 0.795, -6.563) (0.543, 1.488, 0.716) table hits 0 pad hits 0 device hits 0 phone (3.079, 1.024, -6.730)
+2 scan 0.15 bounds (2.995, 0.795, -6.562) (0.543, 1.488, 0.715) table hits 0 pad hits 0 device hits 0 phone (3.085, 1.035, -6.725)
+2 scan 0.2 bounds (2.995, 0.795, -6.561) (0.543, 1.488, 0.714) table hits 0 pad hits 0 device hits 0 phone (3.091, 1.045, -6.720)
+2 scan 0.25 bounds (2.995, 0.795, -6.560) (0.543, 1.488, 0.713) table hits 0 pad hits 0 device hits 0 phone (3.098, 1.056, -6.715)
+2 scan 0.3 bounds (2.995, 0.795, -6.559) (0.543, 1.488, 0.711) table hits 0 pad hits 0 device hits 0 phone (3.104, 1.066, -6.710)
+2 scan 0.35 bounds (2.995, 0.795, -6.557) (0.543, 1.488, 0.710) table hits 0 pad hits 0 device hits 0 phone (3.110, 1.077, -6.705)
+2 scan 0.4 bounds (2.995, 0.795, -6.556) (0.543, 1.488, 0.708) table hits 0 pad hits 0 device hits 0 phone (3.116, 1.087, -6.700)
+2 scan 0.45 bounds (2.995, 0.795, -6.554) (0.543, 1.488, 0.706) table hits 0 pad hits 0 device hits 0 phone (3.122, 1.097, -6.695)
+2 scan 0.5 bounds (2.995, 0.795, -6.553) (0.543, 1.487, 0.704) table hits 0 pad hits 0 device hits 0 phone (3.128, 1.107, -6.690)
+2 scan 0.55 bounds (2.995, 0.795, -6.551) (0.543, 1.487, 0.702) table hits 0 pad hits 0 device hits 0 phone (3.133, 1.117, -6.686)
+2 scan 0.6 bounds (2.995, 0.795, -6.550) (0.543, 1.487, 0.699) table hits 0 pad hits 0 device hits 0 phone (3.139, 1.126, -6.681)
+2 scan 0.65 bounds (2.995, 0.795, -6.548) (0.543, 1.487, 0.697) table hits 0 pad hits 0 device hits 0 phone (3.145, 1.136, -6.677)
+2 scan 0.7 bounds (2.995, 0.795, -6.546) (0.543, 1.486, 0.694) table hits 0 pad hits 0 device hits 0 phone (3.150, 1.145, -6.672)
+2 scan 0.75 bounds (2.995, 0.794, -6.544) (0.543, 1.486, 0.691) table hits 0 pad hits 0 device hits 0 phone (3.156, 1.155, -6.668)
+2 scan 0.8 bounds (2.995, 0.794, -6.542) (0.543, 1.486, 0.688) table hits 0 pad hits 0 device hits 0 phone (3.161, 1.164, -6.664)
+2 scan 0.85 bounds (2.995, 0.794, -6.540) (0.543, 1.486, 0.685) table hits 0 pad hits 0 device hits 0 phone (3.167, 1.174, -6.660)
+2 scan 0.9 bounds (2.995, 0.794, -6.538) (0.543, 1.486, 0.682) table hits 0 pad hits 0 device hits 0 phone (3.172, 1.183, -6.656)
+2 scan 0.95 bounds (2.995, 0.794, -6.536) (0.543, 1.486, 0.678) table hits 0 pad hits 0 device hits 0 phone (3.177, 1.192, -6.652)
+2 scan 1 bounds (2.995, 0.794, -6.534) (0.543, 1.485, 0.675) table hits 0 pad hits 0 device hits 0 phone (3.182, 1.202, -6.648)
+2 eat 0 table hits 0 pad hits 0
+2 eat 0.05 table hits 0 pad hits 0
+2 eat 0.1 table hits 0 pad hits 0
+2 eat 0.15 table hits 0 pad hits 0
+2 eat 0.2 table hits 0 pad hits 0
+2 eat 0.25 table hits 0 pad hits 0
+2 eat 0.3 table hits 0 pad hits 0
+2 eat 0.35 table hits 0 pad hits 0
+2 eat 0.4 table hits 0 pad hits 0
+2 eat 0.45 table hits 0 pad hits 0
+2 eat 0.5 table hits 0 pad hits 0
+2 eat 0.55 table hits 0 pad hits 0
+2 eat 0.6 table hits 0 pad hits 0
+2 eat 0.65 table hits 0 pad hits 0
+2 eat 0.7 table hits 0 pad hits 0
+2 eat 0.75 table hits 0 pad hits 0
+2 eat 0.8 table hits 0 pad hits 0
+2 eat 0.85 table hits 0 pad hits 0
+2 eat 0.9 table hits 0 pad hits 0
+2 eat 0.95 table hits 0 pad hits 0
+2 eat 1 table hits 0 pad hits 0
+2 eat 1.05 table hits 0 pad hits 0
+2 eat 1.1 table hits 0 pad hits 0
+2 eat 1.15 table hits 0 pad hits 0
+2 eat 1.2 table hits 0 pad hits 0
+2 eat 1.25 table hits 0 pad hits 0
+2 eat 1.3 table hits 0 pad hits 0
+2 eat 1.35 table hits 0 pad hits 0
+2 eat 1.4 table hits 0 pad hits 0
+2 eat 1.45 table hits 0 pad hits 0
+2 eat 1.5 table hits 0 pad hits 0
+2 eat 1.55 table hits 0 pad hits 0
+2 eat 1.6 table hits 0 pad hits 0
+2 eat 1.65 table hits 0 pad hits 0
+2 eat 1.7 table hits 0 pad hits 0
+2 eat 1.75 table hits 0 pad hits 0
+2 eat 1.8 table hits 0 pad hits 0
+2 eat 1.85 table hits 0 pad hits 0
+2 eat 1.9 table hits 0 pad hits 0
+2 eat 1.95 table hits 0 pad hits 0
+2 eat 2 table hits 0 pad hits 0
+Seat 3 table 0 stool 0 min height 0.0500
+3 scan 0 bounds (2.995, 0.796, -5.394) (0.543, 1.488, 0.717) table hits 0 pad hits 0 device hits 0 phone (3.067, 1.002, -5.570)
+3 scan 0.05 bounds (2.995, 0.795, -5.394) (0.543, 1.488, 0.717) table hits 0 pad hits 0 device hits 0 phone (3.073, 1.013, -5.565)
+3 scan 0.1 bounds (2.995, 0.795, -5.393) (0.543, 1.488, 0.716) table hits 0 pad hits 0 device hits 0 phone (3.079, 1.024, -5.560)
+3 scan 0.15 bounds (2.995, 0.795, -5.392) (0.543, 1.488, 0.715) table hits 0 pad hits 0 device hits 0 phone (3.085, 1.035, -5.555)
+3 scan 0.2 bounds (2.995, 0.795, -5.391) (0.543, 1.488, 0.714) table hits 0 pad hits 0 device hits 0 phone (3.091, 1.045, -5.550)
+3 scan 0.25 bounds (2.995, 0.795, -5.390) (0.543, 1.488, 0.713) table hits 0 pad hits 0 device hits 0 phone (3.098, 1.056, -5.545)
+3 scan 0.3 bounds (2.995, 0.795, -5.389) (0.543, 1.488, 0.711) table hits 0 pad hits 0 device hits 0 phone (3.104, 1.066, -5.540)
+3 scan 0.35 bounds (2.995, 0.795, -5.387) (0.543, 1.488, 0.710) table hits 0 pad hits 0 device hits 0 phone (3.110, 1.077, -5.535)
+3 scan 0.4 bounds (2.995, 0.795, -5.386) (0.543, 1.488, 0.708) table hits 0 pad hits 0 device hits 0 phone (3.116, 1.087, -5.530)
+3 scan 0.45 bounds (2.995, 0.795, -5.384) (0.543, 1.488, 0.706) table hits 0 pad hits 0 device hits 0 phone (3.122, 1.097, -5.525)
+3 scan 0.5 bounds (2.995, 0.795, -5.383) (0.543, 1.487, 0.704) table hits 0 pad hits 0 device hits 0 phone (3.128, 1.107, -5.520)
+3 scan 0.55 bounds (2.995, 0.795, -5.381) (0.543, 1.487, 0.702) table hits 0 pad hits 0 device hits 0 phone (3.133, 1.117, -5.516)
+3 scan 0.6 bounds (2.995, 0.795, -5.380) (0.543, 1.487, 0.699) table hits 0 pad hits 0 device hits 0 phone (3.139, 1.126, -5.511)
+3 scan 0.65 bounds (2.995, 0.795, -5.378) (0.543, 1.487, 0.697) table hits 0 pad hits 0 device hits 0 phone (3.145, 1.136, -5.507)
+3 scan 0.7 bounds (2.995, 0.795, -5.376) (0.543, 1.486, 0.694) table hits 0 pad hits 0 device hits 0 phone (3.150, 1.145, -5.502)
+3 scan 0.75 bounds (2.995, 0.794, -5.374) (0.543, 1.486, 0.691) table hits 0 pad hits 0 device hits 0 phone (3.156, 1.155, -5.498)
+3 scan 0.8 bounds (2.995, 0.794, -5.372) (0.543, 1.486, 0.688) table hits 0 pad hits 0 device hits 0 phone (3.161, 1.164, -5.494)
+3 scan 0.85 bounds (2.995, 0.794, -5.370) (0.543, 1.486, 0.685) table hits 0 pad hits 0 device hits 0 phone (3.167, 1.174, -5.490)
+3 scan 0.9 bounds (2.995, 0.794, -5.368) (0.543, 1.486, 0.682) table hits 0 pad hits 0 device hits 0 phone (3.172, 1.183, -5.486)
+3 scan 0.95 bounds (2.995, 0.794, -5.366) (0.543, 1.486, 0.678) table hits 0 pad hits 0 device hits 0 phone (3.177, 1.192, -5.482)
+3 scan 1 bounds (2.995, 0.794, -5.364) (0.543, 1.485, 0.675) table hits 0 pad hits 0 device hits 0 phone (3.182, 1.202, -5.478)
+3 eat 0 table hits 0 pad hits 0
+3 eat 0.05 table hits 0 pad hits 0
+3 eat 0.1 table hits 0 pad hits 0
+3 eat 0.15 table hits 0 pad hits 0
+3 eat 0.2 table hits 0 pad hits 0
+3 eat 0.25 table hits 0 pad hits 0
+3 eat 0.3 table hits 0 pad hits 0
+3 eat 0.35 table hits 0 pad hits 0
+3 eat 0.4 table hits 0 pad hits 0
+3 eat 0.45 table hits 0 pad hits 0
+3 eat 0.5 table hits 0 pad hits 0
+3 eat 0.55 table hits 0 pad hits 0
+3 eat 0.6 table hits 0 pad hits 0
+3 eat 0.65 table hits 0 pad hits 0
+3 eat 0.7 table hits 0 pad hits 0
+3 eat 0.75 table hits 0 pad hits 0
+3 eat 0.8 table hits 0 pad hits 0
+3 eat 0.85 table hits 0 pad hits 0
+3 eat 0.9 table hits 0 pad hits 0
+3 eat 0.95 table hits 0 pad hits 0
+3 eat 1 table hits 0 pad hits 0
+3 eat 1.05 table hits 0 pad hits 0
+3 eat 1.1 table hits 0 pad hits 0
+3 eat 1.15 table hits 0 pad hits 0
+3 eat 1.2 table hits 0 pad hits 0
+3 eat 1.25 table hits 0 pad hits 0
+3 eat 1.3 table hits 0 pad hits 0
+3 eat 1.35 table hits 0 pad hits 0
+3 eat 1.4 table hits 0 pad hits 0
+3 eat 1.45 table hits 0 pad hits 0
+3 eat 1.5 table hits 0 pad hits 0
+3 eat 1.55 table hits 0 pad hits 0
+3 eat 1.6 table hits 0 pad hits 0
+3 eat 1.65 table hits 0 pad hits 0
+3 eat 1.7 table hits 0 pad hits 0
+3 eat 1.75 table hits 0 pad hits 0
+3 eat 1.8 table hits 0 pad hits 0
+3 eat 1.85 table hits 0 pad hits 0
+3 eat 1.9 table hits 0 pad hits 0
+3 eat 1.95 table hits 0 pad hits 0
+3 eat 2 table hits 0 pad hits 0
+Seat 4 table 0 stool 0 min height 0.0500
+4 scan 0 bounds (2.995, 0.796, -4.224) (0.543, 1.488, 0.717) table hits 0 pad hits 0 device hits 0 phone (3.067, 1.002, -4.400)
+4 scan 0.05 bounds (2.995, 0.795, -4.224) (0.543, 1.488, 0.717) table hits 0 pad hits 0 device hits 0 phone (3.073, 1.013, -4.395)
+4 scan 0.1 bounds (2.995, 0.795, -4.223) (0.543, 1.488, 0.716) table hits 0 pad hits 0 device hits 0 phone (3.079, 1.024, -4.390)
+4 scan 0.15 bounds (2.995, 0.795, -4.222) (0.543, 1.488, 0.715) table hits 0 pad hits 0 device hits 0 phone (3.085, 1.035, -4.385)
+4 scan 0.2 bounds (2.995, 0.795, -4.221) (0.543, 1.488, 0.714) table hits 0 pad hits 0 device hits 0 phone (3.091, 1.045, -4.380)
+4 scan 0.25 bounds (2.995, 0.795, -4.220) (0.543, 1.488, 0.713) table hits 0 pad hits 0 device hits 0 phone (3.098, 1.056, -4.375)
+4 scan 0.3 bounds (2.995, 0.795, -4.219) (0.543, 1.488, 0.711) table hits 0 pad hits 0 device hits 0 phone (3.104, 1.066, -4.370)
+4 scan 0.35 bounds (2.995, 0.795, -4.217) (0.543, 1.488, 0.710) table hits 0 pad hits 0 device hits 0 phone (3.110, 1.077, -4.365)
+4 scan 0.4 bounds (2.995, 0.795, -4.216) (0.543, 1.488, 0.708) table hits 0 pad hits 0 device hits 0 phone (3.116, 1.087, -4.360)
+4 scan 0.45 bounds (2.995, 0.795, -4.214) (0.543, 1.488, 0.706) table hits 0 pad hits 0 device hits 0 phone (3.122, 1.097, -4.355)
+4 scan 0.5 bounds (2.995, 0.795, -4.213) (0.543, 1.487, 0.704) table hits 0 pad hits 0 device hits 0 phone (3.128, 1.107, -4.350)
+4 scan 0.55 bounds (2.995, 0.795, -4.211) (0.543, 1.487, 0.702) table hits 0 pad hits 0 device hits 0 phone (3.133, 1.117, -4.346)
+4 scan 0.6 bounds (2.995, 0.795, -4.210) (0.543, 1.487, 0.699) table hits 0 pad hits 0 device hits 0 phone (3.139, 1.126, -4.341)
+4 scan 0.65 bounds (2.995, 0.795, -4.208) (0.543, 1.487, 0.697) table hits 0 pad hits 0 device hits 0 phone (3.145, 1.136, -4.337)
+4 scan 0.7 bounds (2.995, 0.795, -4.206) (0.543, 1.486, 0.694) table hits 0 pad hits 0 device hits 0 phone (3.150, 1.145, -4.332)
+4 scan 0.75 bounds (2.995, 0.794, -4.204) (0.543, 1.486, 0.691) table hits 0 pad hits 0 device hits 0 phone (3.156, 1.155, -4.328)
+4 scan 0.8 bounds (2.995, 0.794, -4.202) (0.543, 1.486, 0.688) table hits 0 pad hits 0 device hits 0 phone (3.161, 1.164, -4.324)
+4 scan 0.85 bounds (2.995, 0.794, -4.200) (0.543, 1.486, 0.685) table hits 0 pad hits 0 device hits 0 phone (3.167, 1.174, -4.320)
+4 scan 0.9 bounds (2.995, 0.794, -4.198) (0.543, 1.486, 0.682) table hits 0 pad hits 0 device hits 0 phone (3.172, 1.183, -4.316)
+4 scan 0.95 bounds (2.995, 0.794, -4.196) (0.543, 1.486, 0.678) table hits 0 pad hits 0 device hits 0 phone (3.177, 1.192, -4.312)
+4 scan 1 bounds (2.995, 0.794, -4.194) (0.543, 1.485, 0.675) table hits 0 pad hits 0 device hits 0 phone (3.182, 1.202, -4.308)
+4 eat 0 table hits 0 pad hits 0
+4 eat 0.05 table hits 0 pad hits 0
+4 eat 0.1 table hits 0 pad hits 0
+4 eat 0.15 table hits 0 pad hits 0
+4 eat 0.2 table hits 0 pad hits 0
+4 eat 0.25 table hits 0 pad hits 0
+4 eat 0.3 table hits 0 pad hits 0
+4 eat 0.35 table hits 0 pad hits 0
+4 eat 0.4 table hits 0 pad hits 0
+4 eat 0.45 table hits 0 pad hits 0
+4 eat 0.5 table hits 0 pad hits 0
+4 eat 0.55 table hits 0 pad hits 0
+4 eat 0.6 table hits 0 pad hits 0
+4 eat 0.65 table hits 0 pad hits 0
+4 eat 0.7 table hits 0 pad hits 0
+4 eat 0.75 table hits 0 pad hits 0
+4 eat 0.8 table hits 0 pad hits 0
+4 eat 0.85 table hits 0 pad hits 0
+4 eat 0.9 table hits 0 pad hits 0
+4 eat 0.95 table hits 0 pad hits 0
+4 eat 1 table hits 0 pad hits 0
+4 eat 1.05 table hits 0 pad hits 0
+4 eat 1.1 table hits 0 pad hits 0
+4 eat 1.15 table hits 0 pad hits 0
+4 eat 1.2 table hits 0 pad hits 0
+4 eat 1.25 table hits 0 pad hits 0
+4 eat 1.3 table hits 0 pad hits 0
+4 eat 1.35 table hits 0 pad hits 0
+4 eat 1.4 table hits 0 pad hits 0
+4 eat 1.45 table hits 0 pad hits 0
+4 eat 1.5 table hits 0 pad hits 0
+4 eat 1.55 table hits 0 pad hits 0
+4 eat 1.6 table hits 0 pad hits 0
+4 eat 1.65 table hits 0 pad hits 0
+4 eat 1.7 table hits 0 pad hits 0
+4 eat 1.75 table hits 0 pad hits 0
+4 eat 1.8 table hits 0 pad hits 0
+4 eat 1.85 table hits 0 pad hits 0
+4 eat 1.9 table hits 0 pad hits 0
+4 eat 1.95 table hits 0 pad hits 0
+4 eat 2 table hits 0 pad hits 0
+Seat 5 table 0 stool 0 min height 0.0500
+5 scan 0 bounds (2.995, 0.796, -3.054) (0.543, 1.488, 0.717) table hits 0 pad hits 0 device hits 0 phone (3.067, 1.002, -3.230)
+5 scan 0.05 bounds (2.995, 0.795, -3.054) (0.543, 1.488, 0.717) table hits 0 pad hits 0 device hits 0 phone (3.073, 1.013, -3.225)
+5 scan 0.1 bounds (2.995, 0.795, -3.053) (0.543, 1.488, 0.716) table hits 0 pad hits 0 device hits 0 phone (3.079, 1.024, -3.220)
+5 scan 0.15 bounds (2.995, 0.795, -3.052) (0.543, 1.488, 0.715) table hits 0 pad hits 0 device hits 0 phone (3.085, 1.035, -3.215)
+5 scan 0.2 bounds (2.995, 0.795, -3.051) (0.543, 1.488, 0.714) table hits 0 pad hits 0 device hits 0 phone (3.091, 1.045, -3.210)
+5 scan 0.25 bounds (2.995, 0.795, -3.050) (0.543, 1.488, 0.713) table hits 0 pad hits 0 device hits 0 phone (3.098, 1.056, -3.205)
+5 scan 0.3 bounds (2.995, 0.795, -3.049) (0.543, 1.488, 0.711) table hits 0 pad hits 0 device hits 0 phone (3.104, 1.066, -3.200)
+5 scan 0.35 bounds (2.995, 0.795, -3.047) (0.543, 1.488, 0.710) table hits 0 pad hits 0 device hits 0 phone (3.110, 1.077, -3.195)
+5 scan 0.4 bounds (2.995, 0.795, -3.046) (0.543, 1.488, 0.708) table hits 0 pad hits 0 device hits 0 phone (3.116, 1.087, -3.190)
+5 scan 0.45 bounds (2.995, 0.795, -3.044) (0.543, 1.488, 0.706) table hits 0 pad hits 0 device hits 0 phone (3.122, 1.097, -3.185)
+5 scan 0.5 bounds (2.995, 0.795, -3.043) (0.543, 1.487, 0.704) table hits 0 pad hits 0 device hits 0 phone (3.128, 1.107, -3.180)
+5 scan 0.55 bounds (2.995, 0.795, -3.041) (0.543, 1.487, 0.702) table hits 0 pad hits 0 device hits 0 phone (3.133, 1.117, -3.176)
+5 scan 0.6 bounds (2.995, 0.795, -3.040) (0.543, 1.487, 0.699) table hits 0 pad hits 0 device hits 0 phone (3.139, 1.126, -3.171)
+5 scan 0.65 bounds (2.995, 0.795, -3.038) (0.543, 1.487, 0.697) table hits 0 pad hits 0 device hits 0 phone (3.145, 1.136, -3.167)
+5 scan 0.7 bounds (2.995, 0.795, -3.036) (0.543, 1.486, 0.694) table hits 0 pad hits 0 device hits 0 phone (3.150, 1.145, -3.162)
+5 scan 0.75 bounds (2.995, 0.794, -3.034) (0.543, 1.486, 0.691) table hits 0 pad hits 0 device hits 0 phone (3.156, 1.155, -3.158)
+5 scan 0.8 bounds (2.995, 0.794, -3.032) (0.543, 1.486, 0.688) table hits 0 pad hits 0 device hits 0 phone (3.161, 1.164, -3.154)
+5 scan 0.85 bounds (2.995, 0.794, -3.030) (0.543, 1.486, 0.685) table hits 0 pad hits 0 device hits 0 phone (3.167, 1.174, -3.150)
+5 scan 0.9 bounds (2.995, 0.794, -3.028) (0.543, 1.486, 0.682) table hits 0 pad hits 0 device hits 0 phone (3.172, 1.183, -3.146)
+5 scan 0.95 bounds (2.995, 0.794, -3.026) (0.543, 1.486, 0.678) table hits 0 pad hits 0 device hits 0 phone (3.177, 1.192, -3.142)
+5 scan 1 bounds (2.995, 0.794, -3.024) (0.543, 1.485, 0.675) table hits 0 pad hits 0 device hits 0 phone (3.182, 1.202, -3.138)
+5 eat 0 table hits 0 pad hits 0
+5 eat 0.05 table hits 0 pad hits 0
+5 eat 0.1 table hits 0 pad hits 0
+5 eat 0.15 table hits 0 pad hits 0
+5 eat 0.2 table hits 0 pad hits 0
+5 eat 0.25 table hits 0 pad hits 0
+5 eat 0.3 table hits 0 pad hits 0
+5 eat 0.35 table hits 0 pad hits 0
+5 eat 0.4 table hits 0 pad hits 0
+5 eat 0.45 table hits 0 pad hits 0
+5 eat 0.5 table hits 0 pad hits 0
+5 eat 0.55 table hits 0 pad hits 0
+5 eat 0.6 table hits 0 pad hits 0
+5 eat 0.65 table hits 0 pad hits 0
+5 eat 0.7 table hits 0 pad hits 0
+5 eat 0.75 table hits 0 pad hits 0
+5 eat 0.8 table hits 0 pad hits 0
+5 eat 0.85 table hits 0 pad hits 0
+5 eat 0.9 table hits 0 pad hits 0
+5 eat 0.95 table hits 0 pad hits 0
+5 eat 1 table hits 0 pad hits 0
+5 eat 1.05 table hits 0 pad hits 0
+5 eat 1.1 table hits 0 pad hits 0
+5 eat 1.15 table hits 0 pad hits 0
+5 eat 1.2 table hits 0 pad hits 0
+5 eat 1.25 table hits 0 pad hits 0
+5 eat 1.3 table hits 0 pad hits 0
+5 eat 1.35 table hits 0 pad hits 0
+5 eat 1.4 table hits 0 pad hits 0
+5 eat 1.45 table hits 0 pad hits 0
+5 eat 1.5 table hits 0 pad hits 0
+5 eat 1.55 table hits 0 pad hits 0
+5 eat 1.6 table hits 0 pad hits 0
+5 eat 1.65 table hits 0 pad hits 0
+5 eat 1.7 table hits 0 pad hits 0
+5 eat 1.75 table hits 0 pad hits 0
+5 eat 1.8 table hits 0 pad hits 0
+5 eat 1.85 table hits 0 pad hits 0
+5 eat 1.9 table hits 0 pad hits 0
+5 eat 1.95 table hits 0 pad hits 0
+5 eat 2 table hits 0 pad hits 0
+Seat 6 table 0 stool 0 min height 0.0500
+6 scan 0 bounds (2.995, 0.796, -1.884) (0.543, 1.488, 0.717) table hits 0 pad hits 0 device hits 0 phone (3.067, 1.002, -2.060)
+6 scan 0.05 bounds (2.995, 0.795, -1.884) (0.543, 1.488, 0.717) table hits 0 pad hits 0 device hits 0 phone (3.073, 1.013, -2.055)
+6 scan 0.1 bounds (2.995, 0.795, -1.883) (0.543, 1.488, 0.716) table hits 0 pad hits 0 device hits 0 phone (3.079, 1.024, -2.050)
+6 scan 0.15 bounds (2.995, 0.795, -1.882) (0.543, 1.488, 0.715) table hits 0 pad hits 0 device hits 0 phone (3.085, 1.035, -2.045)
+6 scan 0.2 bounds (2.995, 0.795, -1.881) (0.543, 1.488, 0.714) table hits 0 pad hits 0 device hits 0 phone (3.091, 1.045, -2.040)
+6 scan 0.25 bounds (2.995, 0.795, -1.880) (0.543, 1.488, 0.713) table hits 0 pad hits 0 device hits 0 phone (3.098, 1.056, -2.035)
+6 scan 0.3 bounds (2.995, 0.795, -1.879) (0.543, 1.488, 0.711) table hits 0 pad hits 0 device hits 0 phone (3.104, 1.066, -2.030)
+6 scan 0.35 bounds (2.995, 0.795, -1.877) (0.543, 1.488, 0.710) table hits 0 pad hits 0 device hits 0 phone (3.110, 1.077, -2.025)
+6 scan 0.4 bounds (2.995, 0.795, -1.876) (0.543, 1.488, 0.708) table hits 0 pad hits 0 device hits 0 phone (3.116, 1.087, -2.020)
+6 scan 0.45 bounds (2.995, 0.795, -1.874) (0.543, 1.488, 0.706) table hits 0 pad hits 0 device hits 0 phone (3.122, 1.097, -2.015)
+6 scan 0.5 bounds (2.995, 0.795, -1.873) (0.543, 1.487, 0.704) table hits 0 pad hits 0 device hits 0 phone (3.128, 1.107, -2.010)
+6 scan 0.55 bounds (2.995, 0.795, -1.871) (0.543, 1.487, 0.702) table hits 0 pad hits 0 device hits 0 phone (3.133, 1.117, -2.006)
+6 scan 0.6 bounds (2.995, 0.795, -1.870) (0.543, 1.487, 0.699) table hits 0 pad hits 0 device hits 0 phone (3.139, 1.126, -2.001)
+6 scan 0.65 bounds (2.995, 0.795, -1.868) (0.543, 1.487, 0.697) table hits 0 pad hits 0 device hits 0 phone (3.145, 1.136, -1.997)
+6 scan 0.7 bounds (2.995, 0.795, -1.866) (0.543, 1.486, 0.694) table hits 0 pad hits 0 device hits 0 phone (3.150, 1.145, -1.992)
+6 scan 0.75 bounds (2.995, 0.794, -1.864) (0.543, 1.486, 0.691) table hits 0 pad hits 0 device hits 0 phone (3.156, 1.155, -1.988)
+6 scan 0.8 bounds (2.995, 0.794, -1.862) (0.543, 1.486, 0.688) table hits 0 pad hits 0 device hits 0 phone (3.161, 1.164, -1.984)
+6 scan 0.85 bounds (2.995, 0.794, -1.860) (0.543, 1.486, 0.685) table hits 0 pad hits 0 device hits 0 phone (3.167, 1.174, -1.980)
+6 scan 0.9 bounds (2.995, 0.794, -1.858) (0.543, 1.486, 0.682) table hits 0 pad hits 0 device hits 0 phone (3.172, 1.183, -1.976)
+6 scan 0.95 bounds (2.995, 0.794, -1.856) (0.543, 1.486, 0.678) table hits 0 pad hits 0 device hits 0 phone (3.177, 1.192, -1.972)
+6 scan 1 bounds (2.995, 0.794, -1.854) (0.543, 1.485, 0.675) table hits 0 pad hits 0 device hits 0 phone (3.182, 1.202, -1.968)
+6 eat 0 table hits 0 pad hits 0
+6 eat 0.05 table hits 0 pad hits 0
+6 eat 0.1 table hits 0 pad hits 0
+6 eat 0.15 table hits 0 pad hits 0
+6 eat 0.2 table hits 0 pad hits 0
+6 eat 0.25 table hits 0 pad hits 0
+6 eat 0.3 table hits 0 pad hits 0
+6 eat 0.35 table hits 0 pad hits 0
+6 eat 0.4 table hits 0 pad hits 0
+6 eat 0.45 table hits 0 pad hits 0
+6 eat 0.5 table hits 0 pad hits 0
+6 eat 0.55 table hits 0 pad hits 0
+6 eat 0.6 table hits 0 pad hits 0
+6 eat 0.65 table hits 0 pad hits 0
+6 eat 0.7 table hits 0 pad hits 0
+6 eat 0.75 table hits 0 pad hits 0
+6 eat 0.8 table hits 0 pad hits 0
+6 eat 0.85 table hits 0 pad hits 0
+6 eat 0.9 table hits 0 pad hits 0
+6 eat 0.95 table hits 0 pad hits 0
+6 eat 1 table hits 0 pad hits 0
+6 eat 1.05 table hits 0 pad hits 0
+6 eat 1.1 table hits 0 pad hits 0
+6 eat 1.15 table hits 0 pad hits 0
+6 eat 1.2 table hits 0 pad hits 0
+6 eat 1.25 table hits 0 pad hits 0
+6 eat 1.3 table hits 0 pad hits 0
+6 eat 1.35 table hits 0 pad hits 0
+6 eat 1.4 table hits 0 pad hits 0
+6 eat 1.45 table hits 0 pad hits 0
+6 eat 1.5 table hits 0 pad hits 0
+6 eat 1.55 table hits 0 pad hits 0
+6 eat 1.6 table hits 0 pad hits 0
+6 eat 1.65 table hits 0 pad hits 0
+6 eat 1.7 table hits 0 pad hits 0
+6 eat 1.75 table hits 0 pad hits 0
+6 eat 1.8 table hits 0 pad hits 0
+6 eat 1.85 table hits 0 pad hits 0
+6 eat 1.9 table hits 0 pad hits 0
+6 eat 1.95 table hits 0 pad hits 0
+6 eat 2 table hits 0 pad hits 0
+Seat 7 table 0 stool 0 min height 0.0500
+7 scan 0 bounds (2.704, 0.796, 1.988) (0.717, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.880, 1.002, 2.060)
+7 scan 0.05 bounds (2.704, 0.795, 1.988) (0.717, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.875, 1.013, 2.066)
+7 scan 0.1 bounds (2.703, 0.795, 1.988) (0.716, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.870, 1.024, 2.072)
+7 scan 0.15 bounds (2.702, 0.795, 1.988) (0.715, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.865, 1.035, 2.078)
+7 scan 0.2 bounds (2.701, 0.795, 1.988) (0.714, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.860, 1.045, 2.084)
+7 scan 0.25 bounds (2.700, 0.795, 1.988) (0.713, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.855, 1.056, 2.090)
+7 scan 0.3 bounds (2.699, 0.795, 1.988) (0.711, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.850, 1.067, 2.096)
+7 scan 0.35 bounds (2.697, 0.795, 1.988) (0.710, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.846, 1.077, 2.102)
+7 scan 0.4 bounds (2.696, 0.795, 1.988) (0.708, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.841, 1.087, 2.108)
+7 scan 0.45 bounds (2.694, 0.795, 1.988) (0.706, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.836, 1.097, 2.114)
+7 scan 0.5 bounds (2.693, 0.795, 1.988) (0.704, 1.487, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.832, 1.107, 2.120)
+7 scan 0.55 bounds (2.691, 0.795, 1.988) (0.702, 1.487, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.827, 1.117, 2.126)
+7 scan 0.6 bounds (2.690, 0.795, 1.988) (0.699, 1.487, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.823, 1.127, 2.131)
+7 scan 0.65 bounds (2.688, 0.795, 1.988) (0.697, 1.487, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.818, 1.137, 2.137)
+7 scan 0.7 bounds (2.686, 0.795, 1.988) (0.694, 1.486, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.814, 1.146, 2.143)
+7 scan 0.75 bounds (2.684, 0.794, 1.988) (0.691, 1.486, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.810, 1.156, 2.148)
+7 scan 0.8 bounds (2.682, 0.794, 1.988) (0.688, 1.486, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.805, 1.165, 2.154)
+7 scan 0.85 bounds (2.680, 0.794, 1.988) (0.685, 1.486, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.801, 1.175, 2.159)
+7 scan 0.9 bounds (2.678, 0.794, 1.988) (0.682, 1.486, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.797, 1.184, 2.164)
+7 scan 0.95 bounds (2.676, 0.794, 1.988) (0.678, 1.486, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.793, 1.193, 2.169)
+7 scan 1 bounds (2.674, 0.794, 1.988) (0.675, 1.485, 0.543) table hits 0 pad hits 0 device hits 0 phone (2.790, 1.203, 2.174)
+7 eat 0 table hits 0 pad hits 0
+7 eat 0.05 table hits 0 pad hits 0
+7 eat 0.1 table hits 0 pad hits 0
+7 eat 0.15 table hits 0 pad hits 0
+7 eat 0.2 table hits 0 pad hits 0
+7 eat 0.25 table hits 0 pad hits 0
+7 eat 0.3 table hits 0 pad hits 0
+7 eat 0.35 table hits 0 pad hits 0
+7 eat 0.4 table hits 0 pad hits 0
+7 eat 0.45 table hits 0 pad hits 0
+7 eat 0.5 table hits 0 pad hits 0
+7 eat 0.55 table hits 0 pad hits 0
+7 eat 0.6 table hits 0 pad hits 0
+7 eat 0.65 table hits 0 pad hits 0
+7 eat 0.7 table hits 0 pad hits 0
+7 eat 0.75 table hits 0 pad hits 0
+7 eat 0.8 table hits 0 pad hits 0
+7 eat 0.85 table hits 0 pad hits 0
+7 eat 0.9 table hits 0 pad hits 0
+7 eat 0.95 table hits 0 pad hits 0
+7 eat 1 table hits 0 pad hits 0
+7 eat 1.05 table hits 0 pad hits 0
+7 eat 1.1 table hits 0 pad hits 0
+7 eat 1.15 table hits 0 pad hits 0
+7 eat 1.2 table hits 0 pad hits 0
+7 eat 1.25 table hits 0 pad hits 0
+7 eat 1.3 table hits 0 pad hits 0
+7 eat 1.35 table hits 0 pad hits 0
+7 eat 1.4 table hits 0 pad hits 0
+7 eat 1.45 table hits 0 pad hits 0
+7 eat 1.5 table hits 0 pad hits 0
+7 eat 1.55 table hits 0 pad hits 0
+7 eat 1.6 table hits 0 pad hits 0
+7 eat 1.65 table hits 0 pad hits 0
+7 eat 1.7 table hits 0 pad hits 0
+7 eat 1.75 table hits 0 pad hits 0
+7 eat 1.8 table hits 0 pad hits 0
+7 eat 1.85 table hits 0 pad hits 0
+7 eat 1.9 table hits 0 pad hits 0
+7 eat 1.95 table hits 0 pad hits 0
+7 eat 2 table hits 0 pad hits 0
+Seat 8 table 0 stool 0 min height 0.0500
+8 scan 0 bounds (3.524, 0.796, 1.988) (0.717, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.700, 1.002, 2.060)
+8 scan 0.05 bounds (3.524, 0.795, 1.988) (0.717, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.695, 1.013, 2.066)
+8 scan 0.1 bounds (3.523, 0.795, 1.988) (0.716, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.690, 1.024, 2.072)
+8 scan 0.15 bounds (3.522, 0.795, 1.988) (0.715, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.685, 1.035, 2.078)
+8 scan 0.2 bounds (3.521, 0.795, 1.988) (0.714, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.680, 1.045, 2.084)
+8 scan 0.25 bounds (3.520, 0.795, 1.988) (0.713, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.675, 1.056, 2.090)
+8 scan 0.3 bounds (3.519, 0.795, 1.988) (0.711, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.670, 1.067, 2.096)
+8 scan 0.35 bounds (3.517, 0.795, 1.988) (0.710, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.666, 1.077, 2.102)
+8 scan 0.4 bounds (3.516, 0.795, 1.988) (0.708, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.661, 1.087, 2.108)
+8 scan 0.45 bounds (3.514, 0.795, 1.988) (0.706, 1.488, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.656, 1.097, 2.114)
+8 scan 0.5 bounds (3.513, 0.795, 1.988) (0.704, 1.487, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.652, 1.107, 2.120)
+8 scan 0.55 bounds (3.511, 0.795, 1.988) (0.702, 1.487, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.647, 1.117, 2.126)
+8 scan 0.6 bounds (3.510, 0.795, 1.988) (0.699, 1.487, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.643, 1.127, 2.131)
+8 scan 0.65 bounds (3.508, 0.795, 1.988) (0.697, 1.487, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.638, 1.137, 2.137)
+8 scan 0.7 bounds (3.506, 0.795, 1.988) (0.694, 1.486, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.634, 1.146, 2.143)
+8 scan 0.75 bounds (3.504, 0.794, 1.988) (0.691, 1.486, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.630, 1.156, 2.148)
+8 scan 0.8 bounds (3.502, 0.794, 1.988) (0.688, 1.486, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.625, 1.165, 2.154)
+8 scan 0.85 bounds (3.500, 0.794, 1.988) (0.685, 1.486, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.621, 1.175, 2.159)
+8 scan 0.9 bounds (3.498, 0.794, 1.988) (0.682, 1.486, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.617, 1.184, 2.164)
+8 scan 0.95 bounds (3.496, 0.794, 1.988) (0.678, 1.486, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.613, 1.193, 2.169)
+8 scan 1 bounds (3.494, 0.794, 1.988) (0.675, 1.485, 0.543) table hits 0 pad hits 0 device hits 0 phone (3.610, 1.203, 2.174)
+8 eat 0 table hits 0 pad hits 0
+8 eat 0.05 table hits 0 pad hits 0
+8 eat 0.1 table hits 0 pad hits 0
+8 eat 0.15 table hits 0 pad hits 0
+8 eat 0.2 table hits 0 pad hits 0
+8 eat 0.25 table hits 0 pad hits 0
+8 eat 0.3 table hits 0 pad hits 0
+8 eat 0.35 table hits 0 pad hits 0
+8 eat 0.4 table hits 0 pad hits 0
+8 eat 0.45 table hits 0 pad hits 0
+8 eat 0.5 table hits 0 pad hits 0
+8 eat 0.55 table hits 0 pad hits 0
+8 eat 0.6 table hits 0 pad hits 0
+8 eat 0.65 table hits 0 pad hits 0
+8 eat 0.7 table hits 0 pad hits 0
+8 eat 0.75 table hits 0 pad hits 0
+8 eat 0.8 table hits 0 pad hits 0
+8 eat 0.85 table hits 0 pad hits 0
+8 eat 0.9 table hits 0 pad hits 0
+8 eat 0.95 table hits 0 pad hits 0
+8 eat 1 table hits 0 pad hits 0
+8 eat 1.05 table hits 0 pad hits 0
+8 eat 1.1 table hits 0 pad hits 0
+8 eat 1.15 table hits 0 pad hits 0
+8 eat 1.2 table hits 0 pad hits 0
+8 eat 1.25 table hits 0 pad hits 0
+8 eat 1.3 table hits 0 pad hits 0
+8 eat 1.35 table hits 0 pad hits 0
+8 eat 1.4 table hits 0 pad hits 0
+8 eat 1.45 table hits 0 pad hits 0
+8 eat 1.5 table hits 0 pad hits 0
+8 eat 1.55 table hits 0 pad hits 0
+8 eat 1.6 table hits 0 pad hits 0
+8 eat 1.65 table hits 0 pad hits 0
+8 eat 1.7 table hits 0 pad hits 0
+8 eat 1.75 table hits 0 pad hits 0
+8 eat 1.8 table hits 0 pad hits 0
+8 eat 1.85 table hits 0 pad hits 0
+8 eat 1.9 table hits 0 pad hits 0
+8 eat 1.95 table hits 0 pad hits 0
+8 eat 2 table hits 0 pad hits 0
+Seat 9 table 0 stool 0 min height 0.0500
+9 scan 0 bounds (0.752, 0.796, -7.906) (0.543, 1.488, 0.717) table hits 0 pad hits 0 device hits 0 phone (0.684, 1.001, -7.727)
+9 scan 0.05 bounds (0.752, 0.795, -7.906) (0.543, 1.488, 0.717) table hits 0 pad hits 0 device hits 0 phone (0.678, 1.012, -7.732)
+9 scan 0.1 bounds (0.752, 0.795, -7.907) (0.543, 1.488, 0.716) table hits 0 pad hits 0 device hits 0 phone (0.672, 1.024, -7.737)
+9 scan 0.15 bounds (0.752, 0.795, -7.908) (0.543, 1.488, 0.715) table hits 0 pad hits 0 device hits 0 phone (0.667, 1.035, -7.742)
+9 scan 0.2 bounds (0.752, 0.795, -7.909) (0.543, 1.488, 0.714) table hits 0 pad hits 0 device hits 0 phone (0.661, 1.046, -7.747)
+9 scan 0.25 bounds (0.752, 0.795, -7.910) (0.543, 1.488, 0.713) table hits 0 pad hits 0 device hits 0 phone (0.655, 1.056, -7.752)
+9 scan 0.3 bounds (0.752, 0.795, -7.911) (0.543, 1.488, 0.711) table hits 0 pad hits 0 device hits 0 phone (0.649, 1.067, -7.757)
+9 scan 0.35 bounds (0.752, 0.795, -7.913) (0.543, 1.488, 0.710) table hits 0 pad hits 0 device hits 0 phone (0.643, 1.078, -7.762)
+9 scan 0.4 bounds (0.752, 0.795, -7.914) (0.543, 1.488, 0.708) table hits 0 pad hits 0 device hits 0 phone (0.638, 1.088, -7.767)
+9 scan 0.45 bounds (0.752, 0.795, -7.916) (0.543, 1.488, 0.706) table hits 0 pad hits 0 device hits 0 phone (0.632, 1.098, -7.772)
+9 scan 0.5 bounds (0.752, 0.795, -7.917) (0.543, 1.487, 0.704) table hits 0 pad hits 0 device hits 0 phone (0.626, 1.108, -7.776)
+9 scan 0.55 bounds (0.752, 0.795, -7.919) (0.543, 1.487, 0.702) table hits 0 pad hits 0 device hits 0 phone (0.620, 1.118, -7.781)
+9 scan 0.6 bounds (0.752, 0.795, -7.920) (0.543, 1.487, 0.699) table hits 0 pad hits 0 device hits 0 phone (0.615, 1.128, -7.786)
+9 scan 0.65 bounds (0.752, 0.795, -7.922) (0.543, 1.487, 0.697) table hits 0 pad hits 0 device hits 0 phone (0.609, 1.138, -7.791)
+9 scan 0.7 bounds (0.752, 0.795, -7.924) (0.543, 1.486, 0.694) table hits 0 pad hits 0 device hits 0 phone (0.604, 1.148, -7.795)
+9 scan 0.75 bounds (0.752, 0.794, -7.926) (0.543, 1.486, 0.691) table hits 0 pad hits 0 device hits 0 phone (0.598, 1.158, -7.800)
+9 scan 0.8 bounds (0.752, 0.794, -7.928) (0.543, 1.486, 0.688) table hits 0 pad hits 0 device hits 0 phone (0.593, 1.167, -7.804)
+9 scan 0.85 bounds (0.752, 0.794, -7.930) (0.543, 1.486, 0.685) table hits 0 pad hits 0 device hits 0 phone (0.588, 1.177, -7.808)
+9 scan 0.9 bounds (0.752, 0.794, -7.932) (0.543, 1.486, 0.682) table hits 0 pad hits 0 device hits 0 phone (0.583, 1.186, -7.813)
+9 scan 0.95 bounds (0.752, 0.794, -7.934) (0.543, 1.486, 0.678) table hits 0 pad hits 0 device hits 0 phone (0.578, 1.196, -7.817)
+9 scan 1 bounds (0.752, 0.794, -7.936) (0.543, 1.485, 0.675) table hits 0 pad hits 0 device hits 0 phone (0.573, 1.205, -7.821)
+9 eat 0 table hits 0 pad hits 0
+9 eat 0.05 table hits 0 pad hits 0
+9 eat 0.1 table hits 0 pad hits 0
+9 eat 0.15 table hits 0 pad hits 0
+9 eat 0.2 table hits 0 pad hits 0
+9 eat 0.25 table hits 0 pad hits 0
+9 eat 0.3 table hits 0 pad hits 0
+9 eat 0.35 table hits 0 pad hits 0
+9 eat 0.4 table hits 0 pad hits 0
+9 eat 0.45 table hits 0 pad hits 0
+9 eat 0.5 table hits 0 pad hits 0
+9 eat 0.55 table hits 0 pad hits 0
+9 eat 0.6 table hits 0 pad hits 0
+9 eat 0.65 table hits 0 pad hits 0
+9 eat 0.7 table hits 0 pad hits 0
+9 eat 0.75 table hits 0 pad hits 0
+9 eat 0.8 table hits 0 pad hits 0
+9 eat 0.85 table hits 0 pad hits 0
+9 eat 0.9 table hits 0 pad hits 0
+9 eat 0.95 table hits 0 pad hits 0
+9 eat 1 table hits 0 pad hits 0
+9 eat 1.05 table hits 0 pad hits 0
+9 eat 1.1 table hits 0 pad hits 0
+9 eat 1.15 table hits 0 pad hits 0
+9 eat 1.2 table hits 0 pad hits 0
+9 eat 1.25 table hits 0 pad hits 0
+9 eat 1.3 table hits 0 pad hits 0
+9 eat 1.35 table hits 0 pad hits 0
+9 eat 1.4 table hits 0 pad hits 0
+9 eat 1.45 table hits 0 pad hits 0
+9 eat 1.5 table hits 0 pad hits 0
+9 eat 1.55 table hits 0 pad hits 0
+9 eat 1.6 table hits 0 pad hits 0
+9 eat 1.65 table hits 0 pad hits 0
+9 eat 1.7 table hits 0 pad hits 0
+9 eat 1.75 table hits 0 pad hits 0
+9 eat 1.8 table hits 0 pad hits 0
+9 eat 1.85 table hits 0 pad hits 0
+9 eat 1.9 table hits 0 pad hits 0
+9 eat 1.95 table hits 0 pad hits 0
+9 eat 2 table hits 0 pad hits 0

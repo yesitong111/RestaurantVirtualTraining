@@ -56,7 +56,7 @@ onBeforeUnmount(()=>{disposed=true;stop()})
       <button v-if="mistakes.length" :aria-pressed="onlyErrors" @click="onlyErrors=!onlyErrors;stop()">{{onlyErrors?'查看全部':'只看失误'}} · {{onlyErrors?trace.events.length:mistakes.length}}</button>
     </header>
     <div class="points" v-if="trace.labels.length">
-      <div v-for="(name,i) in trace.labels" :key="i">{{name}}<br><b>{{+trace.earned[i].toFixed(1)}}</b> / {{+trace.possible[i].toFixed(1)}}</div>
+      <div v-for="(name,i) in trace.labels" :key="i">{{name}}<br><b>{{+trace.earned[i].toFixed(1)}}</b> / {{+trace.possible[i].toFixed(1)}}<progress :value="trace.earned[i]" :max="trace.possible[i]||1"/></div>
     </div>
     <p>{{trace.criteria}}</p>
     <p class="reason" v-if="trace.blocked">未达标项　{{trace.blocked}}</p>

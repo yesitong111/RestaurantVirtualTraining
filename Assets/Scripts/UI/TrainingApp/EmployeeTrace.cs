@@ -81,10 +81,23 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             CloseTrace();
             learningFlow.Reviewing=true;
             reviewer=GetComponentInChildren<ProcedurePlayer>(true);
-            review=Box(transform.parent,"TracePanel",0,0,0,0,TrainingView.Shade);
+            review=Box(transform.parent,"TracePanel",0,0,0,0,new Color32(13,45,38,248));
             review.anchorMin=Vector2.zero;
             review.anchorMax=Vector2.one;
-            var card=Box(review,"TraceSheet",0,0,1140,808,Color.white);
+            var card=Box(review,"TraceSheet",245,0,1140,808,Color.white);
+            var score=Box(review,"Scores",-590,0,470,808,Color.white);
+            var grade=Box(score,"Summary",0,246,470,316,Green);
+            Label(grade,trace.mode,0,92,390,54,27,Color.white);
+            Label(grade,trace.score<0?"未计分":trace.score+" 分",0,0,400,110,70,Color.white);
+            Label(grade,$"共 {trace.events.Count} 条记录    ·    {trace.events.Count(e=>e.error)} 次失误",0,-96,414,56,21,Pale);
+            for(int j=0;j<Mathf.Min(4,trace.labels.Length);j++)
+            {
+                int y=26-j*103;
+                Label(score,$"{trace.labels[j]}      {trace.earned[j]:0.#} / {trace.possible[j]:0.#}",0,y,412,62,24,Green);
+                var bar=Box(score,"Track",0,y-40,376,10,Pale);
+                float part=trace.possible[j]>0?Mathf.Clamp01((float)trace.earned[j]/(float)trace.possible[j]):0;
+                Box(bar,"Value",Mathf.RoundToInt((part-1)*188),0,Mathf.RoundToInt(376*part),10,part<1?TrainingView.Amber:Green);
+            }
             var items=trace.events.Select((e,i)=>(e,i)).Where(pair=>!errorsOnly || pair.e.error).ToArray();
             int mistakes=trace.events.Count(e=>e.error);
             int pages=Math.Max(1,(items.Length+3)/4);
