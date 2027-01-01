@@ -131,7 +131,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             {
                 int index = i;
                 var food = desk.flow.AvailableOrders[i];
-                var key = meals[i] = Key("Dish "+i,"",24,191+i*100,520,88,white,ink,()=>{ dish=index; Refresh(); });
+                var key = meals[i] = Key("Dish "+i,"",24,191+i*100,520,88,white,ink,()=>{ dish=index; desk.flow.LogStep("choice","选择"+desk.flow.AvailableOrders[dish].DisplayName,"Order"); Refresh(); });
                 Box(key.transform,"Accent",0,0,6,88,Hex(i==0?"#EABC56":i==1?"#DB7145":"#A94C39"));
                 Label(key.transform,"<b>"+food.DisplayName+"</b>",24,8,338,37,25,ink);
                 Label(key.transform,"标准份    /    "+food.MeatLabel,24,46,338,29,17,green);
@@ -143,13 +143,13 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             {
                 int number = i+1;
                 seats[i] = Key("Seat "+number,$"{number:00}",586+i%5*75,196+i/5*52,67,45,fog,ink,
-                    ()=>{ seat=number; Refresh(); });
+                    ()=>{ seat=number; desk.flow.LogStep("seat",$"选择 {seat:00} 桌","Order",1); Refresh(); });
             }
             Label(panel,"03    模拟收款",586,304,370,33,20,green);
             for (int i=0;i<3;i++)
             {
                 int index = i;
-                payments[i] = Key("Pay "+i,methods[i],586+i*126,347,117,50,fog,ink,()=>{ method=index; Refresh(); });
+                payments[i] = Key("Pay "+i,methods[i],586+i*126,347,117,50,fog,ink,()=>{ method=index; desk.flow.LogStep("payment","选择"+methods[method],"Order",2); Refresh(); });
             }
             line = Label(panel,"",586,406,368,62,20,ink);
             total = Label(panel,"",794,406,163,62,25,green,TextAlignmentOptions.MidlineRight);
@@ -220,7 +220,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             else if (expectedSeat>0 && (desk.flow.AvailableOrders[dish]!=requested || expectedSeat!=seat))
             {
                 status.text = "餐品或桌号与顾客要求不符，请重新核对";
-                desk.flow.NotifyError(status.text);
+                desk.flow.LogStep("pay",status.text,"Order",1,$"核对 {expectedSeat:00} 桌及{requested.DisplayName}后收款");
+                desk.flow.ShowTicket(status.text);
             }
             else desk.Confirm(seat,dish,methods[method]);
         }

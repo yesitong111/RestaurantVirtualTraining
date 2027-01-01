@@ -66,10 +66,12 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             return Array.FindIndex(lessons,l=>l.id==key);
         }
         internal bool Supports(string module)=>Index(module)>=0;
-        internal void Open(string module)
+        internal void Open(string module)=>OpenLesson(module!=null,module!=null?Index(module):current);
+
+        void OpenLesson(bool fromLearning,int index)
         {
             if (gameObject.activeSelf) return;
-            fromTask=module!=null;
+            fromTask=fromLearning;
             UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
@@ -95,7 +97,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             lens.farClipPlane=5;
             lens.depth=-100;
             enter.GetComponentInChildren<TMP_Text>().text=fromTask?"返回任务":"进入练习";
-            Select(fromTask?Index(module):current);
+            Select(index);
         }
         void OnDisable()
         {
@@ -109,7 +111,24 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             parts=null;
             clip=null;
         }
-        void Close()=>gameObject.SetActive(false);
+        Transform returnParent;
+        internal void Review(Transform parent,string id,int chapter)
+        {
+            int index=Array.FindIndex(lessons,l=>l.id==id);
+            if (index<0 || gameObject.activeSelf) return;
+            returnParent=transform.parent;
+            transform.SetParent(parent,false);
+            OpenLesson(true,index);
+            enter.GetComponentInChildren<TMP_Text>().text="返回操作记录";
+            if (clip) Seek(Span*chapter,true);
+        }
+
+        internal void Close()
+        {
+            gameObject.SetActive(false);
+            if (returnParent) transform.SetParent(returnParent,false);
+            returnParent=null;
+        }
         void Practice()
         {
             Close();

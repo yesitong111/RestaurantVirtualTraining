@@ -24,7 +24,6 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         TicketDesk desk;
         Camera view;
         GuideMarker marker;
-        bool hidden;
         public string TargetName { get; private set; }
 
         public void Bind(TrainingAppFlowController app, ChickenStockPreparationControllerV2 stockController,
@@ -180,8 +179,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (!flow || !flow.IsSessionActive || flow.IsPaused ||
                 flow.CurrentMode!=TrainingSessionMode.GuidedTraining ||
                 flow.CurrentScreen!=TrainingUiScreen.TrainingHud) return;
-            if (Keyboard.current!=null && Keyboard.current.hKey.wasPressedThisFrame) hidden=!hidden;
-            if (hidden) return;
+            if (Keyboard.current!=null && Keyboard.current.hKey.wasPressedThisFrame) flow.ToggleGuidance();
+            if (flow.Independent) return;
             if (!view) view=Camera.main;
             if (!view) return;
             var step=Next();

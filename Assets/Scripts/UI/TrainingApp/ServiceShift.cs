@@ -218,13 +218,15 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             var order = orders[slot];
             if (kind==Kind.BowlCopy)
             {
+                desk.flow.LogStep("ticket",$"读取碗下后厨联 · {order.Table:00} 桌","Serve");
                 order.Service.Stage = Phase.Match;
                 Select(order);
                 return;
             }
             if (order != Current)
             {
-                desk.flow.NotifyError($"票号不符，请找 {Current.Id} · {Current.Table:00} 桌");
+                desk.flow.LogStep("check","取错前台联","Serve",0,$"核对 {Current.Id} · {Current.Table:00} 桌");
+                desk.flow.ShowTicket($"票号不符，请找 {Current.Id} · {Current.Table:00} 桌");
                 return;
             }
             if (desk.flow.IsDeliveryExam)
@@ -244,6 +246,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         internal void Release(Order order)
         {
+            desk.flow.LogStep("check",$"核对两联并放行 · {order.Table:00} 桌","Serve");
             order.Front.gameObject.SetActive(false);
             order.Kitchen.gameObject.SetActive(false);
             Change(order.Service,Phase.Cutlery);

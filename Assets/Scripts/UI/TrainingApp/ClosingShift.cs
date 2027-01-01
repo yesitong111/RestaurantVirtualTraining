@@ -410,7 +410,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
             if(hit!=Next){
                 correction="请先"+Hint;
-                App.NotifyError(correction);
+                App.LogStep("clean."+index,"误选"+hit.Label,"",0,steps[index].hint);
+                App.ShowTicket(correction);
                 return;
             }
             StartCoroutine(Perform());
@@ -428,6 +429,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             busy=true;
             yield return steps[index].action();
+            App.LogStep("clean."+index,steps[index].hint,index<kitchenStart && steps[index].hint.Contains("擦")?"Wipe":"",1);
             index++;
             busy=false;
             SetMarker();
@@ -438,6 +440,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             var report=$"{Title}\n总分：{score}\n进度：100%\n错误：{errors}\n用时：{TrainingAppFlowController.FormatTime(App.SessionElapsedSeconds)}\n"+
                 $"任务：清洁任务 {steps.Count} 项\n结果：{(pass?"通过":"请复训")}\n建议：{correction??"保持分区用具归位"}";
             focus.TargetFilter=null;
+            App.Trace.Grade("clean-v1","完成全部项目，每次错误扣 5 分，满 80 分通过。",score,
+                new[]{"清洁规范"},new float[]{score},new float[]{100});
             App.CompleteSession(pass,report);
         }
 

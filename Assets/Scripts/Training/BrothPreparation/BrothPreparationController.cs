@@ -150,10 +150,12 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
 
         public string TicketHint { get; set; }
 
-        public string GetStepHintText()
+        public string GetStepHintText()=>GetStepHintText(true);
+
+        internal string GetStepHintText(bool includeError)
         {
             if (TicketHint != null) return TicketHint;
-            if (HasActiveError) return _lastError;
+            if (includeError && HasActiveError) return _lastError;
             if (_activeOrder == null) return "未配置订单";
 
             switch (_state)
@@ -190,8 +192,11 @@ namespace RestaurantVirtualTraining.Training.BrothPreparation
             }
         }
 
+        public event Action<string> OperationRejected;
+
         public void ShowError(string message)
         {
+            OperationRejected?.Invoke(message);
             _lastError = message;
             _errorTimer = errorMessageDuration;
             _score.RecordError(message);

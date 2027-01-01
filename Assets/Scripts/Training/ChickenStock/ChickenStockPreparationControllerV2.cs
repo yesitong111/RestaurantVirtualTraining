@@ -439,9 +439,11 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             }
         }
 
-        public string GetStepHintText()
+        public string GetStepHintText()=>GetStepHintText(true);
+
+        internal string GetStepHintText(bool includeError)
         {
-            if (HasActiveError) return _lastErrorMessage;
+            if (includeError && HasActiveError) return _lastErrorMessage;
 
             switch (_state)
             {
@@ -468,8 +470,12 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             }
         }
 
+        public event Action<string> OperationRejected;
+        public event Action<string> EquipmentUsed;
+
         public void ShowError(string message)
         {
+            OperationRejected?.Invoke(message);
             _lastErrorMessage = message;
             _errorMessageTimer = errorMessageDuration;
         }
@@ -501,6 +507,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             }
             prepLid.localRotation = Quaternion.Euler(open ? -90 : 0, 0, 0);
             trayOpen = open;
+            EquipmentUsed?.Invoke(open?"打开备料盒":"合上备料盒");
         }
 
         public bool TryLoadChicken()
@@ -571,11 +578,13 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             if (_faucetOpen)
             {
                 _faucetOpen = false;
+                EquipmentUsed?.Invoke("关闭鸡汤机水龙头");
                 SetFaucetVisual(false);
                 return true;
             }
 
             _faucetOpen = true;
+            EquipmentUsed?.Invoke("打开鸡汤机水龙头");
             SetFaucetVisual(true);
             // 注水过程中保持清水视觉
             if (_waterProgress <= 0.001f)
@@ -932,6 +941,7 @@ namespace RestaurantVirtualTraining.Training.ChickenStock
             }
 
             _lidClosed = close;
+            EquipmentUsed?.Invoke(close?"合上盖板":"取下盖板");
             _isBusy = false;
             _activeRoutine = null;
         }

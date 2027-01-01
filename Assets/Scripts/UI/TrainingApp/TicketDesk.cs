@@ -199,16 +199,19 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     break;
                 case TicketPoint.Kind.Kitchen:
                     kitchen.gameObject.SetActive(false);
+                    flow.LogStep("paper","取下后厨联");
                     State = Phase.InHand;
                     break;
                 case TicketPoint.Kind.Rail:
                     kitchen.position = hook.position;
                     kitchen.gameObject.SetActive(true);
+                    flow.LogStep("hang","挂好后厨小票");
                     State = Phase.Hung;
                     break;
                 case TicketPoint.Kind.Front:
                     if (State == Phase.Ready)
                     {
+                        flow.LogStep("check","核对前台联并放行","Serve");
                         Advance(table == 0 ? Phase.Collected : Phase.Cutlery);
                     }
                     else flow.ShowTicket(Summary);
@@ -273,6 +276,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         internal OrderReceipt Settle(int seat,BrothOrderDefinition item,bool assisted,string method="扫码支付")
         {
+            flow.LogStep(assisted?"pay":"scan",(assisted?"吧台收款":"扫码下单")+" · "+item.DisplayName,assisted?"Order":"",2);
             return new OrderReceipt($"A{++serial:000}",seat,item,assisted,
                 Price(System.Array.IndexOf(flow.AvailableOrders,item)),method,System.DateTime.Now,storeName);
         }
@@ -340,6 +344,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             WriteText(frontText,receipt.Front,false);
             WriteText(kitchenText,receipt.Kitchen,true);
             terminal.Printed(receipt);
+            flow.LogStep("printed","前台及后厨双联出票");
             front.gameObject.SetActive(true);
             kitchen.gameObject.SetActive(true);
             for (float t = 0; t < 1; t += flow.IsPaused ? 0 : Time.deltaTime / .85f)

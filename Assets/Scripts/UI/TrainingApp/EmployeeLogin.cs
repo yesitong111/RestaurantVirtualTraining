@@ -25,7 +25,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private class Account
         {
             public int id = 0;
-            public string token = "", name = "", position = "";
+            public string username = "", token = "", name = "", position = "";
         }
 
         private static readonly Color Green = TrainingView.Green;
@@ -117,7 +117,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void Update()
         {
-            if (!shade) return;
+            if (!shade || traceEscapeFrame==Time.frameCount || learningFlow && learningFlow.Reviewing) return;
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (learningPanel && learningPanel.activeSelf && kb != null && kb.escapeKey.wasPressedThisFrame &&
                 !GetComponentInChildren<ProcedurePlayer>())

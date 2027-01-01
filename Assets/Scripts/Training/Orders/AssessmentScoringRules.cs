@@ -83,15 +83,24 @@ namespace RestaurantVirtualTraining.Training.Orders
             result.errorScore01 = errorScore;
             result.timeScore01 = timeScore;
 
-            bool hardFail = false;
-            if (requireOrderCompleted && !session.IsOrderCompleted) hardFail = true;
-            if (session.ErrorCount > maxErrorsForPass) hardFail = true;
-            if (requireCorrectSeasoning && !session.ChoseCorrectSeasoning) hardFail = true;
-            if (requireCorrectMeat && !session.ChoseCorrectMeat) hardFail = true;
-            if (requireValidStepOrder && !session.StepOrderValid) hardFail = true;
-
+            var reasons = new System.Collections.Generic.List<string>();
+            if (requireOrderCompleted && !session.IsOrderCompleted) reasons.Add("订单未完成");
+            if (session.ErrorCount > maxErrorsForPass) reasons.Add($"失误超过 {maxErrorsForPass} 次");
+            if (requireCorrectSeasoning && !session.ChoseCorrectSeasoning) reasons.Add("调料与订单不符");
+            if (requireCorrectMeat && !session.ChoseCorrectMeat) reasons.Add("肉类与订单不符");
+            if (requireValidStepOrder && !session.StepOrderValid) reasons.Add("未按规定顺序操作");
+            bool hardFail = reasons.Count>0;
             result.passed = !hardFail && result.score >= passScoreThreshold;
+            result.threshold = passScoreThreshold;
+            result.blocked = string.Join("、",reasons);
+            result.weights = new[] {wProcess,wOrder,wStep,wError,wTime};
+            for (int i=0;i<result.weights.Length;i++) result.weights[i] *= 100f/wSum;
+            result.criteria = $"满 {passScoreThreshold:0.#} 分，错误不超过 {maxErrorsForPass} 次。时效分从 {targetSeconds:0} 秒起递减至 {failSeconds:0} 秒归零。"
+                + (requireOrderCompleted?"须完成订单。":"") + (requireCorrectSeasoning?"核对调料。":"")
+                + (requireCorrectMeat?"核对肉类。":"") + (requireValidStepOrder?"须按序操作。":"");
             result.summary = BuildSummary(session, result, hardFail);
+            if (hardFail) result.summary += "\n未达标项："+result.blocked;
+            else if (!result.passed) result.summary += $"\n未达标项：实际得分 {result.score:0.##} 低于门槛 {passScoreThreshold:0.##}";
             return result;
         }
 
@@ -169,6 +178,10 @@ namespace RestaurantVirtualTraining.Training.Orders
         public float score;
         public bool passed;
         public string summary;
+        public string blocked;
+        public float threshold;
+        public float[] weights;
+        public string criteria;
         public float processScore01;
         public float orderCorrectness01;
         public float stepOrder01;

@@ -276,16 +276,19 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             {
                 case Phase.Cutlery:
                     utensils.gameObject.SetActive(true);
+                    desk.flow.LogStep("cutlery","取筷子和汤勺","Serve",1);
                     Advance(Phase.SetSpoon);
                     Carry();
                     break;
                 case Phase.SetSpoon:
                     utensils.SetParent(meal,false);
                     utensils.SetLocalPositionAndRotation(new Vector3(.007f,.115f,0),Quaternion.Euler(0,0,-20));
+                    desk.flow.LogStep("spoon","放入汤勺并配好筷子","Serve",1);
                     Advance(Phase.Pickup);
                     break;
                 case Phase.Pickup:
                     meal.GetComponent<Collider>().enabled = false;
+                    desk.flow.LogStep("pickup",$"端取餐品 · {Table:00} 桌","Serve",1);
                     Advance(Phase.Deliver);
                     Carry();
                     break;
@@ -294,7 +297,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     {
                         warning = $"这是 {number:00} 桌，请送到 {Table:00} 桌";
                         warningUntil = Time.time + 3;
-                        desk.flow.NotifyError(warning);
+                        desk.flow.LogStep("deliver",$"尝试送到 {number:00} 桌","Serve",2,$"核对桌号后送往 {Table:00} 桌");
+                        desk.flow.ShowTicket(warning);
                         return;
                     }
                     var offset = Table switch
@@ -311,6 +315,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                         desk.flow.Exam.Deliver();
                         return;
                     }
+                    desk.flow.LogStep("deliver",$"送达 {Table:00} 桌","Serve",2);
                     Advance(Phase.Eating);
                     StartCoroutine(Dine());
                     break;
@@ -321,6 +326,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     Carry();
                     break;
                 case Phase.Wipe:
+                    desk.flow.LogStep("wipe",$"擦拭 {Table:00} 桌","Wipe",1);
                     Advance(Phase.Cleaning);
                     StartCoroutine(Wipe());
                     break;

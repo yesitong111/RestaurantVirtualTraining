@@ -66,6 +66,14 @@ CREATE TABLE IF NOT EXISTS attempts (
     INDEX (assignment_id, id)
 );
 
+-- 每轮保留当时的步骤与评分快照。仅在打开详情时加载。
+CREATE TABLE IF NOT EXISTS practice_traces (
+    attempt_id INT PRIMARY KEY,
+    rule_version VARCHAR(32) NOT NULL,
+    snapshot MEDIUMTEXT NOT NULL,
+    FOREIGN KEY (attempt_id) REFERENCES attempts(id)
+);
+
 CREATE TABLE IF NOT EXISTS theory_runs (
     attempt_id INT PRIMARY KEY,
     paper MEDIUMTEXT NOT NULL,

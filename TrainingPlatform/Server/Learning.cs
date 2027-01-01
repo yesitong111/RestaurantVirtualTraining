@@ -19,7 +19,7 @@ static class Learning
     record Launch(string Module,int AssignmentId);
     record Coaching(int AttemptId,string? Note,DateOnly Due);
     record Attempt(string? Key,int AssignmentId,string? Module,string? State,int Seconds,
-        int Errors,int Score,string? Summary,string? Details);
+        int Errors,int Score,string? Summary,string? Details,PracticeSnapshot[]? Traces=null);
 
     static Account Current(HttpContext context) => (Account)context.Items["account"]!;
     static IResult Invalid(string message) => Results.BadRequest(new {message});
@@ -116,6 +116,8 @@ static class Learning
         var mine=api.MapGroup("/learning");
         mine.AddEndpointFilter(async (ctx,next) => Current(ctx.HttpContext).Role=="employee"
             ? await next(ctx) : Results.StatusCode(403));
+        admin.MapGet("/records/{id:int:min(1)}/trace", (int id)=>PracticeSnapshot.Read(open,id,null));
+        mine.MapGet("/records/{id:int:min(1)}/trace", (int id,HttpContext c)=>PracticeSnapshot.Read(open,id,Current(c).Id));
         Analytics.Map(admin,mine,open,catalog);
         // 同机网页和 Unity 不交换登录凭据。短期选择仅用于定位模块，接收时按本人实时任务复核。
         var launches = new System.Collections.Concurrent.ConcurrentDictionary<int,(Launch item,DateTime expires,int revision)>();
@@ -190,6 +192,7 @@ static class Learning
               DATE_FORMAT(a.started,'%Y-%m-%d %H:%i:%s') AS started,
               DATE_FORMAT(a.finished,'%Y-%m-%d %H:%i:%s') AS finished,
               a.seconds,a.errors,COALESCE(a.score,-1) AS score,a.state,a.summary,a.details,
+              EXISTS(SELECT 1 FROM practice_traces p WHERE p.attempt_id=a.id) AS traced,
               COALESCE(c.note,'') AS feedback,DATE_FORMAT(c.due,'%Y-%m-%d') AS reviewDue,
               DATE_FORMAT(c.reviewed,'%Y-%m-%d %H:%i') AS reviewed
             FROM attempts a LEFT JOIN assignments t ON t.id=a.assignment_id
@@ -205,6 +208,10 @@ static class Learning
             a.Seconds is <0 or >604800 || a.Errors<0 || a.Score is <-1 or >100 ||
             a.Summary?.Length>1600 || a.Details?.Length>1200)
             return Invalid("学习记录格式错误。");
+        var trace=a.Traces?.FirstOrDefault();
+        if (a.Traces is {Length:>0} && (a.Traces.Length!=1 || trace==null ||
+            !trace.Valid(a.Module,a.State,a.Score,a.Errors,a.Seconds)))
+            return Invalid("操作过程与成绩不一致。");
 
         await using var db=open();
         await db.OpenAsync();
@@ -232,11 +239,18 @@ static class Learning
             """,args,tx);
         if (match==0) return Results.Conflict();
         if (a.State!="started")
-            await db.ExecuteAsync("""
+        {
+            var updated=await db.ExecuteAsync("""
                 UPDATE attempts SET state=@State,finished=NOW(),seconds=@Seconds,errors=@Errors,
                     score=NULLIF(@score,-1),summary=@summary,details=@details
                 WHERE user_id=@owner AND client_key=@Key AND state='started'
                 """,args,tx);
+            if (updated==1 && trace!=null)
+                await db.ExecuteAsync("""
+                    INSERT INTO practice_traces(attempt_id,rule_version,snapshot)
+                    SELECT id,@Rule,@Snapshot FROM attempts WHERE user_id=@owner AND client_key=@Key
+                    """,new {owner,a.Key,trace.Rule,Snapshot=trace.Serialize()},tx);
+        }
         await tx.CommitAsync();
         return Results.NoContent();
     }

@@ -14,7 +14,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
     /// 培训/考核主流程：主界面 → 模块/订单 → HUD → 暂停/结果。
     /// 不冻结 Time.timeScale，保证场景内 AutoTest 可并行运行。
     /// </summary>
-    public class TrainingAppFlowController : MonoBehaviour
+    public partial class TrainingAppFlowController : MonoBehaviour
     {
         public const string ProjectTitle = "米线餐饮岗位虚拟仿真培训系统";
 
@@ -82,7 +82,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public BrothOrderDefinition CurrentOrder => FrontOnly && desk ? desk.Shift.Current?.Item : _order;
         public bool IsSessionActive => _sessionActive;
         public bool IsPaused => _paused;
-        public float SessionElapsedSeconds => _sessionActive ? Mathf.Max(0f, Time.time - _sessionStartTime) : 0f;
+        public float SessionElapsedSeconds => _sessionActive ? Mathf.Max(0f, (_paused ? pausedSince : Time.time) - _sessionStartTime) : 0f;
         public int SessionErrorCount => _sessionErrors;
         public string LastResultSummary => _lastResultSummary;
         public bool LastPassed => _lastPassed;
@@ -91,6 +91,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public OrderCompletionTracker OrderTracker => orderTracker;
 
         public event Action<TrainingUiScreen> OnScreenChanged;
+        internal event Action OnReviewEscape;
         public event Action OnSessionStarted;
         public event Action OnSessionRestarting;
         public System.Collections.Generic.IReadOnlyList<string> BrothErrorLog => brothController?.Score?.errorLog;
@@ -152,7 +153,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             var kb = Keyboard.current;
             if (kb != null && kb.escapeKey.wasPressedThisFrame)
-                HandleEscape();
+            {
+                if (!Reviewing) HandleEscape();
+                else OnReviewEscape?.Invoke();
+            }
 
             if (_sessionActive && !_paused)
             {
@@ -368,7 +372,11 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public void BeginSession()
         {
+            StopTrace();
             if (_sessionActive) OnSessionRestarting?.Invoke();
+            recording=false;
+            Independent=false;
+            Trace = new PracticeTrace { mode=_mode==TrainingSessionMode.Assessment?"岗位考核":"岗位练习" };
             _sessionActive = true;
             _paused = false;
             _sessionErrors = 0;
@@ -399,6 +407,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
 
             hud?.RefreshFromFlow(this);
+            recording=_mode!=TrainingSessionMode.FreePlay;
             OnSessionStarted?.Invoke();
         }
 
@@ -416,6 +425,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public void ShowMainMenu()
         {
+            StopTrace();
             Exam = null;
             if (desk) desk.ResetDesk(false);
             orderTracker?.StopTracking();
@@ -457,6 +467,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (!_sessionActive || _paused) return;
             if (_screen == TrainingUiScreen.CheckReceipts) return;
             Exam?.Pause();
+            pausedSince=Time.time;
             _paused = true;
             ShowScreen(TrainingUiScreen.Pause);
             PauseMenuReadability.ApplyIfPresent();
@@ -468,6 +479,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (!_sessionActive) return;
             if (_screen == TrainingUiScreen.CheckReceipts) return;
             Exam?.Resume();
+            if (_paused) _sessionStartTime+=Time.time-pausedSince;
             _paused = false;
             ShowScreen(TrainingUiScreen.TrainingHud);
             SetGameplayForMenu(false);
@@ -482,6 +494,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         public void CompleteSession(bool passed, string summary)
         {
             if (!_sessionActive) return;
+            StopTrace();
             _lastPassed = passed;
             _lastResultSummary = summary ?? string.Empty;
             _paused = false;
@@ -520,6 +533,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 }
 
                 var assessed = orderTracker.EvaluateNow();
+                RecordAssessment(assessed);
                 CompleteSession(assessed.passed, string.IsNullOrEmpty(Receipt) ? assessed.summary : Receipt + "\n" + assessed.summary);
                 return;
             }
@@ -562,7 +576,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             return _mode switch
             {
-                TrainingSessionMode.GuidedTraining => "培训模式",
+                TrainingSessionMode.GuidedTraining => Independent ? "独立练习" : "引导练习",
                 TrainingSessionMode.Assessment => "考核模式",
                 TrainingSessionMode.Knowledge => "认知学习",
                 TrainingSessionMode.FreePlay => "自由练习",
@@ -829,6 +843,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void EndSessionInternal(bool showResult)
         {
+            StopTrace();
             _sessionActive = false;
             _paused = false;
             if (showResult)
@@ -917,27 +932,32 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void SubscribeControllers()
         {
-            if (brothController != null)
-            {
-                brothController.OnBrothReady -= HandleBrothReady;
-                brothController.OnBrothReady += HandleBrothReady;
-            }
+            UnsubscribeControllers();
+            if (stockController) stockController.EquipmentUsed += EquipmentUsed;
+            if (brothController && brothController.TomatoDicing) brothController.TomatoDicing.OnStateChanged += TomatoChanged;
+            if (stockController) stockController.OnStateChanged += StockChanged;
+            if (stockController) stockController.OperationRejected += StockMiss;
+            if (brothController) brothController.OnStateChanged += BrothChanged;
+            if (brothController) brothController.OperationRejected += BrothMiss;
+            if (cookingController) cookingController.OnCookStateChanged += BasketChanged;
+            if (servingController) servingController.OnServingStarted += ServingStarted;
 
-            if (stockController != null)
-            {
-                stockController.OnStockReady -= HandleStockReady;
-                stockController.OnStockReady += HandleStockReady;
-            }
-
-            if (servingController != null)
-            {
-                servingController.OnServingCompleted -= HandleServingCompleted;
-                servingController.OnServingCompleted += HandleServingCompleted;
-            }
+            if (brothController) brothController.OnBrothReady += HandleBrothReady;
+            if (stockController) stockController.OnStockReady += HandleStockReady;
+            if (servingController) servingController.OnServingCompleted += HandleServingCompleted;
         }
 
         private void UnsubscribeControllers()
         {
+            if (stockController) stockController.EquipmentUsed -= EquipmentUsed;
+            if (brothController && brothController.TomatoDicing) brothController.TomatoDicing.OnStateChanged -= TomatoChanged;
+            if (stockController) stockController.OnStateChanged -= StockChanged;
+            if (stockController) stockController.OperationRejected -= StockMiss;
+            if (brothController) brothController.OnStateChanged -= BrothChanged;
+            if (brothController) brothController.OperationRejected -= BrothMiss;
+            if (cookingController) cookingController.OnCookStateChanged -= BasketChanged;
+            if (servingController) servingController.OnServingStarted -= ServingStarted;
+
             if (brothController != null) brothController.OnBrothReady -= HandleBrothReady;
             if (stockController != null) stockController.OnStockReady -= HandleStockReady;
             if (servingController != null) servingController.OnServingCompleted -= HandleServingCompleted;
@@ -963,6 +983,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void HandleServingCompleted()
         {
+            LogStep("serve.end","完成装碗与浇汤");
             if (!_sessionActive || _paused) return;
             if ((_module == TrainingModuleId.NoodleServing || _module == TrainingModuleId.BrothPrep) && !RequiresOrderCompletedGate())
             {
@@ -1010,22 +1031,22 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 return;
             }
             // 自动弹出结果：得分写入结果面板
+            RecordAssessment(assessed);
             CompleteSession(assessed.passed, assessed.summary);
         }
 
         public void NotifyError(string message)
         {
             if (!_sessionActive) return;
-            _sessionErrors++;
-            if (IsDeliveryExam) Exam?.Record(message);
-            sharedOrderSession?.RecordError(message);
+            LogStep("operation",message,"",0,GetCurrentStepHint());
             hud?.FlashError(message);
         }
 
         private void LateUpdate()
         {
             if (!_sessionActive || brothController == null) return;
-            if (brothController.Score != null && brothController.Score.errorCount > _sessionErrors)
+            if (!FrontOnly && !WashOnly && !IsCleaning && _module!=TrainingModuleId.ChickenStock &&
+                brothController.Score != null && brothController.Score.errorCount > _sessionErrors)
                 _sessionErrors = brothController.Score.errorCount;
         }
     }

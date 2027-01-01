@@ -1,4 +1,5 @@
 <script setup>
+import PracticeReview from './PracticeReview.vue'
 import {computed, onMounted, ref} from 'vue'
 import {ElDialog, ElMessage, ElMessageBox} from 'element-plus'
 import {Plus, Refresh} from '@element-plus/icons-vue'
@@ -74,6 +75,11 @@ function inspect(row){
   coachDue.value=date(7)
   error.value=''
   detail.value=row
+}
+function addStep(step){
+  const next=[coachNote.value.trim(),step].filter(Boolean).join('。')
+  if(next.length>160){ElMessage.warning('请先精简复训指导，最多 160 字');return}
+  coachNote.value=next
 }
 function coach(){
   const row=detail.value
@@ -204,7 +210,11 @@ onMounted(()=>execute(refresh))
     <template v-if="detail"><b>{{modules[detail.module]}} · {{states[detail.state]}}</b>
       <p>{{detail.title}} · {{detail.started}} 至 {{detail.finished||'未收到结算'}}</p>
       <h3>操作与结果</h3><pre>{{detail.summary||'暂无结算摘要'}}</pre>
+      <PracticeReview v-if="detail.traced" :key="detail.id" :api="api" :row="detail" :records="records" admin :coach="canCoach" @guide="addStep"/>
+      <template v-else>
       <h3>{{detail.module.startsWith('Theory')?'错题与解析':'错误步骤与提示'}}</h3><pre>{{detail.details||(detail.errors?'模块仅提供了错误次数':'暂无错误明细')}}</pre>
+        <p v-if="!detail.module.startsWith('Theory') && detail.module!=='IngredientKnowledge'">本轮暂无逐步操作记录。</p>
+      </template>
       <div class="coach" v-if="detail.feedback">
         <b>复训指导</b><p>{{detail.feedback}}</p><small>{{detail.reviewed}} 下发 · {{detail.reviewDue}} 截止</small>
       </div>

@@ -55,6 +55,10 @@ app.Use(async (ctx, next) =>
     ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
     if (ctx.Request.Path.StartsWithSegments("/api"))
         ctx.Response.Headers.CacheControl = "no-store";
+        // 仅逐步实训记录可能超过普通表单的 16 KB。
+        if (ctx.Request.Path.Equals("/api/learning/attempts",StringComparison.OrdinalIgnoreCase)
+            && ctx.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>() is { IsReadOnly:false } limit)
+            limit.MaxRequestBodySize=2*1024*1024;
     try { await next(); }
     catch (MySqlException e) when (!ctx.Response.HasStarted)
     {

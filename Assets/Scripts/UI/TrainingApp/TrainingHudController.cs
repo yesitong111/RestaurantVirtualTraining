@@ -161,9 +161,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
 
             if (taskText != null) taskText.text = app.GetCurrentTaskText();
-            string step = app.GetCurrentStepHint();
+            string step = app.Independent ? "独立操作中，按 H 申请指引" :
+                app.CurrentMode==TrainingSessionMode.Assessment ? "请独立完成考核，结算后查看操作记录" : app.GetCurrentStepHint();
             if (stepText != null) stepText.text = $"步骤：{step}";
-            if (promptText != null) promptText.text = "E   交互          H   切换指引          Esc   暂停";
+            if (promptText != null) promptText.text = app.CurrentMode==TrainingSessionMode.Assessment ? "E   交互          Esc   暂停" : "E   交互          H   切换指引          Esc   暂停";
 
             if (timeText != null)
                 timeText.text = app.IsDeliveryExam && app.Exam!=null ? app.Exam.Clock :

@@ -20,12 +20,13 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         [Serializable] private class Attempt
         {
             public string key, module, state, summary = "", details = "";
+            public PracticeTrace[] traces = Array.Empty<PracticeTrace>();
             public int assignmentId, seconds, errors, score = -1;
         }
 
         [Serializable] private class LearningRow
         {
-            public int id = 0, seconds = 0, errors = 0, score = -1, overdue = 0;
+            public int id = 0, seconds = 0, errors = 0, score = -1, overdue = 0, traced = 0;
             public string module = "", state = "", title = "", instructions = "", due = "";
             public string started = "", summary = "", details = "", feedback = "";
         }
@@ -62,6 +63,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private void BindLearning(TrainingAppFlowController flow)
         {
             learningFlow = flow;
+            Application.quitting += SaveInterrupted;
+            BindTracePanel(flow);
             flow.OnSessionStarted += StartAttempt;
             flow.OnSessionRestarting += Interrupt;
             flow.OnScreenChanged += ScreenChanged;
@@ -87,6 +90,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void OnDestroy()
         {
+            Application.quitting -= SaveInterrupted;
             if (!learningFlow) return;
             learningFlow.OnSessionStarted -= StartAttempt;
             learningFlow.OnSessionRestarting -= Interrupt;
@@ -97,13 +101,14 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         {
             CloseLearning();
             learningEntry.gameObject.SetActive(account != null);
-            if (account != null) RetryPending();
+            if (account != null) { RestoreQueue(); RetryPending(); }
         }
 
         private string LoginCaption => unsent.Count > 0 ? "员工登录 · 待同步" : "员工登录";
 
         private void ScreenChanged(TrainingUiScreen screen)
         {
+            CloseTrace();
             if (account == null) return;
             switch (screen)
             {
@@ -122,6 +127,13 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     RetryPending();
                     break;
             }
+        }
+
+        private void SaveInterrupted()
+        {
+            // 主菜单组件在实训期间隐藏，通过退出事件保存未完成的实操。
+            if (activeAttempt!=null && activeAttempt.module!=nameof(TrainingModuleId.IngredientKnowledge))
+                Finish("interrupted","退出客户端，本轮实操尚未完成。");
         }
 
         private void StartAttempt()
@@ -162,14 +174,18 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             a.state = state;
             a.seconds = Mathf.Max(0,Mathf.FloorToInt(Time.time-startedAt));
             if (learningFlow.IsDeliveryExam && learningFlow.Exam != null)
-                a.seconds = Mathf.FloorToInt(learningFlow.Exam.Elapsed);
+                a.seconds = Mathf.FloorToInt(learningFlow.Exam.Elapsed*1000)/1000;
             a.summary = Limit(summary,1600);
             if (a.module != nameof(TrainingModuleId.IngredientKnowledge))
             {
                 a.errors = learningFlow.SessionErrorCount;
-                // 使用结算报告原有总分，只有进度或通过判定的模块不推算分数。
-                var total = Regex.Match(a.summary,@"(?:^|\n)总分：\s*(\d+)");
-                if (total.Success && int.TryParse(total.Groups[1].Value,out int points)) a.score = points;
+                var trace=learningFlow.Trace;
+                if (trace!=null)
+                {
+                    a.traces=new[]{trace};
+                    a.score=trace.score;
+                    if (trace.activeSeconds>=0) a.seconds=trace.activeSeconds;
+                }
                 var log = new List<string>();
                 var shared = learningFlow.SharedOrderSession;
                 if (shared && shared.ErrorLog != null) log.AddRange(shared.ErrorLog);
@@ -178,7 +194,16 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 a.details = Limit(string.Join("\n",log.Select(RelativeTime)),1200);
                 if (learningFlow.IsDeliveryExam && learningFlow.Exam != null)
                     a.details = Limit(learningFlow.Exam.Details,1200);
+                if (trace!=null)
+                {
+                    var errors=trace.events.Where(e=>e.error).ToArray();
+                    a.errors=Math.Max(a.errors,errors.Length);
+                    if (errors.Length>0)
+                        a.details=Limit(string.Join("\n",errors.Select(e=>
+                            $"[{TrainingAppFlowController.FormatTime(e.ms/1000f)}] {e.text}")),1200);
+                }
             }
+            SavePending(a);
             unsent[a.key] = (account.id,a);
             RetryPending();
         }
@@ -219,7 +244,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 if (!this) return;
                 if (res.StatusCode == HttpStatusCode.Conflict) withdrawn.Add(data.assignmentId);
                 if (final && (res.IsSuccessStatusCode || res.StatusCode == HttpStatusCode.Conflict))
+                {
                     unsent.Remove(data.key);
+                    RemovePending(data.key);
+                }
             }
             catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException) { }
             finally
@@ -230,6 +258,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void CloseLearning()
         {
+            CloseTrace();
             version++;
             if (learningPanel) learningPanel.SetActive(false);
             rows = null;
@@ -321,6 +350,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void RenderPage()
         {
+            version++;
             ClearContent();
             int pages = Mathf.Max(1,(rows.Length+PageSize-1)/PageSize);
             notice.text = (history ? "学习档案" : "培训任务")+$"   ·   共 {rows.Length} 条";
@@ -346,6 +376,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void ShowRow(LearningRow row)
         {
+            version++;
             ClearContent();
             notice.text = ModuleName(row)+"   ·   "+StateText(row.state);
             var course = courses.FirstOrDefault(c=>c.module==row.module);
@@ -378,6 +409,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 MakeButton(content,"NextDetail","下页",105,-198,108,Pale,Green,()=>Turn(1));
             }
             MakeButton(content,"BackToList","返回列表",-310,-198,238,Pale,Green,RenderPage);
+            if (history && row.traced==1)
+                MakeButton(content,"ViewHistory","操作回溯",310,-198,238,Green,Color.white,()=>FetchTrace(row));
             if (preview)
                 MakeButton(content,"WatchDemo","操作演示",328,199,182,Pale,Green,
                     ()=>demo.Open(row.module));

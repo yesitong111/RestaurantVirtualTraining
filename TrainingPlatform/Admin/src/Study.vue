@@ -1,4 +1,5 @@
 <script setup>
+import PracticeReview from './PracticeReview.vue'
 import {computed,ref,onMounted,watch,onBeforeUnmount} from 'vue'
 import {ElDialog,ElIcon} from 'element-plus'
 import {Refresh,Reading,Monitor,DocumentChecked} from '@element-plus/icons-vue'
@@ -155,7 +156,11 @@ function print(){window.print()}
       <p>{{detail.title}}　{{detail.started}}　{{states[detail.state]}}</p>
       <pre>{{detail.summary||result(detail)}}</pre>
       <template v-if="detail.feedback"><h3>复训指导 · {{detail.reviewDue}} 截止</h3><pre>{{detail.feedback}}</pre></template>
+      <PracticeReview v-if="detail.traced" :key="detail.id" :api="api" :row="detail" :records="records" />
+      <template v-else>
       <h3>操作反馈</h3><pre>{{detail.details||(detail.errors?'该模块只记录了错误次数':'没有错误明细')}}</pre>
+        <p v-if="!detail.module.startsWith('Theory') && detail.module!=='IngredientKnowledge'">本轮暂无逐步操作记录。</p>
+      </template>
       <div class="actions"><button @click="detail=null">关闭</button><button class="primary" @click="print">打印记录</button></div>
     </template>
   </el-dialog>

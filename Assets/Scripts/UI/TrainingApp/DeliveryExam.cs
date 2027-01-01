@@ -18,9 +18,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         readonly System.Collections.Generic.List<string> log = new();
         int wrongTable;
         internal string Details => string.Join("\n",log);
-        internal void Record(string message)
+        internal void Record(string code,string message)
         {
-            if (message.StartsWith("这是 ")) wrongTable++;
+            if (code=="deliver") wrongTable++;
             log.Add($"[{TrainingAppFlowController.FormatTime(Elapsed)}] {message}");
         }
         int Total => incident ? 8 : 6;
@@ -51,6 +51,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         internal OrderReceipt Start(OrderReceipt receipt)
         {
             running = true;
+            flow.LogStep("exam.start","出餐，开始计时");
             start = Time.time;
             if (!incident) return receipt;
             var other = flow.AvailableOrders.FirstOrDefault(d => d && d.DisplayName != receipt.Item.DisplayName);
@@ -89,11 +90,15 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             {
                 string lastError = choice==Issue.None ? "两联不符时尝试放行" :
                     actual==Issue.None ? "两联一致时误报异常" : "未找准两联差异";
-                flow.NotifyError(lastError);
+                flow.LogStep("check",lastError,"Serve",0,actual switch {
+                    Issue.Table=>"桌号不同，退回后重新核对两联", Issue.Serial=>"单号不同，退回后重新核对两联",
+                    Issue.Dish=>"餐品不同，退回后重新核对两联", _=>"确认单号、桌号、餐品一致后放行" });
+                flow.ShowTicket(lastError);
                 return lastError+"。请逐项比对后重新处理。";
             }
             if (actual != Issue.None)
             {
+                flow.LogStep("check","识别"+(actual==Issue.Dish?"餐品":actual==Issue.Table?"桌号":"单号")+"差异，退回重开","Serve");
                 corrected = true;
                 desk.Shift.Reissue();
                 flow.ShowTicket("已通知后厨更换错票，请回出餐口重新核单");
@@ -106,6 +111,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         internal void Deliver()
         {
             if (finished || Tick() || desk.State!=Phase.Deliver || (incident && !corrected)) return;
+            flow.LogStep("deliver",$"送达 {desk.Table:00} 桌","Serve",2);
             Finish(true);
         }
 
@@ -118,7 +124,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             int errors = flow.SessionErrorCount;
             int steps = Mathf.RoundToInt(50 * Progress);
             int quality = Mathf.Max(0,Mathf.RoundToInt(35*Progress)-10*errors);
-            int speed = success ? Mathf.RoundToInt(15*Mathf.Clamp01(2-2*elapsed/limit)) : 0;
+            int milliseconds=Mathf.FloorToInt(elapsed*1000);
+            int speed = success ? Mathf.RoundToInt(15*Mathf.Clamp01(2-2f*milliseconds/(limit*1000))) : 0;
             int score = steps + quality + speed;
             bool passed = success && score>=80;
             string result = passed ? "通过" : success ? "未通过" : "超时未送达";
@@ -135,6 +142,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 "\n情景："+cause+"\n总分："+score+"\n结果："+result+"\n进度："+Mathf.RoundToInt(100*Progress)+"%"+
                 "\n用时："+TrainingAppFlowController.FormatTime(elapsed)+" / "+TrainingAppFlowController.FormatTime(limit)+
                 "\n错误："+errors+"\n"+Evidence+"\n"+Breakdown+"\n错误点："+Mistake+"\n建议："+Advice;
+            flow.Trace.examMs=milliseconds;
+            flow.Trace.Grade("delivery-v1",$"{limit} 秒内送达且满 80 分通过。每次错误扣规范分 10 分，最低 0 分。过半后时效分递减。",
+                score,new[]{"步骤完整","操作规范","送餐时效"},new float[]{steps,quality,speed},new float[]{50,35,15});
             flow.CompleteSession(passed,report);
             desk.ResetDesk(false);
         }

@@ -179,6 +179,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         public void TakeReturn(int slot, Action callback)
         {
+            desk.flow.LogStep("wash.Pick",$"回收第 {batch.Count+1} 套餐具");
             current=dishes[slot];
             current.point.GetComponent<Collider>().enabled=false;
             afterReturn=callback;
@@ -187,6 +188,21 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             warningUntil=0;
             Put(current.bowl,hand,Vector3.zero);
             Follow();
+        }
+
+        void RecordAction(string mistake=null)
+        {
+            var (lesson,chapter)=step switch
+            {
+                Step.Wash or Step.WashOn or Step.WashOff or Step.Soap => ("Wash",0),
+                Step.RinseOn => ("Wash",1),
+                Step.Rinse or Step.RinseOff => ("Wash",2),
+                Step.Load or Step.Unload => ("Sort",0),
+                Step.Sticks => ("Sort",1),
+                Step.Spoons => ("Sort",2),
+                _ => ("",0)
+            };
+            desk.flow.LogStep("wash."+step,mistake??Task.hint,lesson,chapter,mistake==null?"":Task.hint);
         }
 
         internal void Use(Place place)
@@ -198,7 +214,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     step==Step.Empty ? "先将剩汤和残渣倒入滤篮" :
                     "位置不对，请操作"+fx.Points[Expected].Label;
                 warningUntil=Time.time+2;
-                desk.flow.NotifyError(warning);
+                RecordAction("误选"+fx.Points[place].Label);
+                desk.flow.ShowTicket(warning);
                 return;
             }
             warningUntil=0;
@@ -485,6 +502,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     yield break;
                 case Step.Empty:
                     yield return Empty();
+                    RecordAction();
                     step=practice ? batch.Count==dishes.Length ? Step.Tip : Step.Pick : Step.Idle;
                     busy=false;
                     var cb=afterReturn;
@@ -543,6 +561,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     }
                     break;
             }
+            RecordAction();
             step++;
             busy=false;
             if (step==Step.Done) desk.FinishWash();

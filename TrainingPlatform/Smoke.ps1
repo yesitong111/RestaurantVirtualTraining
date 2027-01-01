@@ -11,7 +11,7 @@ function Request-TrainingApi($method,$path,$status,$body=$null,$token='') {
         SkipHttpErrorCheck=$true; NoProxy=$true; TimeoutSec=10 }
     if ($null -ne $body) {
         $request.ContentType = 'application/json; charset=utf-8'
-        $request.Body = ConvertTo-Json $body
+        $request.Body = ConvertTo-Json $body -Depth 10
     }
     $response = Invoke-WebRequest @request
     if ($response.StatusCode -ne $status) { throw "$method $path 预期 $status，实际 $($response.StatusCode)" }
@@ -267,6 +267,68 @@ $now=Request-TrainingApi GET learning/evaluation 200 $null $ticket
 if ($now.profiles[0].met -ne 1 -or $now.progress.pairs -ne 2 -or $now.progress.change -ne 22.5){
     throw '未计分通过或重复练习导致统计异常'
 }
+
+# 过程快照与结算原子写入，验证超时、非法纠正关联、篡改分数、重复结算与员工隔离。
+$steps=@('exam.start','ticket','check','check','cutlery','spoon','pickup','deliver')
+$trace=@{mode='岗位考核';rule='delivery-v1';criteria='120 秒';score=90;examMs=7000
+    labels=@('步骤完整','操作规范','送餐时效');earned=@(50,25,15);possible=@(50,35,15)
+    events=@(for($i=0;$i -lt $steps.Count;$i++){
+        @{ms=$i*1000;code=$steps[$i];text='模拟操作';error=($i -eq 2);expected='';lesson='Serve';chapter=0;resolvedBy=0}
+    })}
+$trace.events[2].expected='核对票据'
+$trace.events[2].resolvedBy=6
+$trial=@{module='DeliveryCheck';assignmentId=0;state='passed';key=[guid]::NewGuid().ToString('N')
+    score=90;errors=1;seconds=7;traces=@($trace)}
+Request-TrainingApi POST learning/attempts 400 $trial $ticket |Out-Null
+$trace.events[2].resolvedBy=4
+$trace.earned[1]=35
+Request-TrainingApi POST learning/attempts 400 $trial $ticket |Out-Null
+$trace.earned[1]=25
+Request-TrainingApi POST learning/attempts 204 $trial $ticket
+$trace.events[2].text='不应覆盖'
+Request-TrainingApi POST learning/attempts 204 $trial $ticket
+$row=(Request-TrainingApi GET learning/records 200 $null $ticket).items[0]
+if(!$row.traced -or $row.score -ne 90){throw '实操快照未关联'}
+$path="records/$($row.id)/trace"
+Request-TrainingApi GET "learning/$path" 404 $null $otherTicket |Out-Null
+Request-TrainingApi GET "training/$path" 403 $null $ticket |Out-Null
+foreach($pair in @(@('learning',$ticket),@('training',$manager))){
+    $saved=Request-TrainingApi GET "$($pair[0])/$path" 200 $null $pair[1]
+    if($saved.events.Count -ne 8 -or $saved.events[2].text -ne '模拟操作' -or
+       $saved.events[2].resolvedBy -ne 4){throw '操作历史内容或重试异常'}
+}
+$trial.key=[guid]::NewGuid().ToString('N')
+$trial.state='failed'
+$trial.errors=0
+$trial.seconds=120
+$trial.score=$trace.score=14
+$trace.earned=@(8,6,0)
+$trace.events=$trace.events[0..1]
+$trace.examMs=120000
+Request-TrainingApi POST learning/attempts 204 $trial $ticket
+$trial.key=[guid]::NewGuid().ToString('N')
+$trial.module='Dishwashing'
+$trial.score=-1
+$trial.state='interrupted'
+$trial.traces=@(@{mode='岗位练习';criteria='练习';rule='practice-v1';score=-1;labels=@();earned=@();possible=@()
+    events=@(1..200|ForEach-Object {@{code='wash';text="清洗操作 $_";expected='';lesson='Wash';ms=$_}})})
+Request-TrainingApi POST learning/attempts 204 $trial $ticket
+$row=(Request-TrainingApi GET learning/records 200 $null $ticket).items[0]
+if((Request-TrainingApi GET "learning/records/$($row.id)/trace" 200 $null $ticket).events.Count -ne 200){
+    throw '长记录丢失步骤'
+}
+
+$station=@{mode='岗位考核';criteria='满 60 分，须完成订单';rule='station-v1';score=75;rawScore=75;threshold=60
+    blocked='调料与订单不符';labels=@('流程完整','订单正确','操作顺序','失误控制','完成时效')
+    earned=@(40,0,15,10,10);possible=@(40,25,15,10,10);events=@()}
+$trial.traces=@($station)
+$trial.key=[guid]::NewGuid().ToString('N')
+$trial.module='StationAssessment'
+$trial.score=75
+$trial.state='passed'
+Request-TrainingApi POST learning/attempts 400 $trial $ticket |Out-Null
+$trial.state='failed'
+Request-TrainingApi POST learning/attempts 204 $trial $ticket
 
 $other.enabled=$false
 $other.revision=1

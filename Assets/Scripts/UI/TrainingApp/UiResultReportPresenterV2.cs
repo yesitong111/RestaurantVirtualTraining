@@ -130,6 +130,13 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 errorLine=flow.Exam.Mistake;
                 deduction=flow.Exam.Breakdown;
             }
+            if (flow.Trace?.rule=="station-v1")
+            {
+                var grade=flow.Trace;
+                deduction=string.Join("  ",System.Array.ConvertAll(new[]{0,1,2,3,4},i=>
+                    $"{grade.labels[i]} {grade.earned[i]:0.#}/{grade.possible[i]:0.#}"));
+                if (!string.IsNullOrEmpty(grade.blocked)) errorLine=grade.blocked;
+            }
             if (correctText != null && errorStepsText != null && deductionText != null)
             {
                 if (evidenceText != null) evidenceText.text = "<b>完成情况</b>\n" + completion;
