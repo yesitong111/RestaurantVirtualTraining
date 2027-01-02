@@ -82,7 +82,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             fields = Box(card, "Fields", 0, 77, 510, 214, Color.clear).gameObject;
             username = Field("Username", "员工账号", 58, false);
             password = Field("Password", "登录密码", -58, true);
-            username.text=PlayerPrefs.GetString("Studio.Employee","");
+            username.text="test";
+            password.text="123456";
             var remember=MakeButton(fields.transform,"Remember","", -133,-158,225,Color.clear,Green,()=>{
                 rememberName=!rememberName;
                 if(!rememberName) PlayerPrefs.DeleteKey("Studio.Employee");
@@ -139,10 +140,15 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             fields.SetActive(account == null);
             heading.text = account == null ? "登录实训中心" : entry.text;
             action.text = account == null ? "登录并查看任务　→" : "退出账号";
-            hint.text = account == null ? "使用店长创建的账号登录，也可返回主菜单直接练习。" : "当前账号已登录";
+            hint.text = account == null ? "演示账号 test，密码 123456。也可返回主菜单直接练习。" : "当前账号已登录";
             if (account == null && unsent.Count>0)
                 hint.text = "有学习记录待同步，请在关闭程序前重新登录原账号。";
-            if (account == null) username.ActivateInputField();
+            if (account == null)
+            {
+                username.text = "test";
+                password.text = "123456";
+                username.ActivateInputField();
+            }
         }
 
         private void Close()

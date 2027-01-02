@@ -20,7 +20,7 @@ function Request-TrainingApi($method,$path,$status,$body=$null,$token='') {
     if ($response.Content) { return ConvertFrom-Json $response.Content }
 }
 
-$adminLogin = @{username='admin';role='admin';password=[Net.NetworkCredential]::new('',$secrets.admin).Password}
+$adminLogin = @{username='test';role='admin';password='123456'}
 $manager = (Request-TrainingApi POST login 200 $adminLogin).token
 $code = 'test-' + [guid]::NewGuid().ToString('N').Substring(0,10)
 $employee = @{name='流程测试';username=$code;number=$code;password=[guid]::NewGuid().ToString()

@@ -32,15 +32,7 @@ await using (var db = OpenDb())
 {
     await db.ExecuteAsync(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory,"schema.sql")));
     await CourseStore.Initialize(db);
-    if (await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM users WHERE role='admin'") == 0)
-    {
-        var initial = Environment.GetEnvironmentVariable("PINGGE_INITIAL")
-            ?? throw new InvalidOperationException("尚未配置初始管理员。");
-        await db.ExecuteAsync("""
-            INSERT INTO users(username,name,password_hash,role)
-            VALUES ('admin','门店管理员',@hash,'admin')
-            """, new {hash = hasher.HashPassword("admin", initial)});
-    }
+    await EnsureDemoAccounts(db, hasher);
 }
 Environment.SetEnvironmentVariable("PINGGE_INITIAL", null);
 Environment.SetEnvironmentVariable("PINGGE_DB", null);
@@ -87,8 +79,8 @@ app.MapPost("/api/login", async Task<IResult> (Login data) =>
     await using var db = OpenDb();
     var row = await db.QuerySingleOrDefaultAsync<Account>("""
         SELECT id,username,name,role,password_hash AS PasswordHash,revision,
-            position_code AS Position FROM users WHERE username=@Username AND enabled=1
-        """, new {data.Username});
+            position_code AS Position FROM users WHERE username=@Username AND role=@Role AND enabled=1
+        """, new {data.Username, data.Role});
     var valid = hasher.VerifyHashedPassword(data.Username!, row?.PasswordHash ?? dummy, data.Password!);
     if (row == null || valid == PasswordVerificationResult.Failed || row.Role != data.Role)
         return InvalidLogin();
@@ -158,7 +150,7 @@ async Task<IResult> Save(Employee e,int? id)
         || e.Hired is {Year: < 1000} || e.Position is not ("hall" or "kitchen" or "general") || e.Enabled == null)
         return Results.BadRequest(new {message="请检查工号、姓名、账号、岗位和状态。"});
     if ((id==null || !string.IsNullOrEmpty(e.Password)) && !PasswordValid(e.Password))
-        return Results.BadRequest(new {message="密码需为 8 至 64 个字符，不能全为空白。"});
+        return Results.BadRequest(new {message="密码需为 6 至 64 个字符，不能全为空白。"});
     var args = new {id,e.Username,e.Number,Name=e.Name.Trim(),e.Position,
         e.Enabled,e.Revision,Hired=e.Hired?.ToDateTime(TimeOnly.MinValue),
         Hash=string.IsNullOrEmpty(e.Password)? null:hasher.HashPassword(e.Username!,e.Password)};
@@ -183,7 +175,95 @@ async Task<IResult> Save(Employee e,int? id)
 }
 
 static bool AccountValid(string? name)=>Regex.IsMatch(name??"", @"\A[A-Za-z0-9_.-]{3,32}\z");
-static bool PasswordValid(string? p)=>p is {Length:>=8 and <=64} && !string.IsNullOrWhiteSpace(p);
+static bool PasswordValid(string? p)=>p is {Length:>=6 and <=64} && !string.IsNullOrWhiteSpace(p);
+
+const string DemoUsername = "test";
+const string DemoPassword = "123456";
+
+async Task EnsureDemoAccounts(MySqlConnection db, PasswordHasher<string> hasher)
+{
+    var usernameIndex = await db.ExecuteScalarAsync<string?>("""
+        SELECT INDEX_NAME FROM information_schema.statistics
+        WHERE table_schema=DATABASE() AND table_name='users' AND column_name='username'
+          AND non_unique=0 AND INDEX_NAME<>'uk_users_username_role'
+        LIMIT 1
+        """);
+    try
+    {
+        if (!string.IsNullOrEmpty(usernameIndex))
+            await db.ExecuteAsync($"ALTER TABLE users DROP INDEX `{usernameIndex}`");
+        var pairIndex = await db.ExecuteScalarAsync<int>("""
+            SELECT COUNT(*) FROM information_schema.statistics
+            WHERE table_schema=DATABASE() AND table_name='users' AND index_name='uk_users_username_role'
+            """);
+        if (pairIndex == 0)
+            await db.ExecuteAsync("ALTER TABLE users ADD UNIQUE KEY uk_users_username_role (username, role)");
+    }
+    catch (MySqlException e) when (e.Number is 1142 or 1227)
+    {
+        usernameIndex = await db.ExecuteScalarAsync<string?>("""
+            SELECT INDEX_NAME FROM information_schema.statistics
+            WHERE table_schema=DATABASE() AND table_name='users' AND column_name='username'
+              AND non_unique=0 AND INDEX_NAME<>'uk_users_username_role'
+            LIMIT 1
+            """);
+        var pairReady = await db.ExecuteScalarAsync<int>("""
+            SELECT COUNT(*) FROM information_schema.statistics
+            WHERE table_schema=DATABASE() AND table_name='users' AND index_name='uk_users_username_role'
+            """);
+        if (!string.IsNullOrEmpty(usernameIndex) || pairReady == 0)
+            throw new InvalidOperationException("请通过 TrainingPlatform/Start.ps1 启动，以便完成本机账号表迁移。");
+    }
+
+    var hash = hasher.HashPassword(DemoUsername, DemoPassword);
+    var admin = await db.QuerySingleOrDefaultAsync<Account>("""
+        SELECT id,username,name,role,password_hash AS PasswordHash,revision,
+            position_code AS Position FROM users WHERE role='admin' ORDER BY id LIMIT 1
+        """);
+    if (admin == null)
+    {
+        await db.ExecuteAsync("""
+            INSERT INTO users(username,name,password_hash,role)
+            VALUES (@DemoUsername,'门店管理员',@hash,'admin')
+            """, new {DemoUsername, hash});
+    }
+    else if (admin.Username != DemoUsername
+        || hasher.VerifyHashedPassword(admin.Username, admin.PasswordHash, DemoPassword) == PasswordVerificationResult.Failed)
+    {
+        await db.ExecuteAsync("""
+            UPDATE users SET username=@DemoUsername, password_hash=@hash, revision=revision+1
+            WHERE id=@Id AND role='admin'
+            """, new {DemoUsername, hash, admin.Id});
+        await db.ExecuteAsync("DELETE FROM sessions WHERE user_id=@Id", new {admin.Id});
+    }
+
+    var employee = await db.QuerySingleOrDefaultAsync<Account>("""
+        SELECT id,username,name,role,password_hash AS PasswordHash,revision,
+            position_code AS Position FROM users WHERE role='employee' AND username=@DemoUsername
+        """, new {DemoUsername});
+    if (employee == null)
+    {
+        var numberTaken = await db.ExecuteScalarAsync<int>(
+            "SELECT COUNT(*) FROM users WHERE number=@DemoUsername", new {DemoUsername});
+        await db.ExecuteAsync("""
+            INSERT INTO users(number,username,name,password_hash,role,position_code,enabled)
+            VALUES (@Number,@DemoUsername,'演示员工',@hash,'employee','general',1)
+            """, new {Number = numberTaken == 0 ? DemoUsername : "test01", DemoUsername, hash});
+    }
+    else if (!employee.Username.Equals(DemoUsername, StringComparison.Ordinal)
+        || hasher.VerifyHashedPassword(employee.Username, employee.PasswordHash, DemoPassword) == PasswordVerificationResult.Failed)
+    {
+        await db.ExecuteAsync("""
+            UPDATE users SET password_hash=@hash, enabled=1, revision=revision+1
+            WHERE id=@Id AND role='employee'
+            """, new {hash, employee.Id});
+        await db.ExecuteAsync("DELETE FROM sessions WHERE user_id=@Id", new {employee.Id});
+    }
+    else
+    {
+        await db.ExecuteAsync("UPDATE users SET enabled=1 WHERE id=@Id AND enabled=0", new {employee.Id});
+    }
+}
 static byte[] Hash(string token)=>SHA256.HashData(Encoding.UTF8.GetBytes(token));
 static IResult InvalidLogin()=>Results.Json(new {message="账号、密码或登录身份不匹配，或账号已停用。"},statusCode:401);
 Learning.Map(api, OpenDb);

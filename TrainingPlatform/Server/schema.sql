@@ -9,7 +9,7 @@ INSERT IGNORE INTO positions VALUES ('hall','前厅'), ('kitchen','后厨'), ('g
 
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(32) NOT NULL UNIQUE,
+    username VARCHAR(32) NOT NULL,
     number VARCHAR(24) UNIQUE,
     name VARCHAR(40) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS users (
     revision INT NOT NULL DEFAULT 1,
     created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (role) REFERENCES roles(code),
-    FOREIGN KEY (position_code) REFERENCES positions(code)
+    FOREIGN KEY (position_code) REFERENCES positions(code),
+    UNIQUE KEY uk_users_username_role (username, role)
 );
 CREATE TABLE IF NOT EXISTS sessions (
     token_hash BINARY(32) PRIMARY KEY,

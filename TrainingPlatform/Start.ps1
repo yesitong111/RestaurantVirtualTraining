@@ -26,7 +26,7 @@ function Test-LocalPort($port) {
 if (Test-Path $secretPath) { $credentials = Import-Clixml $secretPath }
 if ($ShowAdmin) {
     if (!$credentials) {throw '请先启动本地服务。'}
-    Write-Host "管理员 admin    初始密码 $(Get-LocalSecret 'admin')"
+    Write-Host "管理员和员工演示账号 test    密码 123456"
     return
 }
 if (Test-LocalPort 5186) {throw '本机 5186 端口已在使用，请确认后台是否已运行。'}
@@ -64,7 +64,7 @@ if (!(Test-Path "$data\mysql")) {
 ALTER USER 'root'@'localhost' IDENTIFIED BY '$(Get-LocalSecret 'root')';
 CREATE DATABASE IF NOT EXISTS pingge CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER IF NOT EXISTS 'pingge_app'@'127.0.0.1' IDENTIFIED BY '$(Get-LocalSecret 'app')';
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES ON pingge.* TO 'pingge_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, ALTER, INDEX ON pingge.* TO 'pingge_app'@'127.0.0.1';
 "@ | Set-Content -Encoding ASCII $init
     $setup = Start-Process -FilePath $dbExe -ArgumentList ($startArgs + '--initialize-insecure') -WindowStyle Hidden -Wait -PassThru
     if ($setup.ExitCode) {throw "初始化失败，请检查 $store\mysql.log"}
@@ -82,6 +82,31 @@ $env:MYSQL_PWD = Get-LocalSecret 'root'
 try {
     & (Join-Path $MySqlBin 'mysql.exe') @dbArgs --database=pingge --execute="SELECT 1" | Out-Null
     if ($LASTEXITCODE) {throw '独立数据库尚未就绪。'}
+    # 旧库的应用账号没有改表权限。启动时由 root 补授权，并把登录账号唯一约束改成按角色区分。
+    $migrate = @'
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, ALTER, INDEX ON pingge.* TO 'pingge_app'@'127.0.0.1';
+FLUSH PRIVILEGES;
+SET @users_ready := (
+  SELECT COUNT(*) FROM information_schema.tables
+  WHERE table_schema='pingge' AND table_name='users'
+);
+SET @idx := IF(@users_ready=0, NULL, (
+  SELECT INDEX_NAME FROM information_schema.statistics
+  WHERE table_schema='pingge' AND table_name='users' AND column_name='username'
+    AND non_unique=0 AND INDEX_NAME<>'uk_users_username_role'
+  LIMIT 1
+));
+SET @sql := IF(@idx IS NULL, 'SELECT 1', CONCAT('ALTER TABLE pingge.users DROP INDEX `', @idx, '`'));
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @pair := IF(@users_ready=0, 1, (
+  SELECT COUNT(*) FROM information_schema.statistics
+  WHERE table_schema='pingge' AND table_name='users' AND index_name='uk_users_username_role'
+));
+SET @sql := IF(@pair>0, 'SELECT 1', 'ALTER TABLE pingge.users ADD UNIQUE KEY uk_users_username_role (username, role)');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+'@
+    $migrate | & (Join-Path $MySqlBin 'mysql.exe') @dbArgs --database=pingge
+    if ($LASTEXITCODE) {throw '演示账号数据迁移失败。'}
     if (Test-Path $init) {Remove-Item -LiteralPath $init}
 } finally {Remove-Item Env:MYSQL_PWD}
 Push-Location $server
@@ -89,7 +114,7 @@ try {
     $env:PINGGE_VIDEO_ROOT = Join-Path $store 'Videos'
     $env:PINGGE_DB = "Server=127.0.0.1;Port=3357;Database=pingge;User ID=pingge_app;Password=$(Get-LocalSecret 'app');SslMode=Disabled;Connection Timeout=4"
     $env:PINGGE_INITIAL = Get-LocalSecret 'admin'
-    Write-Host '管理后台 http://127.0.0.1:5186/    另用 -ShowAdmin 查看管理员初始密码。按 Ctrl+C 停止。'
+    Write-Host '管理后台 http://127.0.0.1:5186/    演示账号 test / 123456。按 Ctrl+C 停止。'
     & "$server\bin\Release\net10.0\Training.Api.exe"
 } finally {
     Pop-Location

@@ -18,9 +18,9 @@
 ## 本机演示
 
 1. 双击 [Start.cmd](Start.cmd)，保持窗口打开。首次启动会安装网页依赖、编译服务、初始化独立的 MySQL 数据目录并生成管理员凭据。等到窗口出现 `Now listening on`。
-2. 双击 [Admin.cmd](Admin.cmd)，查看本机管理员 `admin` 的随机初始密码。复制后关闭密码窗口。展示屏幕时避免暴露密码。
-3. 打开 [系统首页](http://127.0.0.1:5186/)，选择“管理工作台”，登录后点“员工管理 → 新增员工”。填写工号、姓名、岗位、登录账号和密码，入职日期可选。演示请使用虚构资料。工号和登录账号各自唯一，登录时用登录账号。
-4. 运行 Unity 集成场景 `KitchenFullWorkflow_IntegrationPrototype`，在主菜单右上角点“员工登录”。登录后可点姓名退出账号。未启动后台时仍可返回主菜单直接练习。
+2. 网页管理员、网页员工和 Unity 员工登录都使用账号 `test`、密码 `123456`。登录页会预填这一组。双击 [Admin.cmd](Admin.cmd) 也可查看同一组演示账号。
+3. 打开 [系统首页](http://127.0.0.1:5186/)，选择“管理工作台”，用 `test` / `123456` 登录。需要其他员工时，再点“员工管理 → 新增员工”。填写工号、姓名、岗位、登录账号和密码，入职日期可选。演示请使用虚构资料。同一身份下的登录账号唯一，管理员和员工可以同为 `test`。
+4. 运行 Unity 集成场景 `KitchenFullWorkflow_IntegrationPrototype`，在主菜单右上角点“员工登录”，使用 `test` / `123456`。登录后可点姓名退出账号。未启动后台时仍可返回主菜单直接练习。
 5. 在网页编辑员工资料、重置密码或停用账号。保存后服务端立即拒绝该员工的旧会话。Unity 返回主菜单时校验身份，停留在主菜单时每 60 秒复核一次，训练过程中不会强制中断。
 6. 演示结束后退出两个账号，在启动窗口按 Ctrl+C 停止服务。如遇批处理终止提示，按 Y 回车。再次启动保留资料。
 
@@ -261,7 +261,7 @@ erDiagram
 
 1. 在第一个窗口运行 `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Start.ps1 -Sandbox`。沙盒目录是 `%LOCALAPPDATA%\PinggeTraining-Sandbox`。
 2. 在另一个 PowerShell 7 窗口运行 `pwsh -NoProfile -ExecutionPolicy RemoteSigned -File .\Smoke.ps1`。每次创建两名随机测试员工，最后停用。连续运行若遇 429，等一分钟重试。
-3. 用 `-Sandbox -ShowAdmin` 参数运行 Start.ps1 可查看沙盒管理员初始密码。按上面的演示流程验证网页与 Unity。
+3. 用 `-Sandbox -ShowAdmin` 参数运行 Start.ps1 可查看沙盒演示账号 `test` / `123456`。按上面的演示流程验证网页与 Unity。
 
 ### 2026-12-28 第七阶段验证记录
 

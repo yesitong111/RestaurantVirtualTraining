@@ -37,7 +37,7 @@ function showLogin(role,next='首页',id=0){
   let saved=''
   try{saved=localStorage.getItem(usernameKey)||''}catch{}
   remember.value=role==='employee'&&!!saved
-  Object.assign(auth,{role,username:role==='admin'?'admin':saved,password:''})
+  Object.assign(auth,{role,username:'test',password:'123456'})
   error.value=''
   signin.value=true
 }
@@ -157,7 +157,7 @@ onMounted(()=>{if(token.value) execute(async()=>{user.value=await api('me')})})
       <button type="button" @click="ElMessage.info(auth.role==='employee'?'请联系培训管理员重置密码。':'请联系培训服务维护人员。')">忘记密码？</button></div>
       <p v-if="error" class="error" role="alert">{{error}}</p>
       <button class="primary submit" :disabled="busy">{{busy?'正在登录…':'登 录　→'}}</button>
-      <p>{{auth.role==='admin'?'请使用本机培训管理员账号。':'首次登录请使用管理员分配的账号'}}</p>
+      <p>演示账号 test，密码 123456。管理员与员工登录都使用这一组。</p>
     </form>
   </div>
   <main v-else-if="!user">
@@ -209,7 +209,7 @@ onMounted(()=>{if(token.value) execute(async()=>{user.value=await api('me')})})
         <label>入职日期（选填）<input type="date" min="1000-01-01" max="9999-12-31" v-model="item.hired"></label>
       </div>
       <label>登录账号<input v-model.trim="item.username" required pattern="[A-Za-z0-9_.\-]{3,32}" placeholder="3 至 32 位字母、数字、点、下划线或连字符" autocomplete="off"></label>
-      <label>{{item.id?'重置密码（留空保留原密码）':'初始密码'}}<input type="password" v-model="item.password" :required="!item.id" minlength="8" maxlength="64" placeholder="8 至 64 个字符" autocomplete="new-password"></label>
+      <label>{{item.id?'重置密码（留空保留原密码）':'初始密码'}}<input type="password" v-model="item.password" :required="!item.id" minlength="6" maxlength="64" placeholder="6 至 64 个字符" autocomplete="new-password"></label>
       <label><input type="checkbox" v-model="item.enabled"> 启用员工登录</label>
       <p v-if="item.id">保存后，该员工需要重新登录。</p>
       <p v-if="error" class="error" role="alert">{{error}}</p>

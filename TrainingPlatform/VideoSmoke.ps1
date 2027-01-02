@@ -18,7 +18,7 @@ function Invoke-VideoTest($method,$path,$expected,$token='',$payload=$null,$file
     if($response.Content -and !$range){return ConvertFrom-Json $response.Content}
 }
 $secrets=Import-Clixml "$store/credentials.xml"
-$admin=(Invoke-VideoTest POST login 200 '' @{role='admin';username='admin';password=[Net.NetworkCredential]::new('',$secrets.admin).Password}).token
+$admin=(Invoke-VideoTest POST login 200 '' @{role='admin';username='test';password='123456'}).token
 function Get-Library {Invoke-VideoTest GET videos 200 $admin}
 $initial=Get-Library
 $course=$initial.lessons | Where-Object {$_.film -and $_.id -notin $initial.items.lesson} |Select-Object -First 1
