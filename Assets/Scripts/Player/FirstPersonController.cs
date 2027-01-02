@@ -408,6 +408,29 @@ namespace RestaurantVirtualTraining.Player
             }
         }
 
+        /// <summary>把角色放到指定位置并清掉下落速度，供重新开始和掉出地面后复位。</summary>
+        public void WarpTo(Vector3 worldPosition, Quaternion worldRotation)
+        {
+            if (_controller == null)
+            {
+                _controller = GetComponent<CharacterController>();
+            }
+
+            bool wasEnabled = _controller != null && _controller.enabled;
+            if (_controller != null)
+            {
+                _controller.enabled = false;
+            }
+
+            transform.SetPositionAndRotation(worldPosition, worldRotation);
+            if (_controller != null)
+            {
+                _controller.enabled = wasEnabled;
+            }
+
+            _verticalVelocity = -2.0f;
+        }
+
         /// <summary>设置鼠标锁定状态并通知 UI。</summary>
         public void SetCursorLock(bool locked)
         {
