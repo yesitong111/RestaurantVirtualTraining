@@ -1,0 +1,5 @@
+FirstFrame 3.7184 NVIDIA GeForce RTX 4060 Laptop GPU 1280x720
+ReloadSeconds 0.0875
+Errors 0
+ProcessToFirstFrameSeconds 5.3406
+ExitCode 0

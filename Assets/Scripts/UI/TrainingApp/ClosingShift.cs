@@ -445,8 +445,30 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             App.CompleteSession(pass,report);
         }
 
+#if UNITY_EDITOR
+        // Script reload restores Unity object references but drops the station, delegates and
+        // dictionaries. Rebuild the whole scene once instead of duplicating the installed props.
+        void OnEnable()
+        {
+            if (!Application.isPlaying || machine != null || !Model) return;
+            var scene = gameObject.scene;
+            UnityEditor.EditorApplication.delayCall += () =>
+            {
+                if (!this || !Application.isPlaying || machine != null || !scene.isLoaded) return;
+                if (scene.buildIndex < 0)
+                {
+                    Debug.LogWarning("打烊工位在脚本重载后需要重新进入播放模式。");
+                    return;
+                }
+                Debug.Log("脚本重载后重新初始化门店工位，返回主菜单。");
+                UnityEngine.SceneManagement.SceneManager.LoadScene(scene.buildIndex);
+            };
+        }
+#endif
+
         void LateUpdate()
         {
+            if (machine == null) return;
             machine.Update();
             if(!Running || App.IsPaused)return;
             targets[machine.Rear].transform.position=machine.Rear.position;
