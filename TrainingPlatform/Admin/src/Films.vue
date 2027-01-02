@@ -67,7 +67,7 @@ function picked(event){
 }
 async function update(action){
   const id=film.value.id
-  const ask={delete:'将永久删除这段本机视频，确定继续吗？',hide:'下架后员工不能再打开这段视频。',publish:'请确认画面和声音可以用于培训。发布后将替换本课程原有实拍，旧版仍可在版本列表中查看。'}
+  const ask={delete:'将永久删除服务器上的这段视频，确定继续吗？',hide:'下架后员工不能再打开这段视频。',publish:'请确认画面和声音可以用于培训。发布后将替换本课程原有实拍，旧版仍可在版本列表中查看。'}
   if(ask[action]){
     try{await ElMessageBox.confirm(ask[action],film.value.title,{confirmButtonText:'确定',cancelButtonText:'取消'})}
     catch{return}

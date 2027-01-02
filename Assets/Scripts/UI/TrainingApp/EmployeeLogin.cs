@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 namespace RestaurantVirtualTraining.UI.TrainingApp
 {
-    /// <summary>可选的本机员工会话。仅挂在主菜单下，未登录时不发出任何请求。</summary>
+    /// <summary>可选的员工会话。仅挂在主菜单下，未登录时不发出任何请求。</summary>
     public sealed partial class EmployeeLogin : MonoBehaviour
     {
         [Serializable]
@@ -31,14 +31,36 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
         private static readonly Color Green = TrainingView.Green;
         private static readonly Color Pale = TrainingView.Mint;
         private static readonly Vector2 Center = new Vector2(.5f, .5f);
-        private static readonly HttpClient Client = new HttpClient(new HttpClientHandler
+        private const string LocalServer = "http://127.0.0.1:5186";
+        private const string ServerKey = "Studio.Server";
+        private HttpClient Client;
+        private string server;
+
+        private static HttpClient Connect(string origin)
         {
-            UseProxy = false, AllowAutoRedirect = false, UseCookies = false
-        })
+            return new HttpClient(new HttpClientHandler
+            {
+                UseProxy = false, AllowAutoRedirect = false, UseCookies = false
+            })
+            {
+                BaseAddress = new Uri(origin + "/api/"),
+                Timeout = TimeSpan.FromSeconds(10)
+            };
+        }
+
+        private static bool TryServer(string input, out string origin)
         {
-            BaseAddress = new Uri("http://127.0.0.1:5186/api/"),
-            Timeout = TimeSpan.FromSeconds(5)
-        };
+            origin = input.Trim();
+            if (origin.EndsWith("/", StringComparison.Ordinal)) origin = origin.Substring(0, origin.Length-1);
+            if (origin == LocalServer) return true;
+            if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) ||
+                uri.Scheme != Uri.UriSchemeHttps || uri.HostNameType != UriHostNameType.Dns ||
+                uri.IsLoopback || uri.UserInfo.Length != 0 ||
+                !string.Equals(origin, uri.GetLeftPart(UriPartial.Authority), StringComparison.OrdinalIgnoreCase))
+                return false;
+            origin = uri.GetLeftPart(UriPartial.Authority);
+            return true;
+        }
 
         private TMP_FontAsset font;
         private TMP_InputField username, password;
@@ -71,6 +93,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
             rect.anchoredPosition = new Vector2(-36, -36);
 
+            if (!TryServer(PlayerPrefs.GetString(ServerKey, LocalServer), out server))
+                server = LocalServer;
+            Client = Connect(server);
             BuildPreferences();
             var layer = Box(transform, "EmployeeModal", 0, 0, 0, 0, new Color32(11,36,30,228));
             layer.anchorMin = Vector2.zero;
@@ -110,21 +135,67 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             layer.anchorMin=Vector2.zero;
             layer.anchorMax=Vector2.one;
             preferences=layer.gameObject;
-            var card=Box(layer,"Controls",0,0,650,450,Color.white);
-            Label(card,"实训设置",0,155,550,64,36,Green).fontStyle=FontStyles.Bold;
-            Label(card,"播放音量",-157,45,190,62,24,Green);
-            var volume=Label(card,"",100,45,135,62,24,Green);
+            var card=Box(layer,"Controls",0,0,810,660,Color.white);
+            Label(card,"实训设置",0,260,550,64,36,Green).fontStyle=FontStyles.Bold;
+            Label(card,"播放音量",-246,165,190,62,24,Green);
+            var volume=Label(card,"",100,165,135,62,24,Green);
             void Adjust(int step)
             {
                 AudioListener.volume=Mathf.Clamp01(AudioListener.volume+step*.1f);
                 volume.text=Mathf.RoundToInt(AudioListener.volume*100)+"%";
             }
-            MakeButton(card,"Quieter","−",-24,45,80,Pale,Green,()=>Adjust(-1));
-            MakeButton(card,"Louder","+",224,45,80,Pale,Green,()=>Adjust(1));
-            Label(card,"仅本次运行生效，演示中可单独关闭讲解。",0,-45,560,48,20,TrainingView.Muted);
-            MakeButton(card,"CloseSettings","完成",0,-141,505,Green,Color.white,()=>preferences.SetActive(false));
+            MakeButton(card,"Quieter","−",-24,165,80,Pale,Green,()=>Adjust(-1));
+            MakeButton(card,"Louder","+",224,165,80,Pale,Green,()=>Adjust(1));
+            Label(card,"服务器地址", -250, 75, 190, 50, 24, Green);
+            var area = Box(card,"ServerAddress",0,12,690,66,Pale);
+            var viewport = Box(area,"Viewport",0,0,650,58,Color.clear);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var value = Label(viewport,"",0,0,650,58,22,Green);
+            value.alignment = TextAlignmentOptions.MidlineLeft;
+            value.overflowMode = TextOverflowModes.Overflow;
+            var address = area.gameObject.AddComponent<TMP_InputField>();
+            address.targetGraphic = area.GetComponent<Image>();
+            address.richText = false;
+            address.textViewport = viewport;
+            address.textComponent = value;
+            address.characterLimit = 260;
+            var status = Label(card,"",0,-65,730,60,21,TrainingView.Muted);
+            void Apply(string input)
+            {
+                if (!TryServer(input,out var target))
+                {
+                    status.text = "请输入 HTTPS 域名，例如 https://training.example.com";
+                    return;
+                }
+                if (target != server)
+                {
+                    if (account != null || pending || sending.Count > 0 || activeAttempt != null)
+                    {
+                        status.text = "请退出员工账号并等当前提交结束后再切换。";
+                        return;
+                    }
+                    CloseLearning();
+                    Client.Dispose();
+                    server = target;
+                    Client = Connect(server);
+                    unsent.Clear();
+                    withdrawn.Clear();
+                    username.text = password.text = "";
+                    entry.text = LoginCaption;
+                    PlayerPrefs.SetString(ServerKey,server);
+                    PlayerPrefs.Save();
+                }
+                address.text = server;
+                status.text = "已保存地址。请登录验证连接。";
+            }
+            MakeButton(card,"LocalServer","恢复本机", -232,-156,202,Pale,Green,()=>Apply(LocalServer));
+            MakeButton(card,"SaveServer","保存地址",0,-156,202,Green,Color.white,()=>Apply(address.text));
+            MakeButton(card,"CloseSettings","完成",232,-156,202,Pale,Green,()=>preferences.SetActive(false));
+            Label(card,"切换前请退出账号。待同步记录会保留在原服务器对应的目录。",0,-247,730,54,20,TrainingView.Muted);
             var settings=MakeButton(transform,"OpenSettings","设置",0,0,146,Color.clear,Color.white,()=>{
                 Adjust(0);
+                address.text = server;
+                status.text = server == LocalServer ? "当前使用本机服务" : "当前使用远程服务";
                 layer.SetAsLastSibling();
                 preferences.SetActive(true);
             });
@@ -142,6 +213,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             hint.text = account == null ? "使用店长创建的账号登录，也可返回主菜单直接练习。" : "当前账号已登录";
             if (account == null && unsent.Count>0)
                 hint.text = "有学习记录待同步，请在关闭程序前重新登录原账号。";
+            if (account == null && server != LocalServer && unsent.Count == 0)
+                hint.text = "远程服务 · " + Client.BaseAddress.Host;
             if (account == null) username.ActivateInputField();
         }
 
@@ -178,21 +251,21 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             }
         }
 
-        private static async Task<bool> Send(Account user, bool logout)
+        private static async Task<bool> Send(HttpClient client, Account user, bool logout)
         {
             using var request = new HttpRequestMessage(logout ? HttpMethod.Post : HttpMethod.Get, logout ? "logout" : "me");
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", user.token);
             try
             {
-                using var response = await Client.SendAsync(request);
+                using var response = await client.SendAsync(request);
                 return response.IsSuccessStatusCode;
             }
-            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException) { return false; }
+            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException || e is ObjectDisposedException) { return false; }
         }
 
         private async Task Validate(Account current)
         {
-            bool valid = await Send(current, false);
+            bool valid = await Send(Client, current, false);
             if (!this || account != current || valid) return;
             account = null;
             ShowLearningEntry();
@@ -209,7 +282,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             if (pending) return;
             if (account != null)
             {
-                _ = Send(account, true);
+                _ = Send(Client, account, true);
                 account = null;
                 ShowLearningEntry();
                 entry.text = LoginCaption;
@@ -231,7 +304,8 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             try
             {
                 using var body = new StringContent(JsonUtility.ToJson(login), Encoding.UTF8, "application/json");
-                using var response = await Client.PostAsync("login", body);
+                var client = Client;
+                using var response = await client.PostAsync("login", body);
                 var json = await response.Content.ReadAsStringAsync();
                 if (!response.IsSuccessStatusCode)
                 {
@@ -245,7 +319,7 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 if (user == null || string.IsNullOrEmpty(user.token)) throw new HttpRequestException();
                 if (!this || current != generation)
                 {
-                    _ = Send(user, true);
+                    _ = Send(client, user, true);
                     return;
                 }
                 if(rememberName) PlayerPrefs.SetString("Studio.Employee",login.username);
@@ -257,9 +331,9 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                 Close();
                 Load(false);
             }
-            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException || e is ArgumentException)
+            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException || e is ArgumentException || e is ObjectDisposedException)
             {
-                if (this && current == generation) hint.text = "未连接到本机培训服务。返回主菜单仍可练习。";
+                if (this && current == generation) hint.text = "无法连接培训服务，请检查设置中的服务器地址。";
             }
             finally
             {

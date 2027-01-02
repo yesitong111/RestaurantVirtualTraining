@@ -1,0 +1,24 @@
+[Unit]
+Description=Pingge training
+After=network.target mysql.service
+Requires=mysql.service
+
+[Service]
+User=pingge
+Group=pingge
+WorkingDirectory=/opt/pingge
+EnvironmentFile=/etc/pingge.env
+Environment=TZ=Asia/Shanghai
+Environment=PINGGE_VIDEO_ROOT=/var/lib/pingge/videos
+ExecStart=/usr/bin/dotnet /opt/pingge/Training.Api.dll
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+StateDirectory=pingge
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

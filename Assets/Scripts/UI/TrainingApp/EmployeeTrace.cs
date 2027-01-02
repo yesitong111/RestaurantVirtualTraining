@@ -136,7 +136,18 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             public string username;
             public Attempt attempt;
         }
-        string QueuePath=>Path.Combine(Application.persistentDataPath,"PracticeQueue");
+        string QueuePath
+        {
+            get
+            {
+                var root = Path.Combine(Application.persistentDataPath,"PracticeQueue");
+                if (server == LocalServer) return root;
+                // Preserve the original local queue. Different servers may assign identical employee IDs.
+                using var hash = System.Security.Cryptography.SHA256.Create();
+                var key = BitConverter.ToString(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(server)));
+                return Path.Combine(root,key);
+            }
+        }
         void SavePending(Attempt attempt)
         {
             try
