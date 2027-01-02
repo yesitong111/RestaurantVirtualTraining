@@ -4,9 +4,13 @@ using MySqlConnector;
 
 static class Theory
 {
-    public static readonly object[] Catalog = Courses.All.Select(c=>(object)new {
-        c.Module,c.Name,c.Goal,c.Pass,steps=c.Steps.Length,questions=c.Questions.Length
-    }).ToArray();
+    public static async Task<object[]> Catalog(Func<MySqlConnection> open)
+    {
+        var courses = await CourseStore.Current(open);
+        return courses.Select(c => (object)new {
+            c.Module, c.Name, c.Goal, c.Pass, steps=c.Steps.Length, questions=c.Questions.Length
+        }).ToArray();
+    }
 
     record Begin(string? Module, int AssignmentId);
     record Change(string? Action, int Revision, int? Index, int? Choice);
@@ -34,7 +38,7 @@ static class Theory
 
     static async Task<IResult> Start(Func<MySqlConnection> open,int owner,Begin b)
     {
-        var course=Courses.All.FirstOrDefault(c=>c.Module==b.Module);
+        var course=(await CourseStore.Current(open)).FirstOrDefault(c=>c.Module==b.Module);
         if (course==null || b.AssignmentId<0) return Results.BadRequest();
         await using var db=open();
         await db.OpenAsync();

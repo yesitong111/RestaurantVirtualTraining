@@ -6,12 +6,6 @@ using Microsoft.AspNetCore.Identity;
 using MySqlConnector;
 
 var builder = WebApplication.CreateBuilder(args);
-var publicHost = Environment.GetEnvironmentVariable("PINGGE_HOST");
-if (publicHost != null && (Uri.CheckHostName(publicHost) != UriHostNameType.Dns ||
-    !publicHost.Contains('.') || !Regex.IsMatch(publicHost, @"\A[a-zA-Z0-9.-]+\z")))
-    throw new InvalidOperationException("PINGGE_HOST 必须为域名，不含协议、端口或路径。");
-if (publicHost != null && !Path.IsPathFullyQualified(Environment.GetEnvironmentVariable("PINGGE_VIDEO_ROOT") ?? ""))
-    throw new InvalidOperationException("远程部署需指定持久化视频目录。");
 builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
 // 仅允许本机访问，避免开发用 HTTP 端口暴露给网络。
 builder.WebHost.ConfigureKestrel(k => {
@@ -30,13 +24,14 @@ builder.Services.AddRateLimiter(options =>
 var app = builder.Build();
 var hasher = new PasswordHasher<string>();
 var connection = Environment.GetEnvironmentVariable("PINGGE_DB")
-    ?? throw new InvalidOperationException("请配置 PINGGE_DB 或通过 TrainingPlatform/Start.ps1 启动本地服务。");
+    ?? throw new InvalidOperationException("请通过 TrainingPlatform/Start.ps1 启动本地服务。");
 MySqlConnection OpenDb() => new(connection);
 var dummy = hasher.HashPassword("", Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
 
 await using (var db = OpenDb())
 {
     await db.ExecuteAsync(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory,"schema.sql")));
+    await CourseStore.Initialize(db);
     if (await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM users WHERE role='admin'") == 0)
     {
         var initial = Environment.GetEnvironmentVariable("PINGGE_INITIAL")
@@ -52,13 +47,7 @@ Environment.SetEnvironmentVariable("PINGGE_DB", null);
 
 app.Use(async (ctx, next) =>
 {
-    // Only the loopback reverse proxy can forward a public request.
-    var host = ctx.Request.Host.Host;
-    bool accepted = publicHost == null
-        ? host is "127.0.0.1" or "localhost"
-        : string.Equals(host,publicHost,StringComparison.OrdinalIgnoreCase)
-          && ctx.Request.Headers["X-Forwarded-Proto"] == "https";
-    if (!accepted)
+    if (ctx.Request.Host.Host is not ("127.0.0.1" or "localhost"))
     {
         ctx.Response.StatusCode = 400;
         return;

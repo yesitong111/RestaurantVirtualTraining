@@ -99,7 +99,6 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
 
         private void OnDestroy()
         {
-            Client?.Dispose();
             Application.quitting -= SaveInterrupted;
             if (!learningFlow) return;
             learningFlow.OnSessionStarted -= StartAttempt;
@@ -248,11 +247,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
             using var request = new HttpRequestMessage(HttpMethod.Post,"learning/attempts");
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer",owner.token);
             request.Content = new StringContent(JsonUtility.ToJson(data),Encoding.UTF8,"application/json");
-            var client = Client;
             try
             {
-                using var res = await client.SendAsync(request);
-                if (!this || client != Client) return;
+                using var res = await Client.SendAsync(request);
+                if (!this) return;
                 if (res.StatusCode == HttpStatusCode.Conflict) withdrawn.Add(data.assignmentId);
                 if (final && (res.IsSuccessStatusCode || res.StatusCode == HttpStatusCode.Conflict))
                 {
@@ -260,10 +258,10 @@ namespace RestaurantVirtualTraining.UI.TrainingApp
                     RemovePending(data.key);
                 }
             }
-            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException || e is ObjectDisposedException) { }
+            catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException) { }
             finally
             {
-                if (final && this && client == Client) { sending.Remove(data.key); UpdateSyncLabel(); }
+                if (final && this) { sending.Remove(data.key); UpdateSyncLabel(); }
             }
         }
 

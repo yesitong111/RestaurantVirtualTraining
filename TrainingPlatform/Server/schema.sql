@@ -94,3 +94,14 @@ CREATE TABLE IF NOT EXISTS coaching (
     FOREIGN KEY (attempt_id) REFERENCES attempts(id),
     FOREIGN KEY (reviewed_by) REFERENCES users(id)
 );
+
+-- 教学步骤、题库和评分标准按课程版本保存，已开卷的快照独立保存。
+CREATE TABLE IF NOT EXISTS course_versions (
+    module VARCHAR(32) NOT NULL,
+    revision INT NOT NULL,
+    content MEDIUMTEXT NOT NULL,
+    published_by INT NULL,
+    published_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (module, revision),
+    FOREIGN KEY (published_by) REFERENCES users(id)
+);

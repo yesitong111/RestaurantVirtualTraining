@@ -1,4 +1,4 @@
-﻿#requires -Version 7.0
+#requires -Version 7.0
 # 只在沙盒中运行。测试员工保留为停用，便于检查持久化结果。
 $ErrorActionPreference = 'Stop'
 $store = "$env:LOCALAPPDATA\PinggeTraining-Sandbox"
@@ -332,6 +332,38 @@ Request-TrainingApi POST learning/attempts 204 $trial $ticket
 
 $other.enabled=$false
 $other.revision=1
+# 校验在学试卷隔离，测试结束后恢复原设置。
+$course=$catalog.courses | Where-Object module -eq 'TheoryClose'
+$coursePath='training/courses/'+$course.module
+$questions=ConvertFrom-Json (ConvertTo-Json $course.questions -Depth 8)
+$questions[0].prompt='打烊时先检查哪项设备状态？'
+$testCourse=@{revision=$course.revision;pass=100;questions=$questions}
+Request-TrainingApi PUT $coursePath 403 $testCourse $ticket | Out-Null
+$bad=$testCourse.Clone()
+$bad.pass=99
+Request-TrainingApi PUT $coursePath 400 $bad $manager | Out-Null
+$oldPaper=(Request-TrainingApi POST learning/theory 200 @{module=$course.module;assignmentId=0} $otherTicket).id
+$published=Request-TrainingApi PUT $coursePath 200 $testCourse $manager
+try {
+    Request-TrainingApi PUT $coursePath 409 $testCourse $manager | Out-Null
+    $old=Request-TrainingApi GET "learning/theory/$oldPaper" 200 $null $otherTicket
+    if($old.pass -ne $course.pass){throw '在学试卷被改写'}
+    $visible=(Request-TrainingApi GET learning/assignments 200 $null $ticket).courses | Where-Object module -eq $course.module
+    if($visible.pass -ne 100 -or $visible.questions -ne 5){throw '学生课程版本未更新'}
+    $probe=@{title='课程版本验证';module=$course.module;employees=@($secondId);due=$issue.due}
+    Request-TrainingApi POST training/assignments 200 $probe $manager | Out-Null
+    $probeId=((Request-TrainingApi GET learning/assignments 200 $null $otherTicket).items|Where-Object module -eq $course.module).id
+    $newPaper=(Request-TrainingApi POST learning/theory 200 @{module=$course.module;assignmentId=$probeId} $otherTicket).id
+    $new=Request-TrainingApi GET "learning/theory/$newPaper" 200 $null $otherTicket
+    if($new.pass -ne 100 -or $questions[0].prompt -notin $new.questions.prompt -or
+       $questions[0].prompt -in $old.questions.prompt){throw '新旧试卷未隔离'}
+} finally {
+    $testCourse.revision=$published.revision
+    $testCourse.pass=$course.pass
+    $testCourse.questions=$course.questions
+    Request-TrainingApi PUT $coursePath 200 $testCourse $manager | Out-Null
+}
+
 Request-TrainingApi PUT "employees/$secondId" 204 $other $manager
 
 $employee.revision = $found.revision

@@ -1,7 +1,7 @@
 // 内容依据本仓库的门店训练脚本。每次开课保存独立试卷，改动题库不影响在学或已交卷记录。
 record LessonStep(string Title, string Scene, string Action, string Effect, string[]? Path=null);
 record QuizItem(string Prompt, string[] Options, int Correct, string Why);
-record Course(string Module, string Name, string Goal, LessonStep[] Steps, QuizItem[] Questions, int Pass = 80);
+record Course(string Module, string Name, string Goal, LessonStep[] Steps, QuizItem[] Questions, int Pass = 80, int Revision = 1);
 
 static class Courses
 {

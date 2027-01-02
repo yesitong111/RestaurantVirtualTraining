@@ -75,14 +75,14 @@ async function api(path, method='GET', payload, binary=false) {
   if(session!==token.value)throw new Error('登录状态已变更')
   if (res.ok) return data
   if (res.status === 401 && path !== 'login') { clear();ElMessage.warning('会话已失效，请重新登录') }
-  throw new Error(data?.message || ({401:'请重新登录',403:'需要管理员权限',429:'尝试过于频繁，请稍后重试'}[res.status] || '请求失败，请检查输入和培训服务。'))
+  throw new Error(data?.message || ({401:'请重新登录',403:'需要管理员权限',429:'尝试过于频繁，请稍后重试'}[res.status] || '请求失败，请检查输入和本地服务。'))
 }
 async function execute(fn) {
   if (busy.value) return
   busy.value = true
   error.value = ''
   try { await fn() }
-  catch (e) { error.value = e instanceof TypeError || e.name === 'TimeoutError' ? '无法连接培训服务，请检查服务器连接。' : e.message }
+  catch (e) { error.value = e instanceof TypeError || e.name === 'TimeoutError' ? '无法连接培训服务，请检查本地后台。' : e.message }
   finally { busy.value = false }
 }
 async function refresh() {
@@ -157,7 +157,7 @@ onMounted(()=>{if(token.value) execute(async()=>{user.value=await api('me')})})
       <button type="button" @click="ElMessage.info(auth.role==='employee'?'请联系培训管理员重置密码。':'请联系培训服务维护人员。')">忘记密码？</button></div>
       <p v-if="error" class="error" role="alert">{{error}}</p>
       <button class="primary submit" :disabled="busy">{{busy?'正在登录…':'登 录　→'}}</button>
-      <p>{{auth.role==='admin'?'请使用培训管理员账号。':'首次登录请使用管理员分配的账号'}}</p>
+      <p>{{auth.role==='admin'?'请使用本机培训管理员账号。':'首次登录请使用管理员分配的账号'}}</p>
     </form>
   </div>
   <main v-else-if="!user">

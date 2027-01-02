@@ -9,6 +9,27 @@ const emit=defineEmits(['archive'])
 const archive=props.page==='学习档案'
 const catalog=props.page==='课程与题库'
 const courses=ref([]), courseIndex=ref(0)
+const editing=ref(null)
+const editError=ref('')
+function editCourse(){
+  const {module,revision,pass,questions}=course.value
+  editing.value={module,revision,pass,questions:JSON.parse(JSON.stringify(questions))}
+  editError.value=''
+}
+async function publishCourse(){
+  if(busy.value)return
+  busy.value=true
+  editError.value=''
+  try{
+    const {module,revision,pass,questions}=editing.value
+    const published=await props.api('training/courses/'+module,'PUT',{revision,pass,questions})
+    courses.value[courseIndex.value]=published
+    editing.value=null
+    ElMessage.success('新版已发布，新开试卷将使用新版。')
+  }catch(e){
+    editError.value=e.message
+  }finally{busy.value=false}
+}
 const course=computed(()=>courses.value[courseIndex.value])
 const chosen=computed(()=>courses.value.find(c=>c.module===draft.value.module))
 const states={pending:'待学习',started:'已开始',failed:'待复训',interrupted:'已中断',passed:'已通过',withdrawn:'已撤回'}
@@ -133,6 +154,10 @@ onMounted(()=>execute(refresh))
         <small>操作示范 {{course.steps.length}} 步　 /　单选 {{course.questions.length}} 题　 /　通过线 {{course.pass}} 分</small>
         <h2>{{course.name}}</h2><p>{{course.goal}}</p>
         <ol><li v-for="s in course.steps" :key="s.title"><b>{{s.title}}</b> · {{s.action}}<small class="on">{{s.path?.join(' → ')}}</small><small>{{s.effect}}</small></li></ol>
+        <div class="actions">
+          <small>第 {{course.revision}} 版</small>
+          <button :disabled="busy" @click="editCourse">编辑题库</button>
+        </div>
         <h3>考题与解析</h3>
         <details v-for="(q,i) in course.questions" :key="q.prompt">
           <summary>{{i+1}}. {{q.prompt}}</summary>
@@ -182,6 +207,31 @@ onMounted(()=>execute(refresh))
   </section>
   <p v-if="archive">学习次数包含自主学习、中断和复训。用时与错误按已回传结果累计，未计分的模块显示“—”。</p>
   </template>
+  <el-dialog v-if="editing" :model-value="true" title="编辑课程题库" width="min(720px,94vw)"
+    :show-close="!busy" :close-on-click-modal="false" :close-on-press-escape="!busy" @close="editing=null">
+    <form class="questionEditor" @submit.prevent="publishCourse">
+      <label>通过线
+        <select v-model="editing.pass">
+          <option v-for="score in [20,40,60,80,100]" :key="score" :value="score">{{score}} 分</option>
+        </select>
+      </label>
+      <p>每题选一个正确答案。发布后仅新开试卷使用新版，已开卷和已交卷记录保留原版。</p>
+      <fieldset v-for="(q,i) in editing.questions" :key="i">
+        <legend>第 {{i+1}} 题</legend>
+        <label>题目<input v-model.trim="q.prompt" required maxlength="60"></label>
+        <label v-for="(_,k) in q.options" :key="k" class="answer">
+          <input type="radio" v-model="q.correct" :value="k" :name="'answer'+i">
+          {{'ABC'[k]}}<input v-model.trim="q.options[k]" :aria-label="'选项'+(k+1)" required maxlength="32">
+        </label>
+        <label>解析<input v-model.trim="q.why" required maxlength="90"></label>
+      </fieldset>
+      <p v-if="editError" class="error" role="alert">{{editError}}</p>
+      <div class="actions">
+        <button type="button" :disabled="busy" @click="editing=null">取消</button>
+        <button class="primary" :disabled="busy">发布新版</button>
+      </div>
+    </form>
+  </el-dialog>
   <el-dialog v-model="dialog" title="下发培训任务" width="min(560px,94vw)" :show-close="!busy" :close-on-click-modal="false" :close-on-press-escape="!busy">
     <form @submit.prevent="issue">
       <div class="fields">
@@ -265,4 +315,10 @@ small{display:block;color:#62776e;font-size:13px;white-space:pre-line}
 .people{border:1px solid #dbe4df;padding:8px 16px;border-radius:8px;max-height:140px;overflow:auto}
 .people label{margin:0;padding:6px 0;overflow-wrap:anywhere}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.7;background:#f2f6f3;padding:12px}
+.questionEditor{max-height:68vh;overflow:auto;padding:0 10px 6px}
+.questionEditor fieldset{border:1px solid #d3dfd8;border-radius:8px;padding:12px;margin:14px 0}
+.questionEditor label{display:flex;align-items:center;gap:10px;margin:8px 0}
+.questionEditor input:not([type=radio]){flex:1;min-width:0}
+.questionEditor input[type=radio]{width:18px;accent-color:var(--green)}
+.questionEditor legend{font-weight:600;color:var(--green)}
 </style>

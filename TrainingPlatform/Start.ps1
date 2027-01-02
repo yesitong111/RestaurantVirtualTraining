@@ -1,4 +1,4 @@
-param([switch]$Sandbox, [switch]$ShowAdmin,
+﻿param([switch]$Sandbox, [switch]$ShowAdmin,
     [string]$MySqlBin = "$env:ProgramFiles\MySQL\MySQL Server 5.7\bin")
 $ErrorActionPreference = 'Stop'
 $folder = if ($Sandbox) {'PinggeTraining-Sandbox'} else {'PinggeTraining'}
@@ -86,9 +86,6 @@ try {
 } finally {Remove-Item Env:MYSQL_PWD}
 Push-Location $server
 try {
-    # Always use the local profile, even in a shell previously used for deployment.
-    $previousHost = $env:PINGGE_HOST
-    $env:PINGGE_HOST = $null
     $env:PINGGE_VIDEO_ROOT = Join-Path $store 'Videos'
     $env:PINGGE_DB = "Server=127.0.0.1;Port=3357;Database=pingge;User ID=pingge_app;Password=$(Get-LocalSecret 'app');SslMode=Disabled;Connection Timeout=4"
     $env:PINGGE_INITIAL = Get-LocalSecret 'admin'
@@ -96,7 +93,6 @@ try {
     & "$server\bin\Release\net10.0\Training.Api.exe"
 } finally {
     Pop-Location
-    $env:PINGGE_HOST = $previousHost
     Remove-Item Env:PINGGE_DB,Env:PINGGE_INITIAL,Env:PINGGE_VIDEO_ROOT
     $env:MYSQL_PWD = Get-LocalSecret 'root'
     try { & (Join-Path $MySqlBin 'mysqladmin.exe') @dbArgs shutdown }

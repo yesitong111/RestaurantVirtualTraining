@@ -33,8 +33,9 @@ static class Learning
         admin.AddEndpointFilter(async (ctx,next) => Current(ctx.HttpContext).Role=="admin"
             ? await next(ctx) : Results.StatusCode(403));
 
+        CourseStore.Map(admin,open);
         admin.MapGet("/assignments", async () => Results.Ok(new {
-            modules=catalog, courses=Courses.All, items=await Tasks(open,null)
+            modules=catalog, courses=await CourseStore.Current(open), items=await Tasks(open,null)
         }));
         admin.MapPost("/assignments", async Task<IResult>(HttpContext ctx,Issue request) =>
         {
@@ -151,10 +152,10 @@ static class Learning
                 selected.revision==user.Revision && (selected.item.AssignmentId==0 ||
                 items.Any(t=>t.id==selected.item.AssignmentId && t.module==selected.item.Module && t.state!="withdrawn")))
                 launch=selected.item;
-            return Results.Ok(new {items,courses=Theory.Catalog,modules=Modules,launch});
+            return Results.Ok(new {items,courses=await Theory.Catalog(open),modules=Modules,launch});
         });
         mine.MapGet("/records", async (HttpRequest request) =>
-            Results.Ok(new {items=await Records(open,Current(request.HttpContext).Id),courses=Theory.Catalog}));
+            Results.Ok(new {items=await Records(open,Current(request.HttpContext).Id),courses=await Theory.Catalog(open)}));
         Theory.Map(mine,open);
         mine.MapPost("/attempts", (HttpContext c,Attempt a)=> Save(open,Current(c).Id,a));
     }
